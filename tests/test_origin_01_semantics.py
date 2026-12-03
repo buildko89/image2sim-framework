@@ -21,6 +21,10 @@ class TestOrigin01Semantics(unittest.TestCase):
         self.repo = Path(__file__).resolve().parents[1]
         self.generated_dir = self.repo / "output" / "origin_01_parametric"
         self.original_dir = Path(r"D:\work_godot\hakoniwa-godot-drone\Models\origin-01")
+        if not (self.generated_dir / "origin-01.glb").is_file():
+            self.skipTest("Blender の生成物（output/origin_01_parametric/*.glb、git 管理外）が無い。先に build する")
+        if self._testMethodName != "test_files_exist" and not self.original_dir.is_dir():
+            self.skipTest(f"比べる元のモデルが無い: {self.original_dir}")
 
     def test_files_exist(self):
         expected_files = [

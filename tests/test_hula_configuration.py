@@ -42,7 +42,7 @@ class HulaConfigurationTests(unittest.TestCase):
         self.assertEqual(config["guard"]["tube_diameter_mm"], 3.0)
         self.assertEqual(config["guard"]["center_z_mm"], 16.0)
         self.assertEqual(config["guard"]["height_above_motor_pod_mm"], 20.0)
-        self.assertEqual(config["guard"]["strut_start_z_mm"], 5.0)
+        self.assertEqual(config["guard"]["strut_start_z_mm"], 8.6)  # 60f11a3 で bent 支柱に変えたときの値
         self.assertEqual(config["guard"]["strut_end_z_mm"], 16.0)
         self.assertEqual(config["guard"]["strut_angle_offsets_deg"], [-90.0, 0.0, 90.0])
 
@@ -50,10 +50,13 @@ class HulaConfigurationTests(unittest.TestCase):
         self.assertEqual(set(cameras), {"front", "downward"})
         self.assertTrue(cameras["front"]["movable"])
         self.assertEqual(cameras["front"]["tilt_range_deg"], 120.0)
-        self.assertEqual(cameras["front"]["shape"], "hemisphere")
-        self.assertEqual(cameras["front"]["diameter_mm"], 25.0)
+        # 60f11a3 で前カメラを半球（直径 25 mm）から 2 眼の半円柱ハウジングに作り直した
+        self.assertEqual(cameras["front"]["shape"], "half_cylinder_dual_lens")
+        self.assertEqual(cameras["front"]["housing_width_mm"], 16.0)
+        self.assertEqual(cameras["front"]["housing_height_mm"], 25.0)
+        self.assertEqual(cameras["front"]["housing_depth_mm"], 20.0)
         self.assertEqual(cameras["front"]["body_protrusion_mm"], 20.0)
-        self.assertEqual(cameras["front"]["location_mm"], [0.0, -52.5, -6.0])
+        self.assertEqual(cameras["front"]["location_mm"], [0.0, -45.0, -6.0])
         self.assertEqual(config["specifications"]["camera"]["field_of_view_deg"], 71.0)
         self.assertEqual(config["specifications"]["official_size_mm"], [189.3, 184.6, 50.0])
         self.assertEqual(config["specifications"]["official_size_tolerance_mm"], 3.0)

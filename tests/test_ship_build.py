@@ -20,6 +20,8 @@ VESSEL_CASES = [
 def test_vessel_deliverables_exist(subject, expected_rcs, has_ais, expected_lpp, expected_beam):
     vessel_dir = OUTPUT_DIR / subject
     assert vessel_dir.is_dir(), f"Vessel directory not found: {vessel_dir}"
+    if not (vessel_dir / f"{subject}.blend").is_file():
+        pytest.skip(f"Blender の生成物（{subject}.blend・.glb、git 管理外）が無い。先に build する")
 
     # 1. Blender .blend と glTF .glb の確認
     blend_path = vessel_dir / f"{subject}.blend"

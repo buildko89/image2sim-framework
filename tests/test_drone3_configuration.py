@@ -9,6 +9,10 @@ from scripts.drone_model.run_build import load_model_config, validate_and_resolv
 REPO = Path(__file__).resolve().parents[1]
 
 
+DRONE3_CONFIG = REPO / "config" / "drone3_model.yaml"
+
+
+@unittest.skipUnless(DRONE3_CONFIG.is_file(), "config/drone3_model.yaml はローカル専用（git 管理外）で、この環境に無い")
 class Drone3ConfigurationTests(unittest.TestCase):
     def test_drone3_layout_and_primary_dimensions(self) -> None:
         config = validate_and_resolve(load_model_config(REPO / "config" / "drone3_model.yaml"))

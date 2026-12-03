@@ -19,8 +19,15 @@ CAT_GLB = REPO_ROOT / "output_v2" / "godot" / "cat_derived.glb"
 POLICY_FILE = REPO_ROOT / "docs" / "game_engine_export_policy.md"
 
 
+def require_local(path: Path, what: str) -> None:
+    """git 管理外（docs/・output の派生物）のファイルが無ければ、理由を示してスキップする。"""
+    if not path.is_file():
+        pytest.skip(f"{what}（git 管理外）がこの環境に無い: {path}")
+
+
 def test_export_policy_document():
     """game_engine_export_policy.md が USD SSoT ポリシーに改定されているか検証"""
+    require_local(POLICY_FILE, "ポリシー文書")
     assert POLICY_FILE.is_file(), f"Policy file not found: {POLICY_FILE}"
     content = POLICY_FILE.read_text(encoding="utf-8")
     assert "Single Source of Truth: OpenUSD" in content
@@ -31,6 +38,7 @@ def test_export_policy_document():
 
 def test_drone_derived_glb():
     """ドローンの Godot 向け派生 GLB (drone2_derived.glb) の後方互換・バイナリ検証"""
+    require_local(DRONE_GLB, "派生 GLB")
     assert DRONE_GLB.is_file(), f"Derived GLB not found: {DRONE_GLB}"
     size = DRONE_GLB.stat().st_size
     assert size > 100_000, f"Derived GLB size unexpectedly small: {size} bytes"
@@ -45,6 +53,7 @@ def test_drone_derived_glb():
 
 def test_cat_derived_glb():
     """猫モデルの Godot 向け派生 GLB (cat_derived.glb) の後方互換・バイナリ検証"""
+    require_local(CAT_GLB, "派生 GLB")
     assert CAT_GLB.is_file(), f"Derived GLB not found: {CAT_GLB}"
     size = CAT_GLB.stat().st_size
     assert size > 5_000_000, f"Derived GLB size unexpectedly small: {size} bytes"
@@ -58,6 +67,7 @@ def test_cat_derived_glb():
 
 def test_drone_usdz_package():
     """ドローンの Omniverse/Isaac Sim 向け自己完結型 USDZ パッケージ検証"""
+    require_local(DRONE_USDZ, "USDZ")
     assert DRONE_USDZ.is_file(), f"USDZ package not found: {DRONE_USDZ}"
     assert DRONE_USDZ.stat().st_size > 50_000
 
@@ -71,6 +81,7 @@ def test_drone_usdz_package():
 
 def test_cat_usdz_package():
     """猫モデルの Omniverse/Isaac Sim 向け自己完結型 USDZ パッケージ検証"""
+    require_local(CAT_USDZ, "USDZ")
     assert CAT_USDZ.is_file(), f"USDZ package not found: {CAT_USDZ}"
     assert CAT_USDZ.stat().st_size > 5_000_000
 
