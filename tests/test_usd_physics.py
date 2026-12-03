@@ -16,9 +16,18 @@ from pxr import Usd, UsdGeom, UsdPhysics
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DRONE_USD_DIR = REPO_ROOT / "output" / "drone2_parametric" / "usd"
 CAT_USD_DIR = REPO_ROOT / "output_v2" / "usd"
+
+# USD は pipeline_v2/run_usd_build.py などで作る生成物（output/・output_v2/ は git 管理外）。無い PC ではスキップする
+DRONE_ASSEMBLY = DRONE_USD_DIR / "drone_assembly.usda"
+CAT_ROOT = CAT_USD_DIR / "root_cat.usda"
+CAT_FUR = CAT_USD_DIR / "fur_shells.usdc"
+needs_drone_usd = pytest.mark.skipif(not DRONE_ASSEMBLY.is_file(), reason=f"ドローンの USD（生成物）が無い: {DRONE_ASSEMBLY}")
+needs_cat_usd = pytest.mark.skipif(not CAT_ROOT.is_file(), reason=f"猫の USD（生成物）が無い: {CAT_ROOT}")
+needs_cat_fur = pytest.mark.skipif(not CAT_FUR.is_file(), reason=f"猫の毛シェルの USD（生成物）が無い: {CAT_FUR}")
 DRONE_CONFIG = REPO_ROOT / "config" / "drone2_model.yaml"
 
 
+@needs_drone_usd
 def test_drone_physics_scene():
     """ドローンステージの PhysicsScene 設定検証"""
     assembly_file = DRONE_USD_DIR / "drone_assembly.usda"
@@ -40,6 +49,7 @@ def test_drone_physics_scene():
     assert pytest.approx(direction[2], abs=1e-3) == 0.0
 
 
+@needs_drone_usd
 def test_drone_rigidbody_and_mass_api():
     """ドローンルートの RigidBodyAPI および MassAPI の属性値が YAML 設定と一致するか検証"""
     assembly_file = DRONE_USD_DIR / "drone_assembly.usda"
@@ -92,6 +102,7 @@ def test_drone_rigidbody_and_mass_api():
     assert pytest.approx(actual_inertia[2], rel=1e-3) == expected_inertia[2]
 
 
+@needs_drone_usd
 def test_drone_revolute_joints():
     """各ローターの RevoluteJoint の body0/body1 ターゲットおよび回転軸・諸元検証"""
     assembly_file = DRONE_USD_DIR / "drone_assembly.usda"
@@ -128,6 +139,7 @@ def test_drone_revolute_joints():
         assert spin_dir_attr.Get() in ["cw", "ccw"]
 
 
+@needs_drone_usd
 def test_drone_collision_schemas():
     """ドローンの各コンポーネントに対する CollisionAPI & MeshCollisionAPI の検証"""
     assembly_file = DRONE_USD_DIR / "drone_assembly.usda"
@@ -152,6 +164,7 @@ def test_drone_collision_schemas():
         assert mesh_col_api.GetApproximationAttr().Get() == "convexHull"
 
 
+@needs_cat_usd
 def test_cat_physics_authoring():
     """猫モデル (root_cat.usda) の物理補助 (PhysicsScene, TailJoints, Paw Colliders) 検証"""
     root_file = CAT_USD_DIR / "root_cat.usda"

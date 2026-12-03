@@ -15,7 +15,16 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 DRONE_USD_DIR = REPO_ROOT / "output" / "drone2_parametric" / "usd"
 CAT_USD_DIR = REPO_ROOT / "output_v2" / "usd"
 
+# USD は pipeline_v2/run_usd_build.py などで作る生成物（output/・output_v2/ は git 管理外）。無い PC ではスキップする
+DRONE_ASSEMBLY = DRONE_USD_DIR / "drone_assembly.usda"
+CAT_ROOT = CAT_USD_DIR / "root_cat.usda"
+CAT_FUR = CAT_USD_DIR / "fur_shells.usdc"
+needs_drone_usd = pytest.mark.skipif(not DRONE_ASSEMBLY.is_file(), reason=f"ドローンの USD（生成物）が無い: {DRONE_ASSEMBLY}")
+needs_cat_usd = pytest.mark.skipif(not CAT_ROOT.is_file(), reason=f"猫の USD（生成物）が無い: {CAT_ROOT}")
+needs_cat_fur = pytest.mark.skipif(not CAT_FUR.is_file(), reason=f"猫の毛シェルの USD（生成物）が無い: {CAT_FUR}")
 
+
+@needs_drone_usd
 def test_drone_usd_assembly():
     """ドローンマスターアセンブリ (drone_assembly.usda) の構造・参照検証"""
     assembly_file = DRONE_USD_DIR / "drone_assembly.usda"
@@ -50,6 +59,7 @@ def test_drone_usd_assembly():
         assert prim.HasAuthoredReferences(), f"Prim {path} should have authored references"
 
 
+@needs_cat_usd
 def test_cat_usd_root():
     """猫モデルマスターステージ (root_cat.usda) の構造・参照検証"""
     root_file = CAT_USD_DIR / "root_cat.usda"
@@ -74,6 +84,7 @@ def test_cat_usd_root():
         assert prim.HasAuthoredReferences(), f"Prim {path} should have authored references"
 
 
+@needs_cat_fur
 def test_cat_fur_shell_materials():
     """毛シェル (fur_shells.usdc) の UsdPreviewSurface および opacityThreshold 検証"""
     groom_file = CAT_USD_DIR / "fur_shells.usdc"

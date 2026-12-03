@@ -15,7 +15,16 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 DRONE_USD_DIR = REPO_ROOT / "output" / "drone2_parametric" / "usd"
 CAT_USD_DIR = REPO_ROOT / "output_v2" / "usd"
 
+# USD は pipeline_v2/run_usd_build.py などで作る生成物（output/・output_v2/ は git 管理外）。無い PC ではスキップする
+DRONE_ASSEMBLY = DRONE_USD_DIR / "drone_assembly.usda"
+CAT_ROOT = CAT_USD_DIR / "root_cat.usda"
+CAT_FUR = CAT_USD_DIR / "fur_shells.usdc"
+needs_drone_usd = pytest.mark.skipif(not DRONE_ASSEMBLY.is_file(), reason=f"ドローンの USD（生成物）が無い: {DRONE_ASSEMBLY}")
+needs_cat_usd = pytest.mark.skipif(not CAT_ROOT.is_file(), reason=f"猫の USD（生成物）が無い: {CAT_ROOT}")
+needs_cat_fur = pytest.mark.skipif(not CAT_FUR.is_file(), reason=f"猫の毛シェルの USD（生成物）が無い: {CAT_FUR}")
 
+
+@needs_drone_usd
 def test_drone_variantset_propeller_guard():
     """ドローンの PropellerGuard VariantSet 切り替え検証"""
     assembly_file = DRONE_USD_DIR / "drone_assembly.usda"
@@ -48,6 +57,7 @@ def test_drone_variantset_propeller_guard():
     assert guards_prim.IsActive() is True
 
 
+@needs_drone_usd
 def test_drone_variantset_battery():
     """ドローンの Battery VariantSet 切り替え検証 (質量・BOM属性)"""
     assembly_file = DRONE_USD_DIR / "drone_assembly.usda"
@@ -79,6 +89,7 @@ def test_drone_variantset_battery():
     assert pytest.approx(mass_api.GetMassAttr().Get(), abs=1e-4) == 0.0085
 
 
+@needs_drone_usd
 def test_drone_sensors_and_bom():
     """ドローンの FPV カメラ、IMU センサー Prim および BOM 属性検証"""
     assembly_file = DRONE_USD_DIR / "drone_assembly.usda"
@@ -120,6 +131,7 @@ def test_drone_sensors_and_bom():
     assert rotor_fl.GetAttribute("drone:part_number").Get() == "MTR-0820-BRUSHED"
 
 
+@needs_cat_usd
 def test_cat_variantsets():
     """猫モデルの LOD および CoatColor VariantSet 切り替え検証"""
     root_file = CAT_USD_DIR / "root_cat.usda"
