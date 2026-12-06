@@ -61,13 +61,17 @@ Idle×2 / Walk / Walkback / Run / ネコパンチ×2 / Jump / 香箱座り / お
 ### 必要環境
 
 - Windows
-- Python 3.x
+- Python 3.x（3.14 と 3.12 で試験を確認。2026-12 からは 3.14 の venv を推奨）
 - Blender 5.2 LTS
 - `requirements.txt`のPythonパッケージ
 
 ```powershell
-pip install -r requirements.txt
+py -V:3.14 -m venv .venv                       # .venv は git 管理外
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m pip install usd-core mujoco   # USD・NC 加工機の試験を動かすとき（usd-core 26.11・mujoco 3.9.0 で確認）
 ```
+
+以下の `python` は、この venv の python（`.venv\Scripts\python.exe`）に読み替える。
 
 Blenderを標準パス以外へインストールした場合は、実行時に`--blender`で指定する。
 

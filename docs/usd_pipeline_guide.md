@@ -21,7 +21,7 @@
 ## 2. 必要環境
 
 - **OS**: Windows 10/11
-- **Python**: 3.10〜3.12 (推奨: Python 3.12)
+- **Python**: 3.12〜3.14 (推奨: Python 3.14。usd-core 26.11 で確認)
 - **Blender**: 5.2 LTS (標準パス: `C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`)
 - **USD SDK**: `usd-core`
 
