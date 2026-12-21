@@ -223,6 +223,12 @@ equipment:
     location_mm: [0.0, 174.0, 10.0]
     material: electronics
     bevel_mm: 6.0
+  # フライトコントローラ（殻の中・電池の後ろ）。MuJoCo の IMU の位置になる（A-P6・blend2mjcf の imu site）
+  - id: flight_computer
+    part_type: flight_computer
+    dimensions_mm: [80.0, 40.0, 25.0]
+    location_mm: [0.0, -125.0, 12.5]
+    material: electronics
   round_sensors:
   - id: front_cam
     part_type: camera

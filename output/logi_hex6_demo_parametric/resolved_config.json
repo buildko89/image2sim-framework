@@ -513,6 +513,21 @@
         "bevel_mm": 6.0
       },
       {
+        "id": "flight_computer",
+        "part_type": "flight_computer",
+        "dimensions_mm": [
+          80.0,
+          40.0,
+          25.0
+        ],
+        "location_mm": [
+          0.0,
+          -125.0,
+          12.5
+        ],
+        "material": "electronics"
+      },
+      {
         "id": "comm_box",
         "part_type": "comm_box",
         "dimensions_mm": [

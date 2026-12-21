@@ -3132,6 +3132,11 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
         axis["thrust_axis_local"] = "+Z"
         axis["rotation_direction"] = str(directions[rotor_id])
         axis["direction_source"] = str(propeller["direction_source"])
+        # ★ PX4 のモータ番号（1 始まり）。propeller.px4_motor_map がある機体だけ。
+        #   hakoniwa-mujoco-drone の blend2mjcf.py は、全ロータにこれがあればこの順に ch を振る。
+        px4_motor_map = propeller.get("px4_motor_map") or {}
+        if rotor_id in px4_motor_map:
+            axis["px4_motor_index"] = int(px4_motor_map[rotor_id])
         # ★★★★ VTOL: ロータごとの傾き（プッシャ / チルト）。
         #   layout.rotor_orientation_deg: {<id>: [rx, ry, rz]}
         #   例) 機首が -Y の機体で、前向き（-Y）に押すプッシャ … [90, 0, 0]
