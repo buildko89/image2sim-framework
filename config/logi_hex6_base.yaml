@@ -1,0 +1,196 @@
+# ==============================================================================
+# logi_hex6 —— 6 発ヘキサの物流機（標準構成）・A-P1 ブロックアウト
+#
+# ★ 寸法の正本は devai_aircraft/機体作成プラン.md §4.2（カタログ値＋実測＋写真採寸）。
+#   機体 ID に社名・商標は入れない（命名ポリシー）。テクスチャ・ロゴも使わない。
+# ★ 座標: mars_hex6 と同じく **+Y が機首**（荷物箱の前面が +Y）、+X が右、+Z が上。
+#   原点は推定重心 = **接地面から 440 mm 上**。下の Z はすべて「接地面からの高さ − 440」。
+#     （重心の見積もり: 機体 9.0 kg @Z≈470、荷物箱 2.0 kg @Z≈170、マスト 0.4 kg @Z≈1,000 → Z≈436）
+# ★ ロータは Hex-X（左右にアーム）。r1 = 右（+X）から反時計回りに r2 右前 … r6 右後。
+#   回転方向は PX4 標準の Hexa-X（6001_hexa_x の CA_ROTORn_KM の符号）を初期値にする。
+#   機体固有の値（実機の PX4 の設定）が分かったら `propeller.directions` だけ直す。
+# ★ A-P1 では既存の部品だけで組む。胴体は「殻＋キャノピー」の外形を角丸の箱で仮置きし、
+#   六角形の殻・パイプアームの延長・円弧ガードは A-P2 で専用部品に置き換える。
+# ==============================================================================
+template_file: config/drone_templates/multirotor_base.yaml
+schema_version: '1.1'
+subject_id: logi_hex6
+units: mm
+dimensions_provisional: true
+
+coordinate_system:
+  right_axis: +X
+  front_axis: +Y
+  up_axis: +Z
+  root_origin: estimated_center_of_mass
+  root_height_above_ground_mm: 440.0
+
+measurements:
+  # --- QA で境界箱と照合するもの（プロペラ込みのモデルの外形）---------------
+  overall_width_mm:
+    value: 1580.0
+    source: derived
+    formula: 2 * 535 + 510（左右のロータ中心間＋プロペラ径。プロペラは表示上 X 軸に沿う）
+    tolerance_mm: 2.0
+  overall_length_mm:
+    # プロペラは表示上 X 軸に沿って置かれるので、前後の外形はモータの外縁で決まる
+    # → カタログの全長（前後のモータ外縁間）と一致するはず
+    value: 999.0
+    source: catalog
+    formula: 2 * 463.4 + 70 = 996.8（モータ外縁）。カタログ 999
+    tolerance_mm: 5.0
+  overall_height_mm:
+    value: 615.0
+    source: catalog
+    note: 足の接地面〜キャノピー（白い六角形）の上面（Q-3）。マストは含まない
+    tolerance_mm: 2.0
+  propeller_diameter_mm:
+    value: 510.0
+    source: measured
+    note: LAB2080（20 in = 508 と整合）
+    tolerance_mm: 2.0
+  # --- 参考（QA の自動照合には使わず、motor_positions から別に確かめる）-----------
+  catalog_width_mm:
+    value: 1140.0
+    source: catalog
+    note: 左右のモータ外縁間 = 2 * 535 + 70
+  catalog_length_mm:
+    value: 999.0
+    source: catalog
+    note: 前後のモータ外縁間 = 2 * 463.4 + 70 = 996.8
+  rotor_radius_mm:
+    value: 535.0
+    source: measured
+  mass_g:
+    value: 9000.0
+    source: provisional
+    note: 荷物なし・バッテリ込み（Q-6 の仮置き）。最大離陸 14 kg
+
+layout:
+  mode: radial
+  rotor_count: 6
+  radius_mm: 535.0
+  start_angle_deg: 0.0          # r1 = +X（右）。Hex-X
+  id_prefix: r
+  motor_axis_z_mm: 105.0        # プロペラ面 Z=545（写真採寸）− 440
+
+body:
+  # 仮置き: 殻（Z 430〜530）＋キャノピー（530〜615）の外形 → Z 430〜615 の角丸の箱
+  # 上から見て外接 R175 の正六角形: 左右（頂点間）350、前後（平行な辺の間）303
+  shape: rounded_box
+  material: white
+  width_mm: 350.0
+  length_mm: 303.0
+  height_mm: 185.0
+  center_z_mm: 82.5             # (430 + 615) / 2 − 440
+  bevel_mm: 30.0
+
+arm:
+  # 仮置き: 付け根（R175）〜モータまでのテーパ板。A-P2 で φ20 のパイプ（中心から 800 まで）にする
+  enabled: true
+  material: carbon
+  root_width_mm: 22.0
+  tip_width_mm: 20.0
+  thickness_mm: 20.0
+  root_fraction: 0.327          # 175 / 535
+  center_z_mm: 55.0             # アーム中心 Z=495 − 440
+
+motor:
+  housing_diameter_mm: 70.0     # 6110 KV310
+  housing_height_mm: 30.0
+  center_z_mm: 80.0             # アーム上面 Z=505 に載る → 中心 Z=520 − 440
+  shaft_diameter_mm: 8.0
+  shaft_height_mm: 10.0
+
+propeller:
+  diameter_mm: 510.0
+  hub_diameter_mm: 40.0
+  hub_height_mm: 12.0
+  blade_count: 2
+  blade_root_width_mm: 45.0
+  blade_tip_width_mm: 22.0
+  blade_thickness_mm: 5.0
+  blade_root_radius_mm: 30.0
+  center_z_mm: 105.0            # プロペラ面 Z=545 − 440
+  # PX4 6001_hexa_x: モータ1(右)・3(左前)・6(左後) が KM<0 = CW、2(左)・4(右後)・5(右前) が CCW
+  direction_pattern: [cw, ccw]  # r1 右 CW → r2 右前 CCW → r3 左前 CW → r4 左 CCW → r5 左後 CW → r6 右後 CCW
+  direction_source: px4_hexa_x_default
+  directions:                   # 機体固有の値が分かったらここだけ直す（Q-10）
+    r1: cw
+    r2: ccw
+    r3: cw
+    r4: ccw
+    r5: cw
+    r6: ccw
+  px4_motor_map:                # 参考: ロータ ID → PX4 のモータ番号（Hexa-X）
+    r1: 1
+    r4: 2
+    r3: 3
+    r6: 4
+    r2: 5
+    r5: 6
+
+guard:
+  enabled: false                # アーム先端の円弧ガードは A-P2
+
+landing:
+  enabled: false                # 脚は structure.members（per_rotor は当たり判定が作られない）
+
+structure:
+  enabled: true
+  show_grooves: false
+  # 脚 4 本: φ17 × 480、上端 (±100, ±68, Z462) → 接地 (±230, ±68, Z0)。左右に 15.7° 開く
+  #   中点 = (±165, ±68, Z231) → 原点基準 Z = 231 − 440 = −209。傾けると下端の角が
+  #   8.5 × sin15.7° = 2.3 mm 地面にもぐるので、2.3 mm 上げて −206.7
+  #   円柱は既定で Z 軸向き。Y 軸まわりに回して上端を内側へ倒す（右の脚は −15.7°、左は +15.7°）
+  # 赤い筒: φ30 × 60、Z=90（接地から）の位置、脚と同じ傾き → x = 230 − 130 × 90/462 = 204.7
+  members:
+  - {id: leg_fr, shape: cylinder, profile: leg, material: carbon, dimensions_mm: [17.0, 17.0, 480.0], location_mm: [165.0, 68.0, -206.7], rotation_deg: [0.0, -15.7, 0.0]}
+  - {id: leg_rr, shape: cylinder, profile: leg, material: carbon, dimensions_mm: [17.0, 17.0, 480.0], location_mm: [165.0, -68.0, -206.7], rotation_deg: [0.0, -15.7, 0.0]}
+  - {id: leg_fl, shape: cylinder, profile: leg, material: carbon, dimensions_mm: [17.0, 17.0, 480.0], location_mm: [-165.0, 68.0, -206.7], rotation_deg: [0.0, 15.7, 0.0]}
+  - {id: leg_rl, shape: cylinder, profile: leg, material: carbon, dimensions_mm: [17.0, 17.0, 480.0], location_mm: [-165.0, -68.0, -206.7], rotation_deg: [0.0, 15.7, 0.0]}
+  - {id: leg_marker_fr, shape: cylinder, profile: foot, material: red, dimensions_mm: [30.0, 30.0, 60.0], location_mm: [204.7, 68.0, -350.0], rotation_deg: [0.0, -15.7, 0.0]}
+  - {id: leg_marker_rr, shape: cylinder, profile: foot, material: red, dimensions_mm: [30.0, 30.0, 60.0], location_mm: [204.7, -68.0, -350.0], rotation_deg: [0.0, -15.7, 0.0]}
+  - {id: leg_marker_fl, shape: cylinder, profile: foot, material: red, dimensions_mm: [30.0, 30.0, 60.0], location_mm: [-204.7, 68.0, -350.0], rotation_deg: [0.0, 15.7, 0.0]}
+  - {id: leg_marker_rl, shape: cylinder, profile: foot, material: red, dimensions_mm: [30.0, 30.0, 60.0], location_mm: [-204.7, -68.0, -350.0], rotation_deg: [0.0, 15.7, 0.0]}
+
+equipment:
+  boxes:
+  # 荷物箱: 幅 240（左右）× 長さ 335（前後）× 高さ 240、下面が接地から 50 → 中心 Z=170 − 440 = −270
+  - id: payload_box
+    part_type: payload_box
+    dimensions_mm: [240.0, 335.0, 240.0]
+    location_mm: [0.0, 0.0, -270.0]
+    material: white
+  round_sensors:
+  # 前方カメラ: 殻の前側の下（写真 0518）。Z≈420 − 440
+  - id: front_cam
+    part_type: camera
+    location_mm: [0.0, 160.0, -20.0]
+    aim_vector: [0.0, 1.0, 0.0]
+    diameter_mm: 45.0
+    face_diameter_mm: 32.0
+    depth_mm: 40.0
+
+physics:
+  center_of_mass_mm: [0.0, 0.0, 0.0]
+  center_of_mass_source: estimated
+  mass_g: 9000.0
+  inertia_kg_m2: null
+  inertia_source: pending
+
+references:
+  top: input/raw_photos/logi_hex6/上.jpg
+  front: input/raw_photos/logi_hex6/前.jpg
+  back: input/raw_photos/logi_hex6/後.jpg
+  left: input/raw_photos/logi_hex6/左.jpg
+  right: input/raw_photos/logi_hex6/右.jpg
+
+output:
+  directory: output/logi_hex6_parametric
+  blend: logi_hex6.blend
+  glb: logi_hex6.glb
+  resolved_config: resolved_config.json
+  build_report: build_report.json
+  qa_report: qa_report.json
+  render_resolution: 640
