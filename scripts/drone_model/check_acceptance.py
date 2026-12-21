@@ -353,6 +353,30 @@ def check_gimbal_sweep(m: Model, spec: dict[str, Any]) -> dict[str, Any]:
     )
 
 
+def check_inside(m: Model, spec: dict[str, Any]) -> dict[str, Any]:
+    """中の部品が殻から出ていないか。殻は凸形なので、多数の向きで一番外の位置を比べればよい。"""
+    n = 4000
+    k = np.arange(n) + 0.5
+    phi, theta = np.arccos(1 - 2 * k / n), np.pi * (1 + 5 ** 0.5) * k
+    dirs = np.stack([np.sin(phi) * np.cos(theta), np.sin(phi) * np.sin(theta), np.cos(phi)], axis=1)
+    outer = (m.vertices[spec["shell"]] @ dirs.T).max(axis=0)
+    names = m.select(spec["parts"])
+    margin = {p: round(float((outer - (m.vertices[p] @ dirs.T).max(axis=0)).min()), 2) for p in names}
+    ok = bool(names) and all(v >= spec["min_margin_mm"] for v in margin.values())
+    return _result({"min_margin_mm": spec["min_margin_mm"]}, {"margin_mm": margin}, ok)
+
+
+def check_stack(m: Model, spec: list[list[str]], rotors: list[str]) -> dict[str, Any]:
+    """[下の部品, 上の部品] の間が空いていない（宙に浮いていない）か。{r} はロータ ID。"""
+    gaps = {}
+    for lower, upper in spec:
+        for r in rotors:
+            lo, up = lower.format(r=r), upper.format(r=r)
+            gaps[f"{lo} -> {up}"] = round(float(m.vertices[up][:, 2].min() - m.vertices[lo][:, 2].max()), 2)
+    floating = {k: v for k, v in gaps.items() if v > 0.05}
+    return _result("すき間なし", {"pairs": len(gaps), "floating_mm": floating or "none"}, bool(gaps) and not floating)
+
+
 def run(spec: dict[str, Any], forbidden_words: list[str]) -> dict[str, Any]:
     glb = REPO / spec["glb"]
     m = Model(glb)
@@ -377,6 +401,10 @@ def run(spec: dict[str, Any], forbidden_words: list[str]) -> dict[str, Any]:
         checks["6b_guard_clearance"] = check_guard_clearance(m, c["guard_clearance"], rotors)
     if "gimbal_sweep" in c:
         checks["6c_gimbal_sweep"] = check_gimbal_sweep(m, c["gimbal_sweep"])
+    if "inside_shell" in c:
+        checks["6d_inside_shell"] = check_inside(m, c["inside_shell"])
+    if "stack_contacts" in c:
+        checks["6e_stack_contacts"] = check_stack(m, c["stack_contacts"], rotors)
     if "ground_contact" in c:
         checks["7_ground_contact"] = check_ground_contact(m, c["ground_contact"])
     if "names" in c:

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "created_at": "2026-12-21T10:10:56.448669+00:00",
+  "created_at": "2026-12-21T10:27:47.600849+00:00",
   "subject_id": "shell_quad35",
   "glb": "output/shell_quad35_parametric/shell_quad35.glb",
   "status": "PASS",
@@ -56,7 +56,7 @@
       "expected": "196 ± 2",
       "actual": 196.0,
       "pass": true,
-      "parts": 55
+      "parts": 74
     },
     "6_propeller_clearance": {
       "expected": {
@@ -87,6 +87,30 @@
         },
         "lowest_above_ground_mm": 38.18,
         "moving_parts": 3
+      },
+      "pass": true
+    },
+    "6d_inside_shell": {
+      "expected": {
+        "min_margin_mm": 1
+      },
+      "actual": {
+        "margin_mm": {
+          "equipment_battery": 6.07,
+          "equipment_battery_strap_1": 10.04,
+          "equipment_battery_strap_2": 9.98,
+          "equipment_battery_tray": 10.83,
+          "equipment_fc_housing": 1.96,
+          "equipment_flight_computer": 5.05
+        }
+      },
+      "pass": true
+    },
+    "6e_stack_contacts": {
+      "expected": "すき間なし",
+      "actual": {
+        "pairs": 16,
+        "floating_mm": "none"
       },
       "pass": true
     },
@@ -131,7 +155,7 @@
     "9_triangles": {
       "expected": "<= 20000",
       "actual": {
-        "visual": 12016,
+        "visual": 16660,
         "collision": 84
       },
       "pass": true

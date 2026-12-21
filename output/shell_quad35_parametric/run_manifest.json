@@ -1,11 +1,11 @@
 {
-  "created_at": "2026-12-21T10:10:13.205430+00:00",
+  "created_at": "2026-12-21T10:27:47.294124+00:00",
   "config": "D:\\work_drone\\work_git\\image2sim-framework\\config\\shell_quad35_model.yaml",
-  "config_sha256": "0f869e8c0daa3458213160c8f62f56b682169dbdbeb28cc5cdce8d95da9fd039",
+  "config_sha256": "7f5693a42a9ac482495cd1557bff32c9379f81899f673f493e86610e2dea768a",
   "resolved_config": "D:\\work_drone\\work_git\\image2sim-framework\\output\\shell_quad35_parametric\\resolved_config.json",
   "blend": "D:\\work_drone\\work_git\\image2sim-framework\\output\\shell_quad35_parametric\\shell_quad35.blend",
   "glb": "D:\\work_drone\\work_git\\image2sim-framework\\output\\shell_quad35_parametric\\shell_quad35.glb",
-  "glb_sha256": "cae409c79bf393a61c661fd487675455fd6c708fbcc8ed86a195db35010eb3de",
+  "glb_sha256": "126228b0a4bec0f144e3f5d931f4500c57dc26a6496061b1aea6a12228d1051f",
   "qa": "D:\\work_drone\\work_git\\image2sim-framework\\output\\shell_quad35_parametric\\qa_report.json",
   "qa_status": "PASS"
 }

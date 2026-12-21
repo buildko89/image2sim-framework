@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "created_at": "2026-12-21T10:10:13.204995+00:00",
+  "created_at": "2026-12-21T10:27:47.293631+00:00",
   "status": "PASS",
   "dimensions_provisional": true,
   "checks": {
@@ -65,18 +65,18 @@
     },
     "collection_recursive_counts": {
       "expected": {
-        "MODEL_VISUAL": 58,
+        "MODEL_VISUAL": 77,
         "ANCHORS": 5,
         "COLLISION": 7,
         "CAMERAS": 0,
         "REF_PHOTOS": 0
       },
       "actual": {
-        "ANCHORS": 5,
+        "CAMERAS": 0,
+        "MODEL_VISUAL": 77,
         "REF_PHOTOS": 0,
-        "COLLISION": 7,
-        "MODEL_VISUAL": 58,
-        "CAMERAS": 0
+        "ANCHORS": 5,
+        "COLLISION": 7
       },
       "pass": true
     },

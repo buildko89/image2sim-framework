@@ -20,6 +20,15 @@ checks:
     static_parts: ['equipment_gimbal_(mount|yoke_l|yoke_r)', 'body_core']
     min_gap_mm: 1.5
     min_ground_mm: 20
+  inside_shell:                                           # #6d 電池などが殻から出ていない
+    shell: body_core
+    parts: ['equipment_(battery.*|fc_housing|flight_computer)']
+    min_margin_mm: 1
+  stack_contacts:                                         # #6e モータまわりが宙に浮いていない
+  - ['motor_mount_{r}', 'equipment_motor_ring_{r}']
+  - ['equipment_motor_ring_{r}', 'motor_{r}']
+  - ['motor_{r}', 'motor_{r}_shaft']
+  - ['motor_{r}_shaft', 'rotor_{r}_hub']
   ground_contact:                                         # #7 スキッドが Z=0
     feet: ['frame_skid_(l|r)']
     count: 2

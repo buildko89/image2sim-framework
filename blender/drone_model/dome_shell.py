@@ -13,6 +13,8 @@
         `top_flat_ratio` > 0 なら上面の中央を平らに残す（ドームの頂上が尖らない）。
   * パネルライン（`panel_lines`）: 殻の表面から少しだけ外へ出る細い帯（暗い色）。
     `z_mm` の高さで殻の輪郭に沿って一周する。部品名 `body_panel_line_N`。
+  * アームの付け根（`arm_fairing`）: 殻からアームへなめらかに細くなるつなぎ。`angles_deg` の向きごとに 1 個、
+    断面は超楕円で、`root_size_mm`（幅・高さ）→ `tip_size_mm` へ 3 次の緩和で変わる。部品名 `body_arm_fairing_N`。
 すべてに part_type を付ける（下流の blend2mjcf.py が質量表で引くため）。
 """
 from __future__ import annotations
@@ -71,8 +73,11 @@ def _mesh_obj(name, verts, faces, collection, material, parent, smooth=True):
     me.from_pydata(verts, [], faces)
     me.validate(verbose=False)
     me.update()
+    z_min = min(v[2] for v in verts)
     for p in me.polygons:
-        p.use_smooth = smooth
+        # 平らな底面だけは平面のまま（丸い角と法線を混ぜると、底が膨らんで見える）
+        flat_bottom = all(me.vertices[i].co.z < z_min + 1e-6 for i in p.vertices)
+        p.use_smooth = smooth and not flat_bottom
     obj = bpy.data.objects.new(name, me)
     collection.objects.link(obj)
     obj.data.materials.append(material)
@@ -145,5 +150,33 @@ def create_dome_shell_body(name: str, body: dict[str, Any], collection: bpy.type
             faces.append((3 * seg + k, 3 * seg + n, n, k))
         obj = _mesh_obj(f"{name.replace('_core', '')}_panel_line_{idx}", verts, faces, collection, line_mat, parent)
         obj["part_type"] = "panel_line"
+
+    # ── アームの付け根のつなぎ
+    fairing = cfg.get("arm_fairing")
+    if fairing:
+        r0, r1 = (_mm(v) for v in fairing["radius_range_mm"])
+        w0, h0 = (_mm(v) for v in fairing["root_size_mm"])
+        w1, h1 = (_mm(v) for v in fairing["tip_size_mm"])
+        cz = _mm(fairing["center_z_mm"])
+        steps, seg = int(fairing.get("steps", 10)), int(fairing.get("segments", 24))
+        for idx, deg in enumerate(fairing["angles_deg"], start=1):
+            c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+            verts, faces = [], []
+            for i in range(steps + 1):
+                t = i / steps
+                e = 1.0 - t * t * (3.0 - 2.0 * t)
+                r = r0 + (r1 - r0) * t
+                section = _outline((w1 + (w0 - w1) * e) / 2.0, (h1 + (h0 - h1) * e) / 2.0, 4.0, seg, 1.0)
+                verts += [(r * c - u * s, r * s + u * c, cz + v) for u, v in section]
+            for i in range(steps):
+                for k in range(seg):
+                    n = (k + 1) % seg
+                    faces.append((i * seg + k, i * seg + n, (i + 1) * seg + n, (i + 1) * seg + k))
+            faces.append(tuple(reversed(range(seg))))
+            faces.append(tuple(steps * seg + k for k in range(seg)))
+            obj = _mesh_obj(f"{name.replace('_core', '')}_arm_fairing_{idx}", verts, faces, collection, material, parent)
+            for p in list(obj.data.polygons)[-2:]:
+                p.use_smooth = False
+            obj["part_type"] = "arm_fairing"
 
     return shell

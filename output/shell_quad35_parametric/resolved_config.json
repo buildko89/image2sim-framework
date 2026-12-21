@@ -36,6 +36,27 @@
       "dome_power": 0.55,
       "top_flat_ratio": 0.3,
       "dome_steps": 12,
+      "arm_fairing": {
+        "angles_deg": [
+          45.0,
+          135.0,
+          225.0,
+          315.0
+        ],
+        "radius_range_mm": [
+          88.0,
+          142.0
+        ],
+        "root_size_mm": [
+          74.0,
+          34.0
+        ],
+        "tip_size_mm": [
+          32.0,
+          19.0
+        ],
+        "center_z_mm": 5.0
+      },
       "panel_lines": [
         {
           "z_mm": 6.0,
@@ -60,7 +81,7 @@
     "housing_height_mm": 25.0,
     "center_z_mm": 32.5,
     "shaft_diameter_mm": 5.0,
-    "shaft_height_mm": 8.0,
+    "shaft_height_mm": 20.0,
     "material": "dark"
   },
   "propeller": {
@@ -303,6 +324,74 @@
           -60.0,
           -112.0
         ]
+      },
+      {
+        "id": "motor_ring_r1",
+        "part_type": "motor_bracket",
+        "diameter_mm": 36.0,
+        "vertices": 32,
+        "material": "dark",
+        "start_mm": [
+          123.74,
+          123.74,
+          16.0
+        ],
+        "end_mm": [
+          123.74,
+          123.74,
+          20.5
+        ]
+      },
+      {
+        "id": "motor_ring_r2",
+        "part_type": "motor_bracket",
+        "diameter_mm": 36.0,
+        "vertices": 32,
+        "material": "dark",
+        "start_mm": [
+          -123.74,
+          123.74,
+          16.0
+        ],
+        "end_mm": [
+          -123.74,
+          123.74,
+          20.5
+        ]
+      },
+      {
+        "id": "motor_ring_r3",
+        "part_type": "motor_bracket",
+        "diameter_mm": 36.0,
+        "vertices": 32,
+        "material": "dark",
+        "start_mm": [
+          -123.74,
+          -123.74,
+          16.0
+        ],
+        "end_mm": [
+          -123.74,
+          -123.74,
+          20.5
+        ]
+      },
+      {
+        "id": "motor_ring_r4",
+        "part_type": "motor_bracket",
+        "diameter_mm": 36.0,
+        "vertices": 32,
+        "material": "dark",
+        "start_mm": [
+          123.74,
+          -123.74,
+          16.0
+        ],
+        "end_mm": [
+          123.74,
+          -123.74,
+          20.5
+        ]
       }
     ],
     "boxes": [
@@ -359,13 +448,13 @@
         "part_type": "battery",
         "dimensions_mm": [
           75.0,
-          165.0,
-          45.0
+          150.0,
+          40.0
         ],
         "location_mm": [
           0.0,
-          -5.0,
-          17.5
+          0.0,
+          22.0
         ],
         "material": "battery"
       },
@@ -375,12 +464,12 @@
         "dimensions_mm": [
           50.0,
           50.0,
-          12.0
+          8.0
         ],
         "location_mm": [
           0.0,
           20.0,
-          -10.0
+          -12.0
         ],
         "material": "electronics"
       }
@@ -419,8 +508,126 @@
           30.0
         ]
       }
+    ],
+    "round_sensors": [
+      {
+        "id": "front_l",
+        "part_type": "obstacle_sensor",
+        "location_mm": [
+          -28.0,
+          96.5,
+          20.0
+        ],
+        "aim_vector": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "diameter_mm": 11.0,
+        "face_diameter_mm": 8.0,
+        "depth_mm": 5.0
+      },
+      {
+        "id": "front_r",
+        "part_type": "obstacle_sensor",
+        "location_mm": [
+          28.0,
+          96.5,
+          20.0
+        ],
+        "aim_vector": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "diameter_mm": 11.0,
+        "face_diameter_mm": 8.0,
+        "depth_mm": 5.0
+      }
     ]
   },
+  "lights": [
+    {
+      "id": "arm_r1",
+      "part_type": "led",
+      "material": "led_red",
+      "size_mm": [
+        14.0,
+        14.0,
+        4.0
+      ],
+      "location_mm": [
+        123.74,
+        123.74,
+        -7.5
+      ],
+      "bevel_mm": 1.2
+    },
+    {
+      "id": "arm_r2",
+      "part_type": "led",
+      "material": "led_red",
+      "size_mm": [
+        14.0,
+        14.0,
+        4.0
+      ],
+      "location_mm": [
+        -123.74,
+        123.74,
+        -7.5
+      ],
+      "bevel_mm": 1.2
+    },
+    {
+      "id": "arm_r3",
+      "part_type": "led",
+      "material": "led_green",
+      "size_mm": [
+        14.0,
+        14.0,
+        4.0
+      ],
+      "location_mm": [
+        -123.74,
+        -123.74,
+        -7.5
+      ],
+      "bevel_mm": 1.2
+    },
+    {
+      "id": "arm_r4",
+      "part_type": "led",
+      "material": "led_green",
+      "size_mm": [
+        14.0,
+        14.0,
+        4.0
+      ],
+      "location_mm": [
+        123.74,
+        -123.74,
+        -7.5
+      ],
+      "bevel_mm": 1.2
+    },
+    {
+      "id": "tail",
+      "part_type": "led",
+      "material": "led_green",
+      "size_mm": [
+        24.0,
+        4.0,
+        3.0
+      ],
+      "location_mm": [
+        0.0,
+        -98.0,
+        14.0
+      ],
+      "bevel_mm": 1.0
+    }
+  ],
   "template_metadata": {
     "template_file": "D:\\work_drone\\work_git\\image2sim-framework\\config\\drone_templates\\multirotor_base.yaml",
     "template_id": "multirotor_base",
