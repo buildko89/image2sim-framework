@@ -2,7 +2,7 @@
 
 - 判定: **PASS**
 - GLB: `output/shell_quad35_parametric/shell_quad35.glb`
-- 実行: 2026-12-21T08:31:42.500418+00:00
+- 実行: 2026-12-21T10:10:56.448669+00:00
 
 | 項目 | 基準 | 実測 | 判定 |
 |---|---|---|---|
@@ -13,7 +13,8 @@
 | 3b_rotation_directions | {"r1": "ccw", "r2": "cw", "r3": "ccw", "r4": "cw"} | {"r1": "ccw", "r2": "cw", "r3": "ccw", "r4": "cw"} | PASS |
 | 4_overall | "196 ± 2" | 196.0 | PASS |
 | 6_propeller_clearance | {"min_neighbour_gap_mm": 5, "swept_disc_intrusions": "none"} | {"min_neighbour_gap_mm": 7.93, "swept_disc_intrusions": "none"} | PASS |
+| 6c_gimbal_sweep | {"range_deg": [-90, 30], "min_gap_mm": 1.5, "min_ground_mm": 20} | {"gap_mm": {"body_core": 8.49, "equipment_gimbal_mount": 2.49, "equipment_gimbal_yoke_l": 2.0, "equipment_gimbal_yoke_r": 2.0}, "lowest_above_ground_mm": 38.18, "moving_parts": 3} | PASS |
 | 7_ground_contact | {"feet": 2, "level_tolerance_mm": 0.5, "origin_height_mm": 120} | {"feet_above_lowest_point_mm": {"frame_skid_l": 0.0, "frame_skid_r": 0.0}, "origin_height_mm": 120.0} | PASS |
-| 8_node_names | {"required": ["rotor_r[1-4]_spin", "collision_.*", "center_of_mass", "drone_root"], "counts": {"rotor_r[1-4]_spin": 4, "collision_.*": 7}} | {"missing": [], "counts": {"rotor_r[1-4]_spin": 4, "collision_.*": 7}} | PASS |
-| 9_triangles | "<= 20000" | {"visual": 9684, "collision": 84} | PASS |
+| 8_node_names | {"required": ["rotor_r[1-4]_spin", "gimbal_pitch", "collision_.*", "center_of_mass", "drone_root"], "counts": {"rotor_r[1-4]_spin": 4, "collision_.*": 7}} | {"missing": [], "counts": {"rotor_r[1-4]_spin": 4, "collision_.*": 7}} | PASS |
+| 9_triangles | "<= 20000" | {"visual": 12016, "collision": 84} | PASS |
 | 12_rights | {"images": 0, "forbidden_words": "none", "words_checked": 10} | {"images": 0, "forbidden_words": "none"} | PASS |

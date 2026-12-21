@@ -73,19 +73,26 @@ layout:
 
 body:
   # 上から見て 前後 200 × 左右 190、高さ 75（v0.2 §9.3）。シェル下面 Z=100、上面 Z=175。
-  # B-P1 は lofted（前後が丸くすぼまる）で仮置き。B-P2 で平らな底＋ドームの専用形状に置き換える。
-  shape: lofted
+  # ★ B-P2: 専用の dome_shell（底が平ら・上面がドーム）。輪郭は角丸の超楕円で、機首側を少し細くする。
+  shape: dome_shell
   material: white
   width_mm: 190.0
   length_mm: 200.0
   height_mm: 75.0
   center_z_mm: 17.5             # (100 + 175) / 2 − 120
-  longitudinal_segments: 24
-  radial_segments: 40
-  width_profile_power: 0.25     # 小さいほど前後の端が丸く太い（角丸の箱に近づく）
-  height_profile_power: 0.35
-  cross_section_power: 0.45     # 小さいほど断面が四角に近い
-
+  dome_shell:
+    plan_exponent: 3.2          # 2 = 楕円、大きいほど角丸の四角
+    plan_segments: 72
+    front_width_ratio: 0.92     # 機首（+Y）側の幅 ＝ 後ろの 92 %
+    bottom_ratio: 0.88          # 底面の輪郭 ＝ ベルトの 88 %（下の角を丸める）
+    belt_height_mm: 22.0        # 底面 Z=100 → ベルト Z=122（いちばん広いところ）
+    corner_steps: 4
+    dome_power: 0.55
+    top_flat_ratio: 0.30        # 上面の中央 30 % は平ら
+    dome_steps: 12
+    panel_lines:
+    # 上下の殻の合わせ目（ベルトのすぐ上、アームの付け根を横切る）
+    - {z_mm: 6.0, width_mm: 2.0, offset_mm: 0.6, material: dark}     # Z=126
 arm:
   # シェルと一体の白いアーム。付け根 35 → 先端 30、厚さ 18（v0.2 §9.3）。アーム面 Z=125
   enabled: true
@@ -161,12 +168,25 @@ equipment:
   - {id: skid_strut_rl, part_type: skid_strut, diameter_mm: 9.0, material: white, start_mm: [-55.0, -60.0, -18.0], end_mm: [-95.0, -60.0, -112.0]}
   boxes:
   # ジンバル＋カメラ（仮置き）: シェル下の前寄り、幅 60（v0.2 §9.3。球ではなく箱型にする）
-  - id: gimbal_camera
+  # ジンバルの取付板（シェルの下面に付く）と、カメラを左右から挟む 2 枚のヨーク
+  - id: gimbal_mount
     part_type: gimbal
-    dimensions_mm: [60.0, 50.0, 50.0]
-    location_mm: [0.0, 40.0, -45.0]
+    dimensions_mm: [60.0, 36.0, 6.0]
+    location_mm: [0.0, 55.0, -23.0]      # Z 94〜100
     material: dark
-    bevel_mm: 6.0
+    bevel_mm: 2.0
+  - id: gimbal_yoke_l
+    part_type: gimbal
+    dimensions_mm: [4.0, 18.0, 36.0]
+    location_mm: [-28.0, 55.0, -44.0]    # Z 58〜94
+    material: dark
+    bevel_mm: 1.5
+  - id: gimbal_yoke_r
+    part_type: gimbal
+    dimensions_mm: [4.0, 18.0, 36.0]
+    location_mm: [28.0, 55.0, -44.0]
+    material: dark
+    bevel_mm: 1.5
   # 電池（後ろから差し込む）: 約 165 × 75 × 55、462 g。シェルの中
   - id: battery
     part_type: battery
@@ -179,6 +199,27 @@ equipment:
     dimensions_mm: [50.0, 50.0, 12.0]
     location_mm: [0.0, 20.0, -10.0]
     material: electronics
+
+  cameras:
+  # ★ B-P2: 回転ノード `gimbal_pitch`（X 軸まわり。+ で上向き、− で下向き。範囲 −90〜+30°）。
+  #   Godot からこのノードを回すとカメラ（筐体・レンズ）が一緒に傾く。回転中心は Z=65。
+  #   筐体の角の回転半径 ≈ 29 → 上は Z=94（取付板の下面）まで、下は Z≈36 で地面に当たらない。
+  - id: main
+    pivot_name: gimbal_pitch
+    location_mm: [0.0, 55.0, -55.0]
+    shape: rounded_box
+    housing_dimensions_mm: [48.0, 42.0, 40.0]
+    bevel_mm: 6.0
+    aim_vector: [0.0, 1.0, 0.0]
+    lens_diameter_mm: 24.0
+    glass_diameter_mm: 17.0
+    lens_depth_mm: 4.0
+    lens_center_offset_mm: 22.0
+    field_of_view_deg: 84.0
+    movable: true
+    rotation_axis: +X
+    tilt_range_deg: 120.0
+    pitch_range_deg: [-90.0, 30.0]
 
 physics:
   center_of_mass_mm: [0.0, 0.0, 0.0]

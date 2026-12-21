@@ -1,6 +1,6 @@
 {
   "schema_version": "1.3",
-  "created_at": "2026-12-21T08:31:20.995109+00:00",
+  "created_at": "2026-12-21T10:10:10.929778+00:00",
   "blender_version": "5.2.0 LTS",
   "subject_id": "shell_quad35",
   "template_id": "multirotor_base",
@@ -31,7 +31,7 @@
   },
   "part_dimensions_mm": {
     "body_core": {
-      "x": 189.999998,
+      "x": 183.615804,
       "y": 200.000003,
       "z": 75.000003
     },
@@ -41,8 +41,8 @@
       "z": 10.000005
     }
   },
-  "visual_mesh_count": 42,
-  "triangles": 9684,
+  "visual_mesh_count": 48,
+  "triangles": 12016,
   "motor_axes": {
     "r1": {
       "coordinate_space": "world",
@@ -675,6 +675,10 @@
     "arm_r3": "drone_root",
     "arm_r4": "drone_root",
     "body_core": "drone_root",
+    "body_panel_line_1": "drone_root",
+    "camera_main_housing": "gimbal_pitch",
+    "camera_main_lens": "gimbal_pitch",
+    "camera_main_lens_barrel": "gimbal_pitch",
     "center_of_mass": "drone_root",
     "collision_arm_r1": "drone_root",
     "collision_arm_r2": "drone_root",
@@ -690,13 +694,16 @@
     "equipment_battery_tray": "drone_root",
     "equipment_fc_housing": "drone_root",
     "equipment_flight_computer": "drone_root",
-    "equipment_gimbal_camera": "drone_root",
+    "equipment_gimbal_mount": "drone_root",
+    "equipment_gimbal_yoke_l": "drone_root",
+    "equipment_gimbal_yoke_r": "drone_root",
     "equipment_skid_strut_fl": "drone_root",
     "equipment_skid_strut_fr": "drone_root",
     "equipment_skid_strut_rl": "drone_root",
     "equipment_skid_strut_rr": "drone_root",
     "frame_skid_l": "drone_root",
     "frame_skid_r": "drone_root",
+    "gimbal_pitch": "drone_root",
     "motor_mount_r1": "rotor_r1",
     "motor_mount_r2": "rotor_r2",
     "motor_mount_r3": "rotor_r3",
@@ -771,12 +778,34 @@
   },
   "guard_mounts": {},
   "guard_modules": {},
-  "camera_modules": {},
+  "camera_modules": {
+    "main": {
+      "shape": "rounded_box",
+      "coordinate_space": "world",
+      "location_mm": [
+        0.0,
+        55.0,
+        -55.0
+      ],
+      "configured_location_mm": [
+        0.0,
+        55.0,
+        -55.0
+      ],
+      "body_protrusion_mm": null,
+      "configured_body_protrusion_mm": 0.0,
+      "dimensions_mm": [
+        48.0,
+        41.999996,
+        40.000003
+      ]
+    }
+  },
   "missing_required_names": [],
   "duplicate_suffix_names": [],
   "duplicate_suffix_collection_names": [],
   "collections": {
-    "MODEL_VISUAL": 51,
+    "MODEL_VISUAL": 58,
     "ANCHORS": 5,
     "COLLISION": 7,
     "CAMERAS": 0,
@@ -785,16 +814,16 @@
   "collection_hierarchy": {
     "MODEL_VISUAL": {
       "direct_objects": 1,
-      "all_objects": 51,
+      "all_objects": 58,
       "children": {
         "VIS_BODY": {
-          "direct_objects": 1,
-          "all_objects": 1,
+          "direct_objects": 2,
+          "all_objects": 2,
           "children": {}
         },
         "VIS_EQUIPMENT": {
-          "direct_objects": 4,
-          "all_objects": 11,
+          "direct_objects": 7,
+          "all_objects": 17,
           "children": {
             "VIS_FLIGHT_ELECTRONICS": {
               "direct_objects": 2,
@@ -807,8 +836,8 @@
               "children": {}
             },
             "VIS_SENSORS": {
-              "direct_objects": 1,
-              "all_objects": 1,
+              "direct_objects": 4,
+              "all_objects": 4,
               "children": {}
             }
           }

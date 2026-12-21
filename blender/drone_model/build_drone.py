@@ -84,7 +84,7 @@ def required_object_names(config: dict[str, Any]) -> set[str]:
     if config.get("wing", {}).get("enabled"):
         names.update({"wing_root", "main_wing"})
     for item in config.get("equipment", {}).get("cameras", []):
-        names.add(f"camera_{item['id']}_gimbal")
+        names.add(str(item.get("pivot_name", f"camera_{item['id']}_gimbal")))
     for item in config.get("equipment", {}).get("round_sensors", []):
         names.add(f"sensor_{item['id']}_barrel")
     names.update(f"light_{item['id']}" for item in (config.get("lights") or []))
@@ -2135,8 +2135,13 @@ def create_camera_module(
     camera_id = str(item["id"])
     location = Vector(tuple(mm(value) for value in item["location_mm"]))
     aim = Vector(tuple(float(value) for value in item.get("aim_vector", [0.0, -1.0, 0.0]))).normalized()
-    pivot = create_empty(f"camera_{camera_id}_gimbal", tuple(location), collection, parent, size=mm(4.0))
+    # ★ 2026-12-21: `pivot_name` で回転ノードの名前を指定できる（shell_quad35 は Godot から回す `gimbal_pitch`）
+    pivot_name = str(item.get("pivot_name", f"camera_{camera_id}_gimbal"))
+    pivot = create_empty(pivot_name, tuple(location), collection, parent, size=mm(4.0))
     pivot["part_type"] = "camera_gimbal" if item.get("movable") else "camera_mount"
+    if "pitch_range_deg" in item:
+        pivot["pitch_min_deg"] = float(item["pitch_range_deg"][0])
+        pivot["pitch_max_deg"] = float(item["pitch_range_deg"][1])
     pivot["aim_vector"] = list(aim)
     pivot["field_of_view_deg"] = float(item.get("field_of_view_deg", 0.0))
     pivot["tilt_range_deg"] = float(item.get("tilt_range_deg", 0.0))
@@ -2649,6 +2654,11 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         from hex_shell import create_hex_canopy_body
         body_obj = create_hex_canopy_body("body_core", body, collections.body, body_material, root, material_lookup)
+    elif body_shape == "dome_shell":
+        # ★ 2026-12-21: 底が平らで上面がドームの一体シェル（shell_quad35）。別ファイル・この分岐のときだけ読み込む
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from dome_shell import create_dome_shell_body
+        body_obj = create_dome_shell_body("body_core", body, collections.body, body_material, root, material_lookup)
     else:
         raise ValueError(f"未対応のbody.shapeです: {body_shape}")
     body_obj["part_type"] = "body"

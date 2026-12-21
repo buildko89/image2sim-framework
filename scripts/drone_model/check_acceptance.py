@@ -300,6 +300,59 @@ def check_rights(m: Model, words: list[str]) -> dict[str, Any]:
 
 # ---------------------------------------------------------------- 実行
 
+def _descendant_meshes(m: Model, name: str) -> list[str]:
+    nodes = m.document["nodes"]
+    index = next(i for i, n in enumerate(nodes) if n.get("name") == name)
+    out: list[str] = []
+    stack = list(nodes[index].get("children", []))
+    while stack:
+        node = nodes[stack.pop()]
+        if "mesh" in node:
+            out.append(node.get("name", ""))
+        stack.extend(node.get("children", []))
+    return sorted(out)
+
+
+def _distance_to_box(points: np.ndarray, lo: np.ndarray, hi: np.ndarray) -> float:
+    d = np.maximum(np.maximum(lo - points, points - hi), 0.0)
+    return float(np.sqrt((d * d).sum(axis=1)).min())
+
+
+def check_gimbal_sweep(m: Model, spec: dict[str, Any]) -> dict[str, Any]:
+    """回転ノードを範囲の端から端まで回し、カメラが周りの部品・地面に当たらないか（頂点で判定）。
+
+    ★ 2026-12-21（shell_quad35）。固定側の部品は境界箱で近似する（板・箱なので十分）。
+    """
+    pivot = spec["node"]
+    moving = _descendant_meshes(m, pivot)
+    if not moving:
+        return _result("回転ノードの下にメッシュがある", "なし", False)
+    origin = m.location(pivot)
+    axis_gltf = m.world[pivot][:3, int("XYZ".index(spec.get("axis", "X")))]
+    axis = GLTF_TO_BLENDER_MM @ axis_gltf / 1000.0
+    axis = axis / np.linalg.norm(axis)
+    pts0 = m.points(moving) - origin
+    static = {n: (m.vertices[n].min(axis=0), m.vertices[n].max(axis=0)) for n in m.select(spec["static_parts"])}
+    lo_deg, hi_deg = spec["range_deg"]
+    min_gap = {n: float("inf") for n in static}
+    min_ground = float("inf")
+    for deg in np.linspace(lo_deg, hi_deg, int(spec.get("steps", 25))):
+        t = np.radians(deg)
+        k = np.array([[0, -axis[2], axis[1]], [axis[2], 0, -axis[0]], [-axis[1], axis[0], 0]])
+        rot = np.eye(3) + np.sin(t) * k + (1 - np.cos(t)) * (k @ k)   # ロドリゲスの回転
+        pts = pts0 @ rot.T + origin
+        min_ground = min(min_ground, float(pts[:, 2].min() - m.ground_z))
+        for n, (lo, hi) in static.items():
+            min_gap[n] = min(min_gap[n], _distance_to_box(pts, lo, hi))
+    gaps = {n: round(v, 2) for n, v in min_gap.items()}
+    ok = all(v >= spec["min_gap_mm"] for v in gaps.values()) and min_ground >= spec["min_ground_mm"]
+    return _result(
+        {"range_deg": [lo_deg, hi_deg], "min_gap_mm": spec["min_gap_mm"], "min_ground_mm": spec["min_ground_mm"]},
+        {"gap_mm": gaps, "lowest_above_ground_mm": round(min_ground, 2), "moving_parts": len(moving)},
+        ok,
+    )
+
+
 def run(spec: dict[str, Any], forbidden_words: list[str]) -> dict[str, Any]:
     glb = REPO / spec["glb"]
     m = Model(glb)
@@ -322,6 +375,8 @@ def run(spec: dict[str, Any], forbidden_words: list[str]) -> dict[str, Any]:
         checks["6_propeller_clearance"] = check_propeller_clearance(m, c["propeller_clearance"], rotors)
     if "guard_clearance" in c:
         checks["6b_guard_clearance"] = check_guard_clearance(m, c["guard_clearance"], rotors)
+    if "gimbal_sweep" in c:
+        checks["6c_gimbal_sweep"] = check_gimbal_sweep(m, c["gimbal_sweep"])
     if "ground_contact" in c:
         checks["7_ground_contact"] = check_ground_contact(m, c["ground_contact"])
     if "names" in c:

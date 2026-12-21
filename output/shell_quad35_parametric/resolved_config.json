@@ -19,18 +19,32 @@
     "motor_axis_z_mm": 61.0
   },
   "body": {
-    "shape": "lofted",
+    "shape": "dome_shell",
     "width_mm": 190.0,
     "length_mm": 200.0,
     "height_mm": 75.0,
     "center_z_mm": 17.5,
     "bevel_mm": 5.0,
     "material": "white",
-    "longitudinal_segments": 24,
-    "radial_segments": 40,
-    "width_profile_power": 0.25,
-    "height_profile_power": 0.35,
-    "cross_section_power": 0.45
+    "dome_shell": {
+      "plan_exponent": 3.2,
+      "plan_segments": 72,
+      "front_width_ratio": 0.92,
+      "bottom_ratio": 0.88,
+      "belt_height_mm": 22.0,
+      "corner_steps": 4,
+      "dome_power": 0.55,
+      "top_flat_ratio": 0.3,
+      "dome_steps": 12,
+      "panel_lines": [
+        {
+          "z_mm": 6.0,
+          "width_mm": 2.0,
+          "offset_mm": 0.6,
+          "material": "dark"
+        }
+      ]
+    }
   },
   "arm": {
     "enabled": true,
@@ -293,20 +307,52 @@
     ],
     "boxes": [
       {
-        "id": "gimbal_camera",
+        "id": "gimbal_mount",
         "part_type": "gimbal",
         "dimensions_mm": [
           60.0,
-          50.0,
-          50.0
+          36.0,
+          6.0
         ],
         "location_mm": [
           0.0,
-          40.0,
-          -45.0
+          55.0,
+          -23.0
         ],
         "material": "dark",
-        "bevel_mm": 6.0
+        "bevel_mm": 2.0
+      },
+      {
+        "id": "gimbal_yoke_l",
+        "part_type": "gimbal",
+        "dimensions_mm": [
+          4.0,
+          18.0,
+          36.0
+        ],
+        "location_mm": [
+          -28.0,
+          55.0,
+          -44.0
+        ],
+        "material": "dark",
+        "bevel_mm": 1.5
+      },
+      {
+        "id": "gimbal_yoke_r",
+        "part_type": "gimbal",
+        "dimensions_mm": [
+          4.0,
+          18.0,
+          36.0
+        ],
+        "location_mm": [
+          28.0,
+          55.0,
+          -44.0
+        ],
+        "material": "dark",
+        "bevel_mm": 1.5
       },
       {
         "id": "battery",
@@ -337,6 +383,41 @@
           -10.0
         ],
         "material": "electronics"
+      }
+    ],
+    "cameras": [
+      {
+        "id": "main",
+        "pivot_name": "gimbal_pitch",
+        "location_mm": [
+          0.0,
+          55.0,
+          -55.0
+        ],
+        "shape": "rounded_box",
+        "housing_dimensions_mm": [
+          48.0,
+          42.0,
+          40.0
+        ],
+        "bevel_mm": 6.0,
+        "aim_vector": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "lens_diameter_mm": 24.0,
+        "glass_diameter_mm": 17.0,
+        "lens_depth_mm": 4.0,
+        "lens_center_offset_mm": 22.0,
+        "field_of_view_deg": 84.0,
+        "movable": true,
+        "rotation_axis": "+X",
+        "tilt_range_deg": 120.0,
+        "pitch_range_deg": [
+          -90.0,
+          30.0
+        ]
       }
     ]
   },

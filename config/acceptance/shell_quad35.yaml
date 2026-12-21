@@ -13,12 +13,19 @@ checks:
   top_heights:                                            # #4
     overall: {parts: ['.*'], value_mm: 196, tolerance_mm: 2}   # 接地〜プロペラ上端
   propeller_clearance: {min_neighbour_gap_mm: 5, vertical_margin_mm: 1}   # #6 隣のプロペラと 8.5 前後
+  gimbal_sweep:                                           # #6c カメラを −90〜+30° 回しても当たらない
+    node: gimbal_pitch
+    axis: X
+    range_deg: [-90, 30]
+    static_parts: ['equipment_gimbal_(mount|yoke_l|yoke_r)', 'body_core']
+    min_gap_mm: 1.5
+    min_ground_mm: 20
   ground_contact:                                         # #7 スキッドが Z=0
     feet: ['frame_skid_(l|r)']
     count: 2
     tolerance_mm: 0.5
     origin_height_mm: 120
   names:                                                  # #8
-    required: ['rotor_r[1-4]_spin', 'collision_.*', 'center_of_mass', 'drone_root']
+    required: ['rotor_r[1-4]_spin', 'gimbal_pitch', 'collision_.*', 'center_of_mass', 'drone_root']
     counts: {'rotor_r[1-4]_spin': 4, 'collision_.*': 7}
   triangles: {max_visual: 20000}                          # #9

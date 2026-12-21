@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "created_at": "2026-12-21T08:31:42.500418+00:00",
+  "created_at": "2026-12-21T10:10:56.448669+00:00",
   "subject_id": "shell_quad35",
   "glb": "output/shell_quad35_parametric/shell_quad35.glb",
   "status": "PASS",
@@ -56,7 +56,7 @@
       "expected": "196 ± 2",
       "actual": 196.0,
       "pass": true,
-      "parts": 49
+      "parts": 55
     },
     "6_propeller_clearance": {
       "expected": {
@@ -66,6 +66,27 @@
       "actual": {
         "min_neighbour_gap_mm": 7.93,
         "swept_disc_intrusions": "none"
+      },
+      "pass": true
+    },
+    "6c_gimbal_sweep": {
+      "expected": {
+        "range_deg": [
+          -90,
+          30
+        ],
+        "min_gap_mm": 1.5,
+        "min_ground_mm": 20
+      },
+      "actual": {
+        "gap_mm": {
+          "body_core": 8.49,
+          "equipment_gimbal_mount": 2.49,
+          "equipment_gimbal_yoke_l": 2.0,
+          "equipment_gimbal_yoke_r": 2.0
+        },
+        "lowest_above_ground_mm": 38.18,
+        "moving_parts": 3
       },
       "pass": true
     },
@@ -88,6 +109,7 @@
       "expected": {
         "required": [
           "rotor_r[1-4]_spin",
+          "gimbal_pitch",
           "collision_.*",
           "center_of_mass",
           "drone_root"
@@ -109,7 +131,7 @@
     "9_triangles": {
       "expected": "<= 20000",
       "actual": {
-        "visual": 9684,
+        "visual": 12016,
         "collision": 84
       },
       "pass": true
