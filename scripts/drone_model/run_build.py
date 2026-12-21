@@ -415,6 +415,7 @@ def build_qa(config: dict[str, Any], build_report: dict[str, Any]) -> dict[str, 
         *build_report.get("rotor_assemblies", {}).values(),
         *build_report.get("collision_proxies", {}).values(),
         *build_report.get("sensor_masts", {}).values(),
+        *build_report.get("sensor_anchors", {}).values(),
         *build_report.get("guard_mounts", {}).values(),
         *build_report.get("camera_modules", {}).values(),
     ]
@@ -755,6 +756,24 @@ def build_qa(config: dict[str, Any], build_report: dict[str, Any]) -> dict[str, 
                 for value in actual_tubes.values()
             ),
         }
+    # ★ 2026-12-21: 設定した目印（anchors）が、設定どおりの位置に出ているか。
+    configured_anchors = config.get("anchors") or []
+    if configured_anchors:
+        actual_anchors = build_report.get("sensor_anchors", {})
+        checks["sensor_anchor_locations"] = {
+            "expected_mm": {str(a["id"]): [float(v) for v in a["location_mm"]] for a in configured_anchors},
+            "actual_mm": {k: v.get("location_mm") for k, v in actual_anchors.items()},
+            "tolerance_mm": 0.01,
+            "pass": all(
+                str(a["id"]) in actual_anchors
+                and all(
+                    abs(float(e) - float(g)) <= 0.01
+                    for e, g in zip(a["location_mm"], actual_anchors[str(a["id"])]["location_mm"])
+                )
+                for a in configured_anchors
+            ),
+        }
+
     expected_sweep = config.get("guard", {}).get("sweep_deg")
     if expected_sweep is not None:
         actual_sweeps = {
@@ -927,6 +946,21 @@ def write_markdown_report(
         f"- 表示用Mesh数：{build_report['visual_mesh_count']}",
         f"- triangles：{build_report['triangles']}",
         f"- Blender：{build_report['blender_version']}",
+    ])
+    anchors = build_report.get("sensor_anchors", {})
+    if anchors:
+        lines.extend([
+            "", "## 目印（anchors）", "",
+            "機体原点（drone_root）からの位置。GLB では同じ名前のノードになる。", "",
+            "| 名前 | 種類 | X | Y | Z | 接地面からの高さ |",
+            "|---|---|---:|---:|---:|---:|",
+        ])
+        for name, item in anchors.items():
+            x, y, z = item["location_mm"]
+            lines.append(
+                f"| `{name}` | {item['anchor_type']} | {x:.1f} | {y:.1f} | {z:.1f} | {item['height_above_ground_mm']:.1f} |"
+            )
+    lines.extend([
         "", "## 注意", "",
         "- 写真は形状判断の資料であり、画像から形状を自動推定しているわけではありません。",
         "- 質量、重心、慣性、各ローター回転方向は実測・確認後に更新してください。",

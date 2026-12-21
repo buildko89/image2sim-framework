@@ -14,6 +14,7 @@
     頂点の高さが全高の上端（`overall_height`）になる。
   * **電池**（`body_battery_N`）: トレイの床に置く箱。キャノピーの有無にかかわらず作る（質量表のため）。
   * **アームのクランプ**（`body_arm_clamp_N`）: 六角形の各頂点に付くアルミの台座。
+    `accent` を書くと、すぐ外側に差し色の帯（`body_arm_clamp_N_accent`）を付ける。
   すべてに part_type を付ける（下流の blend2mjcf.py が質量表で引くため）。
 """
 from __future__ import annotations
@@ -167,6 +168,15 @@ def create_hex_canopy_body(name: str, body: dict[str, Any], collection: bpy.type
             verts, faces = _box(cl, cw, ch, (cr * math.cos(a), cr * math.sin(a), cz), yaw=a)
             obj = _link(_mesh(f"body_arm_clamp_{k + 1}", verts, faces), collection, clamp_mat, parent)
             obj["part_type"] = "arm_clamp"
+            # 差し色の帯（クランプのすぐ外側でアームを巻く。写真のオレンジの留め具）
+            accent = clamp.get("accent")
+            if accent:
+                al, aw, ah = (_mm(v) for v in accent["dimensions_mm"])
+                ar = cr + _mm(accent.get("radial_offset_mm", 0.0))
+                accent_mat = material_lookup.get(str(accent.get("material", "orange")), clamp_mat)
+                verts, faces = _box(al, aw, ah, (ar * math.cos(a), ar * math.sin(a), cz), yaw=a)
+                obj = _link(_mesh(f"body_arm_clamp_{k + 1}_accent", verts, faces), collection, accent_mat, parent)
+                obj["part_type"] = "arm_clamp"
 
     # ── キャノピー（蓋）とドーム
     if bool(cfg.get("canopy", True)):

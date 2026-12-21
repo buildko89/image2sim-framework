@@ -3,7 +3,7 @@
 # 標準構成（logi_hex6_base.yaml）を継承し、違うところだけ書く。
 #   * キャノピーを外す（電池・配線が上から見える）
 #   * アームを中心から 800（A10）まで伸ばし、先端に円弧ガードを付ける（A11）
-#   * マスト・風況センサ・通信箱は A-P3 で足す
+#   * マスト（支柱 4 本＋X 字の補強）と先端の風況センサ、殻の上の通信箱を足す（A-P3）
 # ★ 継承は辞書だけ再帰的にマージされる。リスト（structure.members, equipment.boxes など）は
 #   ここに書くと**丸ごと置き換わる**ので、足すときは base の要素も書き写すこと。
 template_file: config/logi_hex6_base.yaml
@@ -21,9 +21,9 @@ measurements:
     formula: 2 * (463.4 + 270)（前後寄りのガードは ±50° の円弧で機首方向 90° を含む）
     tolerance_mm: 2.0
   overall_height_mm:
-    value: 551.0
-    source: derived
-    note: キャノピーなし → 上端はプロペラのハブの上面（545 + 12/2）。殻の上端は Z=530。マストは A-P3 で足す
+    value: 1530.0
+    source: measured
+    note: マスト先端（風況センサの上面）Z=1,530（写真採寸、A20）。キャノピーなしなので殻の上端は Z=530
     tolerance_mm: 2.0
 
 body:
@@ -46,6 +46,93 @@ guard:
   major_segments: 24
   minor_segments: 8
   material: white               # 写真では白い樹脂
+
+equipment:
+  # ★ リストは継承で丸ごと置き換わる → base の荷物箱・カメラ本体もここに書き写す（I-11）
+  boxes:
+  - id: payload_box
+    part_type: payload_box
+    dimensions_mm: [240.0, 335.0, 240.0]
+    location_mm: [0.0, 0.0, -270.0]
+    material: white
+    collision: true
+  - id: front_cam_body
+    part_type: camera_body
+    dimensions_mm: [90.0, 45.0, 60.0]
+    location_mm: [0.0, 174.0, 10.0]
+    material: electronics
+    bevel_mm: 6.0
+  # 通信箱（白）: 殻の上面・機首側、約 100 × 60 × 70（採寸記録 §3.3）
+  - id: comm_box
+    part_type: comm_box
+    dimensions_mm: [100.0, 60.0, 70.0]
+    location_mm: [0.0, 115.0, 125.0]
+    material: white
+    bevel_mm: 5.0
+  # マストの台座: 電池の上に渡したアルミの梁（電池の上面 Z=505 に載る）
+  - id: mast_base_bridge
+    part_type: mast_mount
+    dimensions_mm: [120.0, 40.0, 10.0]
+    location_mm: [0.0, 0.0, 70.0]
+    material: aluminum
+    bevel_mm: 2.0
+  # 風況センサの横棒（約 95 角の枠）。上面が計測点の目印の高さ
+  - id: wind_sensor_frame
+    part_type: wind_sensor
+    dimensions_mm: [95.0, 95.0, 8.0]
+    location_mm: [0.0, 0.0, 1038.0]
+    material: aluminum
+    bevel_mm: 2.0
+  cylinders:
+  # マスト: φ28、台座の上面 Z=515 から横棒の下面 Z=1,474 まで
+  - id: mast
+    part_type: sensor_mast
+    radius_mm: 14.0
+    height_mm: 959.0
+    location_mm: [0.0, 0.0, 554.5]
+    material: carbon
+    vertices: 24
+  # 支柱の上端のカラー（Z=935, A20）
+  - id: mast_collar
+    part_type: mast_mount
+    radius_mm: 22.5
+    height_mm: 30.0
+    location_mm: [0.0, 0.0, 495.0]
+    material: aluminum
+    vertices: 24
+  # 風況センサ本体（φ45 の円柱 2 個。向きは前後で仮置き、採寸記録 §4）。上面 Z=1,530
+  - id: wind_sensor_front
+    part_type: wind_sensor
+    radius_mm: 22.5
+    height_mm: 48.0
+    location_mm: [0.0, 24.0, 1066.0]
+    material: white
+    vertices: 24
+  - id: wind_sensor_rear
+    part_type: wind_sensor
+    radius_mm: 22.5
+    height_mm: 48.0
+    location_mm: [0.0, -24.0, 1066.0]
+    material: white
+    vertices: 24
+  struts:
+  # 支柱 4 本: 殻の上端（Z=530）の 250 × 180 の 4 隅から、カラー（Z=935）へ
+  - {id: mast_strut_fr, part_type: mast_strut, diameter_mm: 14.0, material: carbon, start_mm: [125.0, 90.0, 90.0], end_mm: [17.9, 12.9, 495.0]}
+  - {id: mast_strut_rr, part_type: mast_strut, diameter_mm: 14.0, material: carbon, start_mm: [125.0, -90.0, 90.0], end_mm: [17.9, -12.9, 495.0]}
+  - {id: mast_strut_fl, part_type: mast_strut, diameter_mm: 14.0, material: carbon, start_mm: [-125.0, 90.0, 90.0], end_mm: [-17.9, 12.9, 495.0]}
+  - {id: mast_strut_rl, part_type: mast_strut, diameter_mm: 14.0, material: carbon, start_mm: [-125.0, -90.0, 90.0], end_mm: [-17.9, -12.9, 495.0]}
+  # X 字の補強（左右の面。支柱の 25 % と 60 % の高さを結ぶ）
+  - {id: mast_brace_right_1, part_type: mast_brace, diameter_mm: 10.0, material: carbon, start_mm: [98.2, 70.7, 191.2], end_mm: [60.7, -43.7, 333.0]}
+  - {id: mast_brace_right_2, part_type: mast_brace, diameter_mm: 10.0, material: carbon, start_mm: [98.2, -70.7, 191.2], end_mm: [60.7, 43.7, 333.0]}
+  - {id: mast_brace_left_1, part_type: mast_brace, diameter_mm: 10.0, material: carbon, start_mm: [-98.2, 70.7, 191.2], end_mm: [-60.7, -43.7, 333.0]}
+  - {id: mast_brace_left_2, part_type: mast_brace, diameter_mm: 10.0, material: carbon, start_mm: [-98.2, -70.7, 191.2], end_mm: [-60.7, 43.7, 333.0]}
+
+anchors:
+# 風況センサの計測点（計画書 §4.10）: センサ 2 個の中間、横棒の上面。接地面から Z=1,482
+- id: wind_sensor_anchor
+  anchor_type: wind_sensor
+  location_mm: [0.0, 0.0, 1042.0]
+  note: 風況センサ 2 個の中間・横棒の上面。風の値は機体原点からこの位置で読む
 
 output:
   directory: output/logi_hex6_demo_parametric

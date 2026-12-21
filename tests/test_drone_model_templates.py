@@ -94,6 +94,27 @@ class LogiHex6ConfigTests(unittest.TestCase):
         centerline = (derived["guard_outer_diameter_mm"] - config["guard"]["tube_diameter_mm"]) / 2.0
         self.assertAlmostEqual(535.0 + centerline, config["arm"]["extend_to_radius_mm"])
 
+    def test_demo_mast_reaches_wind_sensor_height(self) -> None:
+        config = load_model_config(REPO / "config" / "logi_hex6_demo.yaml")
+        ground = config["coordinate_system"]["root_height_above_ground_mm"]
+        equipment = config["equipment"]
+        # 継承でリストが置き換わっても、base の荷物箱とカメラ本体が残っていること（I-11）
+        box_ids = {item["id"] for item in equipment["boxes"]}
+        self.assertTrue({"payload_box", "front_cam_body", "comm_box"} <= box_ids)
+        # 風況センサの上面＝全高（A20: 1,530）
+        sensors = [c for c in equipment["cylinders"] if c["part_type"] == "wind_sensor"]
+        tops = {c["location_mm"][2] + c["height_mm"] / 2.0 + ground for c in sensors}
+        self.assertEqual(tops, {config["measurements"]["overall_height_mm"]["value"]})
+        # 計測点の目印は横棒の上面（センサの下面）
+        anchor = next(a for a in config["anchors"] if a["id"] == "wind_sensor_anchor")
+        frame = next(b for b in equipment["boxes"] if b["id"] == "wind_sensor_frame")
+        self.assertAlmostEqual(anchor["location_mm"][2], frame["location_mm"][2] + frame["dimensions_mm"][2] / 2.0)
+        # 支柱 4 本の上端はカラー（Z=935）の高さ
+        collar = next(c for c in equipment["cylinders"] if c["id"] == "mast_collar")
+        strut_tops = {s["end_mm"][2] for s in equipment["struts"] if s["part_type"] == "mast_strut"}
+        self.assertEqual(strut_tops, {collar["location_mm"][2]})
+        self.assertAlmostEqual(collar["location_mm"][2] + ground, 935.0)
+
 
 if __name__ == "__main__":
     unittest.main()

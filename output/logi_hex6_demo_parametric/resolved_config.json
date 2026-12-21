@@ -91,7 +91,16 @@
         ],
         "center_z_mm": 55.0,
         "radial_offset_mm": 10.0,
-        "material": "aluminum"
+        "material": "aluminum",
+        "accent": {
+          "dimensions_mm": [
+            14.0,
+            26.0,
+            26.0
+          ],
+          "radial_offset_mm": 34.0,
+          "material": "orange"
+        }
       }
     }
   },
@@ -129,6 +138,9 @@
       "ccw"
     ],
     "direction_source": "px4_hexa_x_default",
+    "spinner_style": "cone",
+    "spinner_length_mm": 10.0,
+    "spinner_material": "aluminum",
     "directions": {
       "r1": "cw",
       "r2": "ccw",
@@ -195,7 +207,8 @@
     "build_report": "build_report.json",
     "qa_report": "qa_report.json",
     "render_resolution": 640,
-    "directory": "D:\\work_drone\\work_git\\image2sim-framework\\output\\logi_hex6_demo_parametric"
+    "directory": "D:\\work_drone\\work_git\\image2sim-framework\\output\\logi_hex6_demo_parametric",
+    "render_views_follow_front_axis": true
   },
   "template_file": "config/logi_hex6_base.yaml",
   "subject_id": "logi_hex6_demo",
@@ -213,9 +226,9 @@
       "tolerance_mm": 2.0
     },
     "overall_height_mm": {
-      "value": 551.0,
-      "source": "derived",
-      "note": "キャノピーなし → 上端はプロペラのハブの上面（545 + 12/2）。殻の上端は Z=530。マストは A-P3 で足す",
+      "value": 1530.0,
+      "source": "measured",
+      "note": "マスト先端（風況センサの上面）Z=1,530（写真採寸、A20）。キャノピーなしなので殻の上端は Z=530",
       "tolerance_mm": 2.0
     },
     "propeller_diameter_mm": {
@@ -482,6 +495,70 @@
         ],
         "material": "white",
         "collision": true
+      },
+      {
+        "id": "front_cam_body",
+        "part_type": "camera_body",
+        "dimensions_mm": [
+          90.0,
+          45.0,
+          60.0
+        ],
+        "location_mm": [
+          0.0,
+          174.0,
+          10.0
+        ],
+        "material": "electronics",
+        "bevel_mm": 6.0
+      },
+      {
+        "id": "comm_box",
+        "part_type": "comm_box",
+        "dimensions_mm": [
+          100.0,
+          60.0,
+          70.0
+        ],
+        "location_mm": [
+          0.0,
+          115.0,
+          125.0
+        ],
+        "material": "white",
+        "bevel_mm": 5.0
+      },
+      {
+        "id": "mast_base_bridge",
+        "part_type": "mast_mount",
+        "dimensions_mm": [
+          120.0,
+          40.0,
+          10.0
+        ],
+        "location_mm": [
+          0.0,
+          0.0,
+          70.0
+        ],
+        "material": "aluminum",
+        "bevel_mm": 2.0
+      },
+      {
+        "id": "wind_sensor_frame",
+        "part_type": "wind_sensor",
+        "dimensions_mm": [
+          95.0,
+          95.0,
+          8.0
+        ],
+        "location_mm": [
+          0.0,
+          0.0,
+          1038.0
+        ],
+        "material": "aluminum",
+        "bevel_mm": 2.0
       }
     ],
     "round_sensors": [
@@ -490,20 +567,216 @@
         "part_type": "camera",
         "location_mm": [
           0.0,
-          160.0,
-          -20.0
+          200.0,
+          10.0
         ],
         "aim_vector": [
           0.0,
           1.0,
           0.0
         ],
-        "diameter_mm": 45.0,
-        "face_diameter_mm": 32.0,
-        "depth_mm": 40.0
+        "diameter_mm": 36.0,
+        "face_diameter_mm": 26.0,
+        "depth_mm": 12.0
+      }
+    ],
+    "cylinders": [
+      {
+        "id": "mast",
+        "part_type": "sensor_mast",
+        "radius_mm": 14.0,
+        "height_mm": 959.0,
+        "location_mm": [
+          0.0,
+          0.0,
+          554.5
+        ],
+        "material": "carbon",
+        "vertices": 24
+      },
+      {
+        "id": "mast_collar",
+        "part_type": "mast_mount",
+        "radius_mm": 22.5,
+        "height_mm": 30.0,
+        "location_mm": [
+          0.0,
+          0.0,
+          495.0
+        ],
+        "material": "aluminum",
+        "vertices": 24
+      },
+      {
+        "id": "wind_sensor_front",
+        "part_type": "wind_sensor",
+        "radius_mm": 22.5,
+        "height_mm": 48.0,
+        "location_mm": [
+          0.0,
+          24.0,
+          1066.0
+        ],
+        "material": "white",
+        "vertices": 24
+      },
+      {
+        "id": "wind_sensor_rear",
+        "part_type": "wind_sensor",
+        "radius_mm": 22.5,
+        "height_mm": 48.0,
+        "location_mm": [
+          0.0,
+          -24.0,
+          1066.0
+        ],
+        "material": "white",
+        "vertices": 24
+      }
+    ],
+    "struts": [
+      {
+        "id": "mast_strut_fr",
+        "part_type": "mast_strut",
+        "diameter_mm": 14.0,
+        "material": "carbon",
+        "start_mm": [
+          125.0,
+          90.0,
+          90.0
+        ],
+        "end_mm": [
+          17.9,
+          12.9,
+          495.0
+        ]
+      },
+      {
+        "id": "mast_strut_rr",
+        "part_type": "mast_strut",
+        "diameter_mm": 14.0,
+        "material": "carbon",
+        "start_mm": [
+          125.0,
+          -90.0,
+          90.0
+        ],
+        "end_mm": [
+          17.9,
+          -12.9,
+          495.0
+        ]
+      },
+      {
+        "id": "mast_strut_fl",
+        "part_type": "mast_strut",
+        "diameter_mm": 14.0,
+        "material": "carbon",
+        "start_mm": [
+          -125.0,
+          90.0,
+          90.0
+        ],
+        "end_mm": [
+          -17.9,
+          12.9,
+          495.0
+        ]
+      },
+      {
+        "id": "mast_strut_rl",
+        "part_type": "mast_strut",
+        "diameter_mm": 14.0,
+        "material": "carbon",
+        "start_mm": [
+          -125.0,
+          -90.0,
+          90.0
+        ],
+        "end_mm": [
+          -17.9,
+          -12.9,
+          495.0
+        ]
+      },
+      {
+        "id": "mast_brace_right_1",
+        "part_type": "mast_brace",
+        "diameter_mm": 10.0,
+        "material": "carbon",
+        "start_mm": [
+          98.2,
+          70.7,
+          191.2
+        ],
+        "end_mm": [
+          60.7,
+          -43.7,
+          333.0
+        ]
+      },
+      {
+        "id": "mast_brace_right_2",
+        "part_type": "mast_brace",
+        "diameter_mm": 10.0,
+        "material": "carbon",
+        "start_mm": [
+          98.2,
+          -70.7,
+          191.2
+        ],
+        "end_mm": [
+          60.7,
+          43.7,
+          333.0
+        ]
+      },
+      {
+        "id": "mast_brace_left_1",
+        "part_type": "mast_brace",
+        "diameter_mm": 10.0,
+        "material": "carbon",
+        "start_mm": [
+          -98.2,
+          70.7,
+          191.2
+        ],
+        "end_mm": [
+          -60.7,
+          -43.7,
+          333.0
+        ]
+      },
+      {
+        "id": "mast_brace_left_2",
+        "part_type": "mast_brace",
+        "diameter_mm": 10.0,
+        "material": "carbon",
+        "start_mm": [
+          -98.2,
+          -70.7,
+          191.2
+        ],
+        "end_mm": [
+          -60.7,
+          43.7,
+          333.0
+        ]
       }
     ]
   },
+  "anchors": [
+    {
+      "id": "wind_sensor_anchor",
+      "anchor_type": "wind_sensor",
+      "location_mm": [
+        0.0,
+        0.0,
+        1042.0
+      ],
+      "note": "風況センサ 2 個の中間・横棒の上面。風の値は機体原点からこの位置で読む"
+    }
+  ],
   "template_metadata": {
     "template_file": "D:\\work_drone\\work_git\\image2sim-framework\\config\\logi_hex6_base.yaml",
     "template_id": "multirotor_base",

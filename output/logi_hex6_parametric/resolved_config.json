@@ -91,7 +91,16 @@
         ],
         "center_z_mm": 55.0,
         "radial_offset_mm": 10.0,
-        "material": "aluminum"
+        "material": "aluminum",
+        "accent": {
+          "dimensions_mm": [
+            14.0,
+            26.0,
+            26.0
+          ],
+          "radial_offset_mm": 34.0,
+          "material": "orange"
+        }
       }
     }
   },
@@ -129,6 +138,9 @@
       "ccw"
     ],
     "direction_source": "px4_hexa_x_default",
+    "spinner_style": "cone",
+    "spinner_length_mm": 10.0,
+    "spinner_material": "aluminum",
     "directions": {
       "r1": "cw",
       "r2": "ccw",
@@ -192,7 +204,8 @@
     "build_report": "build_report.json",
     "qa_report": "qa_report.json",
     "render_resolution": 640,
-    "directory": "D:\\work_drone\\work_git\\image2sim-framework\\output\\logi_hex6_parametric"
+    "directory": "D:\\work_drone\\work_git\\image2sim-framework\\output\\logi_hex6_parametric",
+    "render_views_follow_front_axis": true
   },
   "template_file": "config/drone_templates/multirotor_base.yaml",
   "subject_id": "logi_hex6",
@@ -479,6 +492,22 @@
         ],
         "material": "white",
         "collision": true
+      },
+      {
+        "id": "front_cam_body",
+        "part_type": "camera_body",
+        "dimensions_mm": [
+          90.0,
+          45.0,
+          60.0
+        ],
+        "location_mm": [
+          0.0,
+          174.0,
+          10.0
+        ],
+        "material": "electronics",
+        "bevel_mm": 6.0
       }
     ],
     "round_sensors": [
@@ -487,17 +516,17 @@
         "part_type": "camera",
         "location_mm": [
           0.0,
-          160.0,
-          -20.0
+          200.0,
+          10.0
         ],
         "aim_vector": [
           0.0,
           1.0,
           0.0
         ],
-        "diameter_mm": 45.0,
-        "face_diameter_mm": 32.0,
-        "depth_mm": 40.0
+        "diameter_mm": 36.0,
+        "face_diameter_mm": 26.0,
+        "depth_mm": 12.0
       }
     ]
   },

@@ -88,6 +88,8 @@ def required_object_names(config: dict[str, Any]) -> set[str]:
     for item in config.get("equipment", {}).get("round_sensors", []):
         names.add(f"sensor_{item['id']}_barrel")
     names.update(f"light_{item['id']}" for item in (config.get("lights") or []))
+    names.update(f"equipment_{item['id']}" for item in config.get("equipment", {}).get("struts", []))
+    names.update(str(item["id"]) for item in (config.get("anchors") or []))
     if landing_enabled and landing_style(config) == "skid":
         for side in ("left", "right"):
             names.add(f"landing_skid_{side}")
@@ -186,7 +188,7 @@ def create_scene_collections(config: dict[str, Any]) -> SceneCollections:
     guards = make_collection("VIS_GUARDS", structure) if guard_enabled and structure is not None else None
 
     equipment_config = config.get("equipment", {})
-    equipment_items = list(equipment_config.get("boxes", []))
+    equipment_items = list(equipment_config.get("boxes", [])) + list(equipment_config.get("struts", []))
     has_sensor_modules = any(
         equipment_config.get(key)
         for key in ("masts", "cameras", "round_sensors")
@@ -2459,7 +2461,13 @@ def look_at(camera: bpy.types.Object, target: Vector) -> None:
     camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
 
 
-def render_views(visual: bpy.types.Collection, cameras: bpy.types.Collection, output_dir: Path, resolution: int) -> dict[str, str]:
+def render_views(
+    visual: bpy.types.Collection,
+    cameras: bpy.types.Collection,
+    output_dir: Path,
+    resolution: int,
+    nose_axis: str | None = None,
+) -> dict[str, str]:
     objects = mesh_objects(visual)
     minimum, maximum = world_bounds(objects)
     center = (minimum + maximum) / 2.0
@@ -2473,6 +2481,11 @@ def render_views(visual: bpy.types.Collection, cameras: bpy.types.Collection, ou
         "top": Vector((0.0, 0.0, 1.0)),
         "bottom": Vector((0.0, 0.0, -1.0)),
     }
+    # ★ 2026-12-21: 既定の front は -Y 側から見る（機首が -Y の機体の前）。
+    #   `output.render_views_follow_front_axis: true` の機体だけ、機首（+Y）側から見た絵を front にする。
+    #   既定を変えると、機首が +Y の既存機体（mars_hex6 など）の生成物が変わるため、選んだ機体だけ。
+    if nose_axis == "+Y":
+        directions["front"], directions["back"] = directions["back"], directions["front"]
     scene = bpy.context.scene
     scene.render.resolution_x = resolution
     scene.render.resolution_y = resolution
@@ -2582,12 +2595,16 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
     carbon_tube = make_material("カーボンパイプ", (0.02, 0.02, 0.025, 1.0), metallic=0.3, roughness=0.25)
     pyro_body = make_material("花火パイロ筒", (0.15, 0.15, 0.18, 1.0), metallic=0.7, roughness=0.3)
     translucent_white = make_material("半透明拡散カバー", (0.9, 0.92, 0.95, 0.75), metallic=0.0, roughness=0.2)
+    # ★ 2026-12-21: 差し色のオレンジ・モータの銅色（logi_hex6）。glTF には使った部品の分だけ出る。
+    orange = make_material("差し色オレンジ", (0.89, 0.16, 0.017, 1.0), metallic=0.05, roughness=0.38)
+    copper = make_material("銅コイル", (0.48, 0.19, 0.06, 1.0), metallic=0.85, roughness=0.32)
     material_lookup = {
         "dark": dark, "black": black, "aluminum": aluminum, "wing": wing_material,
         "electronics": electronics_material, "battery": battery_material, "red": red, "yellow": yellow,
         "white": shell_white, "lens": lens_glass, "led_emissive": led_emissive,
         "led_cyan": led_cyan, "led_red": led_red, "led_green": led_green,
         "carbon": carbon_tube, "pyro": pyro_body, "translucent": translucent_white,
+        "orange": orange, "copper": copper,
     }
 
     root = create_empty("drone_root", (0.0, 0.0, 0.0), visual, None, size=0.01)
@@ -2926,6 +2943,20 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
             rotation_deg=tuple(float(v) for v in item["rotation_deg"]) if "rotation_deg" in item else None,
         )
         cylinder_obj["part_type"] = str(item.get("part_type", "equipment_cylinder"))
+
+    # ★ 2026-12-21: 両端の座標で置く丸棒（マストの支柱・X 字の補強など）。
+    for item in config.get("equipment", {}).get("struts", []):
+        strut_obj = create_cylinder_between(
+            f"equipment_{item['id']}",
+            Vector(tuple(mm(v) for v in item["start_mm"])),
+            Vector(tuple(mm(v) for v in item["end_mm"])),
+            mm(item["diameter_mm"]) / 2.0,
+            equipment_collection(item, collections),
+            material_lookup.get(str(item.get("material", "carbon")), carbon_tube),
+            root,
+            vertices=int(item.get("vertices", 12)),
+        )
+        strut_obj["part_type"] = str(item.get("part_type", "strut"))
 
     for item in config.get("equipment", {}).get("spheres", []):
         item_id = str(item["id"])
@@ -3470,6 +3501,20 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
         )
         c_box.rotation_euler = tuple(frame_obj.rotation_euler)
 
+    # ★ 2026-12-21: 任意の目印（Empty）。例) 風況センサの計測点 `wind_sensor_anchor`。
+    #   GLB ではこの名前のノードになるので、Godot などから位置を引ける。
+    configured_anchors = config.get("anchors") or []
+    if configured_anchors:
+        sensor_anchor_collection = make_collection("ANCHOR_SENSORS", anchors)
+        for item in configured_anchors:
+            anchor_obj = create_empty(
+                str(item["id"]), tuple(mm(v) for v in item["location_mm"]),
+                sensor_anchor_collection, root, size=0.02,
+            )
+            anchor_obj["anchor_type"] = str(item.get("anchor_type", "sensor"))
+            if item.get("note"):
+                anchor_obj["note"] = str(item["note"])
+
     bpy.context.view_layer.update()
     visual_meshes = mesh_objects(visual)
     minimum, maximum = world_bounds(visual_meshes)
@@ -3667,6 +3712,17 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
         "collision_proxies": collision_proxies,
         "object_parents": object_parents,
         "sensor_masts": sensor_masts,
+        **({"sensor_anchors": {
+            str(item["id"]): {
+                "coordinate_space": "world",
+                "anchor_type": str(item.get("anchor_type", "sensor")),
+                "location_mm": world_location_mm(bpy.data.objects[str(item["id"])]),
+                "height_above_ground_mm": round(
+                    world_location_mm(bpy.data.objects[str(item["id"])])[2]
+                    + float(config.get("coordinate_system", {}).get("root_height_above_ground_mm", 0.0)), 3),
+            }
+            for item in configured_anchors
+        }} if configured_anchors else {}),
         "arm_members": arm_members,
         "guard_mounts": guard_mounts,
         "guard_modules": guard_modules,
@@ -3683,7 +3739,13 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
 
     output_cfg = config["output"]
     output_dir.mkdir(parents=True, exist_ok=True)
-    render_views(visual, cameras, output_dir, int(output_cfg["render_resolution"]))
+    render_views(
+        visual, cameras, output_dir, int(output_cfg["render_resolution"]),
+        nose_axis=(
+            str(config.get("coordinate_system", {}).get("front_axis", ""))
+            if output_cfg.get("render_views_follow_front_axis") else None
+        ),
+    )
     export_glb(output_dir / output_cfg["glb"], (visual, anchors, collision))
     report_path = output_dir / output_cfg["build_report"]
     report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
