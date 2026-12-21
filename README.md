@@ -160,6 +160,33 @@ python scripts\drone_model\run_build.py `
 機体固有YAMLへ入力する。既存の部品で表現できないダクト、ジンバル、折り畳み機構などは、
 `blender/drone_model/build_drone.py`へ専用の部品生成関数を追加する。
 
+### 定義済みの機体：`logi_hex6` / `shell_quad35`
+
+箱庭（MuJoCo・Godot）で飛ばすところまでそろえた機体。どちらも機首は +Y、原点は推定重心。
+
+| 機体 | 設定 | 内容 | 出力 |
+|---|---|---|---|
+| `logi_hex6`（標準構成） | `config/logi_hex6_base.yaml` | 物流向け 6 発ヘキサ。ロータ中心の半径 535 mm、キャノピーあり | `output/logi_hex6_parametric/` |
+| `logi_hex6`（デモ構成） | `config/logi_hex6_demo.yaml` | 標準構成に円弧ガード・荷物箱・マストと風況センサを追加 | `output/logi_hex6_demo_parametric/` |
+| `shell_quad35` | `config/shell_quad35_model.yaml` | 白い一体シェルの空撮クアッド。軸距 350 mm、カメラの傾き用ノード `gimbal_pitch`（−90〜+30°） | `output/shell_quad35_parametric/` |
+
+生成したあと、GLB を実測して寸法・回転方向・接地・部品の干渉などを基準（`config/acceptance/`）と照合する。
+結果は GLB の隣の `ACCEPTANCE.md` に出る。
+
+```powershell
+python scripts\drone_model\run_build.py --config config\shell_quad35_model.yaml --overwrite --skip-contact-sheet
+python scripts\drone_model\check_acceptance.py --spec config\acceptance\shell_quad35.yaml
+```
+
+隣のフォルダの hakoniwa-godot-drone へ GLB を配置する（場所は `--godot-repo` で変えられる）：
+
+```powershell
+python scripts\drone_model\deploy_to_godot.py --model-id shell_quad35 `
+  --files shell_quad35_parametric/shell_quad35.glb --write-import
+```
+
+物理モデル（MJCF）は、同じ `.blend` から hakoniwa-mujoco-drone の `tools/blend2mjcf.py` で作る。
+
 ### 検証
 
 テンプレート継承と配置計算のテスト：
