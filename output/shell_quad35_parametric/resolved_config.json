@@ -550,7 +550,7 @@
     {
       "id": "arm_r1",
       "part_type": "led",
-      "material": "led_red",
+      "material": "signal_red",
       "size_mm": [
         14.0,
         14.0,
@@ -566,7 +566,7 @@
     {
       "id": "arm_r2",
       "part_type": "led",
-      "material": "led_red",
+      "material": "signal_red",
       "size_mm": [
         14.0,
         14.0,
@@ -582,7 +582,7 @@
     {
       "id": "arm_r3",
       "part_type": "led",
-      "material": "led_green",
+      "material": "signal_green",
       "size_mm": [
         14.0,
         14.0,
@@ -598,7 +598,7 @@
     {
       "id": "arm_r4",
       "part_type": "led",
-      "material": "led_green",
+      "material": "signal_green",
       "size_mm": [
         14.0,
         14.0,
@@ -614,7 +614,7 @@
     {
       "id": "tail",
       "part_type": "led",
-      "material": "led_green",
+      "material": "signal_green",
       "size_mm": [
         24.0,
         4.0,

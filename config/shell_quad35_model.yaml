@@ -239,11 +239,11 @@ equipment:
 
 # LED: アーム先端の下（前 2 つ = 赤、後ろ 2 つ = 緑）と、機尾の状態表示
 lights:
-- {id: arm_r1, part_type: led, material: led_red, size_mm: [14.0, 14.0, 4.0], location_mm: [123.74, 123.74, -7.5], bevel_mm: 1.2}
-- {id: arm_r2, part_type: led, material: led_red, size_mm: [14.0, 14.0, 4.0], location_mm: [-123.74, 123.74, -7.5], bevel_mm: 1.2}
-- {id: arm_r3, part_type: led, material: led_green, size_mm: [14.0, 14.0, 4.0], location_mm: [-123.74, -123.74, -7.5], bevel_mm: 1.2}
-- {id: arm_r4, part_type: led, material: led_green, size_mm: [14.0, 14.0, 4.0], location_mm: [123.74, -123.74, -7.5], bevel_mm: 1.2}
-- {id: tail, part_type: led, material: led_green, size_mm: [24.0, 4.0, 3.0], location_mm: [0.0, -98.0, 14.0], bevel_mm: 1.0}
+- {id: arm_r1, part_type: led, material: signal_red, size_mm: [14.0, 14.0, 4.0], location_mm: [123.74, 123.74, -7.5], bevel_mm: 1.2}
+- {id: arm_r2, part_type: led, material: signal_red, size_mm: [14.0, 14.0, 4.0], location_mm: [-123.74, 123.74, -7.5], bevel_mm: 1.2}
+- {id: arm_r3, part_type: led, material: signal_green, size_mm: [14.0, 14.0, 4.0], location_mm: [-123.74, -123.74, -7.5], bevel_mm: 1.2}
+- {id: arm_r4, part_type: led, material: signal_green, size_mm: [14.0, 14.0, 4.0], location_mm: [123.74, -123.74, -7.5], bevel_mm: 1.2}
+- {id: tail, part_type: led, material: signal_green, size_mm: [24.0, 4.0, 3.0], location_mm: [0.0, -98.0, 14.0], bevel_mm: 1.0}
 
 physics:
   center_of_mass_mm: [0.0, 0.0, 0.0]

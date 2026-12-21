@@ -2603,8 +2603,13 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
     # ★ 2026-12-21: 差し色のオレンジ・モータの銅色（logi_hex6）。glTF には使った部品の分だけ出る。
     orange = make_material("差し色オレンジ", (0.89, 0.16, 0.017, 1.0), metallic=0.05, roughness=0.38)
     copper = make_material("銅コイル", (0.48, 0.19, 0.06, 1.0), metallic=0.85, roughness=0.32)
+    # ★ 2026-12-21: 灯火用の赤・緑（shell_quad35）。led_red / led_green は発光が強く、Godot のトーンマップで
+    #   白く飛んで色が分からないので、発光を抑えて地の色も暗くした。
+    signal_red = make_material("灯火レッド", (0.25, 0.0, 0.0, 1.0), metallic=0.0, roughness=0.4, emission_color=(1.0, 0.01, 0.01, 1.0), emission_strength=1.0)
+    signal_green = make_material("灯火グリーン", (0.0, 0.2, 0.02, 1.0), metallic=0.0, roughness=0.4, emission_color=(0.01, 0.8, 0.06, 1.0), emission_strength=1.0)
     material_lookup = {
         "dark": dark, "black": black, "aluminum": aluminum, "wing": wing_material,
+        "signal_red": signal_red, "signal_green": signal_green,
         "electronics": electronics_material, "battery": battery_material, "red": red, "yellow": yellow,
         "white": shell_white, "lens": lens_glass, "led_emissive": led_emissive,
         "led_cyan": led_cyan, "led_red": led_red, "led_green": led_green,
