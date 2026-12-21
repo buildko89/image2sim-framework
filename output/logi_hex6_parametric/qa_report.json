@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "created_at": "2026-12-20T23:41:40.387578+00:00",
+  "created_at": "2026-12-21T02:10:22.023852+00:00",
   "status": "PASS",
   "dimensions_provisional": true,
   "checks": {
@@ -11,7 +11,7 @@
     },
     "world_coordinate_metadata": {
       "reported_transform_space": "world",
-      "record_count": 28,
+      "record_count": 25,
       "pass": true
     },
     "motor_count": {
@@ -69,18 +69,18 @@
     },
     "collection_recursive_counts": {
       "expected": {
-        "MODEL_VISUAL": 56,
+        "MODEL_VISUAL": 73,
         "ANCHORS": 7,
-        "COLLISION": 15,
+        "COLLISION": 12,
         "CAMERAS": 0,
         "REF_PHOTOS": 0
       },
       "actual": {
-        "ANCHORS": 7,
+        "MODEL_VISUAL": 73,
+        "CAMERAS": 0,
         "REF_PHOTOS": 0,
-        "MODEL_VISUAL": 56,
-        "COLLISION": 15,
-        "CAMERAS": 0
+        "COLLISION": 12,
+        "ANCHORS": 7
       },
       "pass": true
     },
@@ -91,52 +91,64 @@
     "rotor_fixed_children": {
       "expected": {
         "r1": [
+          "motor_mount_r1",
           "motor_r1",
           "motor_r1_shaft"
         ],
         "r2": [
+          "motor_mount_r2",
           "motor_r2",
           "motor_r2_shaft"
         ],
         "r3": [
+          "motor_mount_r3",
           "motor_r3",
           "motor_r3_shaft"
         ],
         "r4": [
+          "motor_mount_r4",
           "motor_r4",
           "motor_r4_shaft"
         ],
         "r5": [
+          "motor_mount_r5",
           "motor_r5",
           "motor_r5_shaft"
         ],
         "r6": [
+          "motor_mount_r6",
           "motor_r6",
           "motor_r6_shaft"
         ]
       },
       "actual": {
         "r1": [
+          "motor_mount_r1",
           "motor_r1",
           "motor_r1_shaft"
         ],
         "r2": [
+          "motor_mount_r2",
           "motor_r2",
           "motor_r2_shaft"
         ],
         "r3": [
+          "motor_mount_r3",
           "motor_r3",
           "motor_r3_shaft"
         ],
         "r4": [
+          "motor_mount_r4",
           "motor_r4",
           "motor_r4_shaft"
         ],
         "r5": [
+          "motor_mount_r5",
           "motor_r5",
           "motor_r5_shaft"
         ],
         "r6": [
+          "motor_mount_r6",
           "motor_r6",
           "motor_r6_shaft"
         ]
@@ -420,8 +432,8 @@
       "pass": true
     },
     "collision_proxy_world_records": {
-      "expected_count": 15,
-      "actual_count": 15,
+      "expected_count": 12,
+      "actual_count": 12,
       "pass": true
     },
     "overall_width": {
@@ -433,15 +445,15 @@
     },
     "overall_length": {
       "expected_mm": 999.0,
-      "actual_mm": 996.647179,
-      "error_mm": -2.352820999999949,
+      "actual_mm": 997.268856,
+      "error_mm": -1.731143999999972,
       "tolerance_mm": 5.0,
       "pass": true
     },
     "overall_height": {
       "expected_mm": 615.0,
-      "actual_mm": 615.046144,
-      "error_mm": 0.04614400000002661,
+      "actual_mm": 615.046084,
+      "error_mm": 0.04608399999995072,
       "tolerance_mm": 2.0,
       "pass": true
     }

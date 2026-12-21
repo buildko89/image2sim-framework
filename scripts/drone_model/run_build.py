@@ -69,13 +69,19 @@ def load_model_config(path: Path) -> dict[str, Any]:
     template_path = resolve_repo_path(template_value)
     if not template_path.is_file():
         raise FileNotFoundError(f"テンプレート設定がありません: {template_path}")
-    template = load_yaml(template_path)
+    # ★ 2026-12-21: テンプレート自身も template_file を持てる（多段の継承）。
+    #   例) multirotor_base ← logi_hex6_base ← logi_hex6_demo。
+    #   template_file を持たない既存のテンプレートは、これまでどおり YAML をそのまま使う。
+    template = load_model_config(template_path)
+    parent_metadata = template.pop("template_metadata", None)
     resolved = deep_merge(template, subject)
     resolved["template_metadata"] = {
         "template_file": str(template_path),
         "template_id": str(template.get("template_id", template_path.stem)),
         "subject_config": str(path),
     }
+    if parent_metadata is not None:
+        resolved["template_metadata"]["parent"] = parent_metadata
     return resolved
 
 

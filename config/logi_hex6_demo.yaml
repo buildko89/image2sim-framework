@@ -1,0 +1,53 @@
+# 物流向け 6 発ヘキサ —— デモ構成（実写 IMG_0518〜0526 の再現）
+#
+# 標準構成（logi_hex6_base.yaml）を継承し、違うところだけ書く。
+#   * キャノピーを外す（電池・配線が上から見える）
+#   * アームを中心から 800（A10）まで伸ばし、先端に円弧ガードを付ける（A11）
+#   * マスト・風況センサ・通信箱は A-P3 で足す
+# ★ 継承は辞書だけ再帰的にマージされる。リスト（structure.members, equipment.boxes など）は
+#   ここに書くと**丸ごと置き換わる**ので、足すときは base の要素も書き写すこと。
+template_file: config/logi_hex6_base.yaml
+subject_id: logi_hex6_demo
+
+measurements:
+  overall_width_mm:
+    value: 1610.0
+    source: derived
+    formula: 2 * (535 + 270)（左右のガードの外縁。ガードの中心線は半径 265 = 800 − 535、管径 10）
+    tolerance_mm: 2.0
+  overall_length_mm:
+    value: 1466.8
+    source: derived
+    formula: 2 * (463.4 + 270)（前後寄りのガードは ±50° の円弧で機首方向 90° を含む）
+    tolerance_mm: 2.0
+  overall_height_mm:
+    value: 551.0
+    source: derived
+    note: キャノピーなし → 上端はプロペラのハブの上面（545 + 12/2）。殻の上端は Z=530。マストは A-P3 で足す
+    tolerance_mm: 2.0
+
+body:
+  hex_canopy:
+    canopy: false
+
+arm:
+  extend_to_radius_mm: 800.0    # A10: 中心から 800
+
+guard:
+  # アーム先端の円弧ガード（白い樹脂の帯）。モータ中心を中心に、外側だけ 100° の円弧。
+  # 中心線の半径 265（= 800 − 535, A11）→ 外径 2 * (265 + 5) = 540、内径 520（プロペラ 510 と 5 mm のすき間）
+  enabled: true
+  style: arc
+  size_mode: explicit
+  outer_diameter_mm: 540.0
+  tube_diameter_mm: 10.0
+  center_z_mm: 55.0             # アームと同じ高さ（先端でアームに付く）
+  sweep_deg: 100.0              # 推定（前.jpg）。向きは中心から外へ
+  major_segments: 24
+  minor_segments: 8
+  material: white               # 写真では白い樹脂
+
+output:
+  directory: output/logi_hex6_demo_parametric
+  blend: logi_hex6_demo.blend
+  glb: logi_hex6_demo.glb

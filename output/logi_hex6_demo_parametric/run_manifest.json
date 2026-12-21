@@ -1,0 +1,11 @@
+{
+  "created_at": "2026-12-21T02:10:42.263653+00:00",
+  "config": "D:\\work_drone\\work_git\\image2sim-framework\\config\\logi_hex6_demo.yaml",
+  "config_sha256": "f9045c26fc8044cc6afadc14a7b2114a28d60e8eb17c450fe287818554e4d2d9",
+  "resolved_config": "D:\\work_drone\\work_git\\image2sim-framework\\output\\logi_hex6_demo_parametric\\resolved_config.json",
+  "blend": "D:\\work_drone\\work_git\\image2sim-framework\\output\\logi_hex6_demo_parametric\\logi_hex6_demo.blend",
+  "glb": "D:\\work_drone\\work_git\\image2sim-framework\\output\\logi_hex6_demo_parametric\\logi_hex6_demo.glb",
+  "glb_sha256": "e09108bd67cca75c8883ade02a974c4cd20090e00f14d50c0914673059e254f7",
+  "qa": "D:\\work_drone\\work_git\\image2sim-framework\\output\\logi_hex6_demo_parametric\\qa_report.json",
+  "qa_status": "PASS"
+}
