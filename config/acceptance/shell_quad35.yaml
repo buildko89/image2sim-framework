@@ -22,7 +22,7 @@ checks:
     min_ground_mm: 20
   inside_shell:                                           # #6d 電池などが殻から出ていない
     shell: body_core
-    parts: ['equipment_(battery.*|fc_housing|flight_computer)']
+    parts: ['equipment_(battery.*|fc_housing|flight_computer|power_board)']
     min_margin_mm: 1
   stack_contacts:                                         # #6e モータまわりが宙に浮いていない
   - ['motor_mount_{r}', 'equipment_motor_ring_{r}']
@@ -35,6 +35,6 @@ checks:
     tolerance_mm: 0.5
     origin_height_mm: 120
   names:                                                  # #8
-    required: ['rotor_r[1-4]_spin', 'gimbal_pitch', 'collision_.*', 'center_of_mass', 'drone_root']
+    required: ['rotor_r[1-4]_spin', 'gimbal_pitch', 'range_finder_anchor', 'collision_.*', 'center_of_mass', 'drone_root']
     counts: {'rotor_r[1-4]_spin': 4, 'collision_.*': 7}
   triangles: {max_visual: 20000}                          # #9

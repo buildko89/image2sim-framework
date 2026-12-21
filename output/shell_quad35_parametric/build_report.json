@@ -1,6 +1,6 @@
 {
   "schema_version": "1.3",
-  "created_at": "2026-12-21T10:38:44.032260+00:00",
+  "created_at": "2026-12-21T11:19:09.878221+00:00",
   "blender_version": "5.2.0 LTS",
   "subject_id": "shell_quad35",
   "template_id": "multirotor_base",
@@ -41,8 +41,8 @@
       "z": 10.000005
     }
   },
-  "visual_mesh_count": 67,
-  "triangles": 16660,
+  "visual_mesh_count": 71,
+  "triangles": 17236,
   "motor_axes": {
     "r1": {
       "coordinate_space": "world",
@@ -705,6 +705,7 @@
     "equipment_motor_ring_r2": "drone_root",
     "equipment_motor_ring_r3": "drone_root",
     "equipment_motor_ring_r4": "drone_root",
+    "equipment_power_board": "drone_root",
     "equipment_skid_strut_fl": "drone_root",
     "equipment_skid_strut_fr": "drone_root",
     "equipment_skid_strut_rl": "drone_root",
@@ -733,6 +734,7 @@
     "motor_r4": "rotor_r4",
     "motor_r4_axis": "drone_root",
     "motor_r4_shaft": "rotor_r4",
+    "range_finder_anchor": "drone_root",
     "rotor_r1": "drone_root",
     "rotor_r1_blades": "rotor_r1_spin",
     "rotor_r1_hub": "rotor_r1_spin",
@@ -753,6 +755,9 @@
     "rotor_r4_hub": "rotor_r4_spin",
     "rotor_r4_spin": "rotor_r4",
     "rotor_r4_spinner": "rotor_r4_spin",
+    "sensor_down_barrel": "drone_root",
+    "sensor_down_bezel": "drone_root",
+    "sensor_down_face": "drone_root",
     "sensor_front_l_barrel": "drone_root",
     "sensor_front_l_bezel": "drone_root",
     "sensor_front_l_face": "drone_root",
@@ -761,6 +766,18 @@
     "sensor_front_r_face": "drone_root"
   },
   "sensor_masts": {},
+  "sensor_anchors": {
+    "range_finder_anchor": {
+      "coordinate_space": "world",
+      "anchor_type": "range_finder",
+      "location_mm": [
+        0.0,
+        0.0,
+        -23.0
+      ],
+      "height_above_ground_mm": 97.0
+    }
+  },
   "arm_members": {
     "r1": {
       "outer": {
@@ -824,8 +841,8 @@
   "duplicate_suffix_names": [],
   "duplicate_suffix_collection_names": [],
   "collections": {
-    "MODEL_VISUAL": 77,
-    "ANCHORS": 5,
+    "MODEL_VISUAL": 81,
+    "ANCHORS": 6,
     "COLLISION": 7,
     "CAMERAS": 0,
     "REF_PHOTOS": 0
@@ -833,7 +850,7 @@
   "collection_hierarchy": {
     "MODEL_VISUAL": {
       "direct_objects": 1,
-      "all_objects": 77,
+      "all_objects": 81,
       "children": {
         "VIS_BODY": {
           "direct_objects": 11,
@@ -842,7 +859,7 @@
         },
         "VIS_EQUIPMENT": {
           "direct_objects": 11,
-          "all_objects": 27,
+          "all_objects": 31,
           "children": {
             "VIS_FLIGHT_ELECTRONICS": {
               "direct_objects": 2,
@@ -850,13 +867,13 @@
               "children": {}
             },
             "VIS_POWER": {
-              "direct_objects": 4,
-              "all_objects": 4,
+              "direct_objects": 5,
+              "all_objects": 5,
               "children": {}
             },
             "VIS_SENSORS": {
-              "direct_objects": 10,
-              "all_objects": 10,
+              "direct_objects": 13,
+              "all_objects": 13,
               "children": {}
             }
           }
@@ -907,7 +924,7 @@
     },
     "ANCHORS": {
       "direct_objects": 0,
-      "all_objects": 5,
+      "all_objects": 6,
       "children": {
         "ANCHOR_CENTER_OF_MASS": {
           "direct_objects": 1,
@@ -917,6 +934,11 @@
         "ANCHOR_MOTOR_AXES": {
           "direct_objects": 4,
           "all_objects": 4,
+          "children": {}
+        },
+        "ANCHOR_SENSORS": {
+          "direct_objects": 1,
+          "all_objects": 1,
           "children": {}
         }
       }

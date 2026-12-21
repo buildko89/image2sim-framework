@@ -448,12 +448,12 @@
         "part_type": "battery",
         "dimensions_mm": [
           75.0,
-          150.0,
+          142.0,
           40.0
         ],
         "location_mm": [
           0.0,
-          0.0,
+          -8.0,
           22.0
         ],
         "material": "battery"
@@ -468,7 +468,22 @@
         ],
         "location_mm": [
           0.0,
-          20.0,
+          -10.0,
+          -12.0
+        ],
+        "material": "electronics"
+      },
+      {
+        "id": "power_board",
+        "part_type": "power_board",
+        "dimensions_mm": [
+          44.0,
+          44.0,
+          8.0
+        ],
+        "location_mm": [
+          0.0,
+          -65.0,
           -12.0
         ],
         "material": "electronics"
@@ -543,9 +558,38 @@
         "diameter_mm": 11.0,
         "face_diameter_mm": 8.0,
         "depth_mm": 5.0
+      },
+      {
+        "id": "down",
+        "part_type": "obstacle_sensor",
+        "location_mm": [
+          0.0,
+          0.0,
+          -20.0
+        ],
+        "aim_vector": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "diameter_mm": 11.0,
+        "face_diameter_mm": 8.0,
+        "depth_mm": 4.0
       }
     ]
   },
+  "anchors": [
+    {
+      "id": "range_finder_anchor",
+      "anchor_type": "range_finder",
+      "location_mm": [
+        0.0,
+        0.0,
+        -23.0
+      ],
+      "note": "下向きの距離計"
+    }
+  ],
   "lights": [
     {
       "id": "arm_r1",

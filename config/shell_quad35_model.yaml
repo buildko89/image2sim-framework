@@ -201,15 +201,22 @@ equipment:
   # 電池（後ろから差し込む）: 約 165 × 75 × 55、462 g。シェルの中
   - id: battery
     part_type: battery
-    # ★ B-P3: 自動で付くトレイ（電池＋12）ごと殻に収まるよう 165 × 75 × 55 → 150 × 75 × 40 にした（質量は変えない）
-    dimensions_mm: [75.0, 150.0, 40.0]
-    location_mm: [0.0, 0.0, 22.0]
+    # ★ B-P3: 自動で付くトレイ（電池＋12）ごと殻に収まるよう 165 × 75 × 55 → 142 × 75 × 40 にした（質量は変えない）
+    # ★ 前にあるカメラとの釣り合いのため、少し後ろへ寄せる（重心を中央に）
+    dimensions_mm: [75.0, 142.0, 40.0]
+    location_mm: [0.0, -8.0, 22.0]
     material: battery
   # フライトコントローラ（シェルの中）。MuJoCo の IMU の位置
   - id: flight_computer
     part_type: flight_computer
     dimensions_mm: [50.0, 50.0, 8.0]
-    location_mm: [0.0, 20.0, -12.0]
+    location_mm: [0.0, -10.0, -12.0]
+    material: electronics
+  # 電源・ESC 基板（シェルの中・後ろ寄り）。カメラとの釣り合いの重り役も兼ねる
+  - id: power_board
+    part_type: power_board
+    dimensions_mm: [44.0, 44.0, 8.0]
+    location_mm: [0.0, -65.0, -12.0]
     material: electronics
 
   cameras:
@@ -236,6 +243,12 @@ equipment:
   # 前方センサーの窓（機首の左右）
   - {id: front_l, part_type: obstacle_sensor, location_mm: [-28.0, 96.5, 20.0], aim_vector: [0.0, 1.0, 0.0], diameter_mm: 11.0, face_diameter_mm: 8.0, depth_mm: 5.0}
   - {id: front_r, part_type: obstacle_sensor, location_mm: [28.0, 96.5, 20.0], aim_vector: [0.0, 1.0, 0.0], diameter_mm: 11.0, face_diameter_mm: 8.0, depth_mm: 5.0}
+  # 下向きの距離計の窓（シェルの底）。計測点は下の anchors の range_finder_anchor
+  - {id: down, part_type: obstacle_sensor, location_mm: [0.0, 0.0, -20.0], aim_vector: [0.0, 0.0, -1.0], diameter_mm: 11.0, face_diameter_mm: 8.0, depth_mm: 4.0}
+
+# 距離計の計測点（シェルの底の下 3 mm・接地面から 97 mm）。blend2mjcf.py がこの位置に range_finder の site を置く
+anchors:
+- {id: range_finder_anchor, anchor_type: range_finder, location_mm: [0.0, 0.0, -23.0], note: 下向きの距離計}
 
 # LED: アーム先端の下（前 2 つ = 赤、後ろ 2 つ = 緑）と、機尾の状態表示
 lights:
