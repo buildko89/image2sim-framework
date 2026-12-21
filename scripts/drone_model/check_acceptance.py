@@ -1,0 +1,386 @@
+"""出来上がった GLB を直接測って、機体ごとの受け入れ基準（寸法・回転方向・名前など）を確かめる。
+
+qa_report.json は Blender 内の値を見るが、こちらは書き出した GLB だけを読むので、
+Godot に渡るものそのものを確かめられる。
+
+使い方:
+    python scripts/drone_model/check_acceptance.py --spec config/acceptance/logi_hex6_demo.yaml
+    （任意）--forbidden-words-file <1 行 1 語のテキスト>  名前・材質名に含まれてはいけない語
+
+座標: GLB（Y 上、-Z 機首、m）を Blender/YAML と同じ向き（+Y 機首、+Z 上、mm）に直して測る。
+高さは「最も低い点 = 地面」からの値。
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from compare_glb_semantics import read_glb  # noqa: E402
+
+REPO = Path(__file__).resolve().parents[2]
+
+
+# ---------------------------------------------------------------- GLB の読み込み
+
+def _quat_matrix(q: list[float]) -> np.ndarray:
+    x, y, z, w = q
+    return np.array([
+        [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+        [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+        [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
+    ])
+
+
+def _local_matrix(node: dict[str, Any]) -> np.ndarray:
+    if "matrix" in node:
+        return np.array(node["matrix"], dtype=float).reshape(4, 4).T
+    m = np.eye(4)
+    s = np.array(node.get("scale", [1, 1, 1]), dtype=float)
+    m[:3, :3] = _quat_matrix(node.get("rotation", [0, 0, 0, 1])) * s
+    m[:3, 3] = node.get("translation", [0, 0, 0])
+    return m
+
+
+def _positions(document: dict[str, Any], binary: bytes, index: int) -> np.ndarray:
+    accessor = document["accessors"][index]
+    if accessor["componentType"] != 5126 or accessor["type"] != "VEC3" or "sparse" in accessor:
+        raise ValueError(f"POSITION accessor {index} は float VEC3 ではありません")
+    view = document["bufferViews"][accessor["bufferView"]]
+    count = int(accessor["count"])
+    stride = int(view.get("byteStride", 12))
+    start = int(view.get("byteOffset", 0)) + int(accessor.get("byteOffset", 0))
+    raw = np.frombuffer(binary, dtype=np.uint8, count=stride * (count - 1) + 12, offset=start)
+    rows = np.lib.stride_tricks.as_strided(raw, shape=(count, 12), strides=(stride, 1))
+    return np.frombuffer(rows.copy().tobytes(), dtype="<f4").reshape(count, 3).astype(float)
+
+
+def _triangle_count(document: dict[str, Any], mesh_index: int) -> int:
+    total = 0
+    for primitive in document["meshes"][mesh_index]["primitives"]:
+        if primitive.get("mode", 4) != 4:
+            continue
+        if "indices" in primitive:
+            total += int(document["accessors"][primitive["indices"]]["count"]) // 3
+        else:
+            total += int(document["accessors"][primitive["attributes"]["POSITION"]]["count"]) // 3
+    return total
+
+
+# glTF（Y 上・-Z 前）→ Blender（Z 上・+Y 前）、m → mm
+GLTF_TO_BLENDER_MM = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], dtype=float) * 1000.0
+
+
+class Model:
+    def __init__(self, path: Path) -> None:
+        self.document, binary = read_glb(path)
+        nodes = self.document["nodes"]
+        self.nodes = {n.get("name", f"<node:{i}>"): n for i, n in enumerate(nodes)}
+        self.world: dict[str, np.ndarray] = {}
+        self.vertices: dict[str, np.ndarray] = {}
+        self.triangles: dict[str, int] = {}
+
+        def visit(index: int, parent: np.ndarray) -> None:
+            node = nodes[index]
+            name = node.get("name", f"<node:{index}>")
+            matrix = parent @ _local_matrix(node)
+            self.world[name] = matrix
+            if "mesh" in node:
+                points = [
+                    _positions(self.document, binary, p["attributes"]["POSITION"])
+                    for p in self.document["meshes"][node["mesh"]]["primitives"]
+                ]
+                local = np.vstack(points)
+                world = local @ matrix[:3, :3].T + matrix[:3, 3]
+                self.vertices[name] = world @ GLTF_TO_BLENDER_MM.T
+                self.triangles[name] = _triangle_count(self.document, node["mesh"])
+            for child in node.get("children", []):
+                visit(child, matrix)
+
+        scene = self.document["scenes"][self.document.get("scene", 0)]
+        for root in scene["nodes"]:
+            visit(root, np.eye(4))
+
+        visual = [v for n, v in self.vertices.items() if not n.startswith("collision_")]
+        self.ground_z = float(np.vstack(visual)[:, 2].min())
+
+    def location(self, name: str) -> np.ndarray:
+        return GLTF_TO_BLENDER_MM @ self.world[name][:3, 3]
+
+    def axis(self, name: str) -> np.ndarray:
+        """ノードの局所 +Y（glTF でのプロペラ軸）を Blender 座標で返す。"""
+        return GLTF_TO_BLENDER_MM @ self.world[name][:3, 1] / 1000.0
+
+    def select(self, patterns: list[str], exclude: list[str] | None = None) -> list[str]:
+        regs = [re.compile(p) for p in patterns]
+        excl = [re.compile(p) for p in (exclude or [])]
+        return sorted(
+            n for n in self.vertices
+            if any(r.fullmatch(n) for r in regs) and not any(r.fullmatch(n) for r in excl)
+        )
+
+    def points(self, names: list[str]) -> np.ndarray:
+        if not names:
+            raise ValueError("対象のメッシュがありません")
+        return np.vstack([self.vertices[n] for n in names])
+
+
+# ---------------------------------------------------------------- 個々の確認
+
+def _result(expected: Any, actual: Any, ok: bool, **extra: Any) -> dict[str, Any]:
+    return {"expected": expected, "actual": actual, "pass": bool(ok), **extra}
+
+
+def _within(actual: float, target: float, tol: float) -> bool:
+    return abs(actual - target) <= tol + 1e-6
+
+
+def check_rotor_radius(m: Model, spec: dict[str, Any], rotors: list[str]) -> dict[str, Any]:
+    radii = {r: round(float(np.hypot(*m.location(f"rotor_{r}_spin")[:2])), 2) for r in rotors}
+    ok = all(_within(v, spec["value_mm"], spec["tolerance_mm"]) for v in radii.values())
+    return _result(f"{spec['value_mm']} ± {spec['tolerance_mm']}", radii, ok)
+
+
+def _blade_diameter(m: Model, rotor: str) -> float:
+    center = m.location(f"rotor_{rotor}_spin")
+    pts = m.points([f"rotor_{rotor}_blades"])
+    return 2.0 * float(np.hypot(pts[:, 0] - center[0], pts[:, 1] - center[1]).max())
+
+
+def check_propeller_diameter(m: Model, spec: dict[str, Any], rotors: list[str]) -> dict[str, Any]:
+    dia = {r: round(_blade_diameter(m, r), 2) for r in rotors}
+    ok = all(_within(v, spec["value_mm"], spec["tolerance_mm"]) for v in dia.values())
+    return _result(f"{spec['value_mm']} ± {spec['tolerance_mm']}", dia, ok)
+
+
+def check_extent(m: Model, spec: dict[str, Any]) -> dict[str, Any]:
+    names = m.select(spec["parts"], spec.get("exclude"))
+    pts = m.points(names)
+    axis = {"x": 0, "y": 1, "z": 2}[spec["axis"]]
+    actual = round(float(pts[:, axis].max() - pts[:, axis].min()), 2)
+    ok = _within(actual, spec["value_mm"], spec["tolerance_mm"])
+    return _result(f"{spec['value_mm']} ± {spec['tolerance_mm']}", actual, ok, parts=len(names))
+
+
+def check_rotation_directions(m: Model, expected: dict[str, str]) -> dict[str, Any]:
+    actual = {}
+    for rotor in expected:
+        extras = m.nodes[f"rotor_{rotor}_spin"].get("extras", {})
+        actual[rotor] = extras.get("rotation_direction")
+    return _result(expected, actual, actual == expected)
+
+
+def check_top_height(m: Model, spec: dict[str, Any]) -> dict[str, Any]:
+    names = m.select(spec["parts"], spec.get("exclude"))
+    top = round(float(m.points(names)[:, 2].max() - m.ground_z), 2)
+    ok = _within(top, spec["value_mm"], spec["tolerance_mm"])
+    return _result(f"{spec['value_mm']} ± {spec['tolerance_mm']}", top, ok, parts=len(names))
+
+
+def check_box(m: Model, spec: dict[str, Any]) -> dict[str, Any]:
+    pts = m.points([spec["part"]])
+    size = [round(float(v), 2) for v in pts.max(axis=0) - pts.min(axis=0)]
+    bottom = round(float(pts[:, 2].min() - m.ground_z), 2)
+    tol = spec["tolerance_mm"]
+    ok = all(_within(a, e, tol) for a, e in zip(size, spec["size_mm"]))
+    ok = ok and _within(bottom, spec["bottom_above_ground_mm"], tol)
+    return _result(
+        {"size_mm": spec["size_mm"], "bottom_above_ground_mm": spec["bottom_above_ground_mm"], "tolerance_mm": tol},
+        {"size_mm": size, "bottom_above_ground_mm": bottom},
+        ok,
+    )
+
+
+def check_propeller_clearance(m: Model, spec: dict[str, Any], rotors: list[str]) -> dict[str, Any]:
+    """隣のプロペラ円板との隙間と、回転円板（羽根の上下の厚み）に入り込む他部品の頂点を調べる。"""
+    centers = {r: m.location(f"rotor_{r}_spin") for r in rotors}
+    radii = {r: _blade_diameter(m, r) / 2.0 for r in rotors}
+    gaps = {}
+    for i, a in enumerate(rotors):
+        for b in rotors[i + 1:]:
+            gap = float(np.hypot(*(centers[a][:2] - centers[b][:2]))) - radii[a] - radii[b]
+            gaps[f"{a}-{b}"] = round(gap, 2)
+    neighbour_gap = min(gaps.values())
+
+    intrusions: dict[str, list[str]] = {}
+    margin = float(spec.get("vertical_margin_mm", 2.0))
+    for r in rotors:
+        blades = m.points([f"rotor_{r}_blades"])
+        z_lo, z_hi = blades[:, 2].min() - margin, blades[:, 2].max() + margin
+        own = re.compile(rf"(rotor_{r}_.*|motor_{r}.*|motor_mount_{r})")
+        hits = []
+        for name, pts in m.vertices.items():
+            if name.startswith("collision_") or own.fullmatch(name):
+                continue
+            d = np.hypot(pts[:, 0] - centers[r][0], pts[:, 1] - centers[r][1])
+            inside = (d < radii[r]) & (pts[:, 2] > z_lo) & (pts[:, 2] < z_hi)
+            if inside.any():
+                hits.append(name)
+        if hits:
+            intrusions[r] = hits
+
+    ok = neighbour_gap >= spec["min_neighbour_gap_mm"] - 1e-6 and not intrusions
+    return _result(
+        {"min_neighbour_gap_mm": spec["min_neighbour_gap_mm"], "swept_disc_intrusions": "none"},
+        {"min_neighbour_gap_mm": round(neighbour_gap, 2), "swept_disc_intrusions": intrusions or "none"},
+        ok,
+    )
+
+
+def check_guard_clearance(m: Model, spec: dict[str, Any], rotors: list[str]) -> dict[str, Any]:
+    gaps = {}
+    for r in rotors:
+        center = m.location(f"rotor_{r}_spin")
+        pts = m.points([f"guard_{r}"])
+        inner = float(np.hypot(pts[:, 0] - center[0], pts[:, 1] - center[1]).min())
+        gaps[r] = round(inner - _blade_diameter(m, r) / 2.0, 2)
+    ok = all(v >= spec["min_gap_mm"] - 1e-6 for v in gaps.values())
+    return _result(f">= {spec['min_gap_mm']}", gaps, ok)
+
+
+def check_ground_contact(m: Model, spec: dict[str, Any]) -> dict[str, Any]:
+    names = m.select(spec["feet"])
+    lows = {n: round(float(m.vertices[n][:, 2].min() - m.ground_z), 3) for n in names}
+    ground_in_origin = round(m.ground_z, 2)
+    ok = (
+        len(names) == spec["count"]
+        and max(lows.values()) <= spec["tolerance_mm"]
+        and _within(-ground_in_origin, spec["origin_height_mm"], spec["tolerance_mm"])
+    )
+    return _result(
+        {"feet": spec["count"], "level_tolerance_mm": spec["tolerance_mm"], "origin_height_mm": spec["origin_height_mm"]},
+        {"feet_above_lowest_point_mm": lows, "origin_height_mm": -ground_in_origin},
+        ok,
+    )
+
+
+def check_names(m: Model, spec: dict[str, Any]) -> dict[str, Any]:
+    names = set(m.nodes)
+    missing = [p for p in spec["required"] if not any(re.fullmatch(p, n) for n in names)]
+    counts = {p: sum(1 for n in names if re.fullmatch(p, n)) for p, _ in spec.get("counts", {}).items()}
+    bad_counts = {p: c for p, c in counts.items() if c != spec["counts"][p]}
+    return _result(
+        {"required": spec["required"], "counts": spec.get("counts", {})},
+        {"missing": missing, "counts": counts},
+        not missing and not bad_counts,
+    )
+
+
+def check_triangles(m: Model, spec: dict[str, Any]) -> dict[str, Any]:
+    visual = sum(t for n, t in m.triangles.items() if not n.startswith("collision_"))
+    collision = sum(t for n, t in m.triangles.items() if n.startswith("collision_"))
+    return _result(f"<= {spec['max_visual']}", {"visual": visual, "collision": collision}, visual <= spec["max_visual"])
+
+
+def check_rights(m: Model, words: list[str]) -> dict[str, Any]:
+    doc = m.document
+    texts: list[str] = []
+    for key in ("nodes", "meshes", "materials", "images", "textures"):
+        for item in doc.get(key, []):
+            texts.append(json.dumps(item.get("name", ""), ensure_ascii=False))
+            texts.append(json.dumps(item.get("extras", {}), ensure_ascii=False))
+    blob = "\n".join(texts).lower()
+    hits = sorted({w for w in words if w.lower() in blob})
+    images = len(doc.get("images", []))
+    return _result(
+        {"images": 0, "forbidden_words": "none", "words_checked": len(words)},
+        {"images": images, "forbidden_words": hits or "none"},
+        images == 0 and not hits,
+    )
+
+
+# ---------------------------------------------------------------- 実行
+
+def run(spec: dict[str, Any], forbidden_words: list[str]) -> dict[str, Any]:
+    glb = REPO / spec["glb"]
+    m = Model(glb)
+    rotors = spec["rotors"]
+    c = spec["checks"]
+    checks: dict[str, Any] = {}
+    if "rotor_radius" in c:
+        checks["1_rotor_radius"] = check_rotor_radius(m, c["rotor_radius"], rotors)
+    if "propeller_diameter" in c:
+        checks["2_propeller_diameter"] = check_propeller_diameter(m, c["propeller_diameter"], rotors)
+    for key, item in c.get("extents", {}).items():
+        checks[f"3_{key}"] = check_extent(m, item)
+    if "rotation_directions" in c:
+        checks["3b_rotation_directions"] = check_rotation_directions(m, c["rotation_directions"])
+    for key, item in c.get("top_heights", {}).items():
+        checks[f"4_{key}"] = check_top_height(m, item)
+    if "payload_box" in c:
+        checks["5_payload_box"] = check_box(m, c["payload_box"])
+    if "propeller_clearance" in c:
+        checks["6_propeller_clearance"] = check_propeller_clearance(m, c["propeller_clearance"], rotors)
+    if "guard_clearance" in c:
+        checks["6b_guard_clearance"] = check_guard_clearance(m, c["guard_clearance"], rotors)
+    if "ground_contact" in c:
+        checks["7_ground_contact"] = check_ground_contact(m, c["ground_contact"])
+    if "names" in c:
+        checks["8_node_names"] = check_names(m, c["names"])
+    if "triangles" in c:
+        checks["9_triangles"] = check_triangles(m, c["triangles"])
+    checks["12_rights"] = check_rights(m, forbidden_words)
+    return {
+        "schema_version": "1.0",
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "subject_id": spec["subject_id"],
+        "glb": spec["glb"],
+        "status": "PASS" if all(v["pass"] for v in checks.values()) else "FAIL",
+        "checks": checks,
+    }
+
+
+def to_markdown(report: dict[str, Any]) -> str:
+    lines = [
+        f"# 受け入れ確認: {report['subject_id']}",
+        "",
+        f"- 判定: **{report['status']}**",
+        f"- GLB: `{report['glb']}`",
+        f"- 実行: {report['created_at']}",
+        "",
+        "| 項目 | 基準 | 実測 | 判定 |",
+        "|---|---|---|---|",
+    ]
+    for key, value in report["checks"].items():
+        exp = json.dumps(value["expected"], ensure_ascii=False)
+        act = json.dumps(value["actual"], ensure_ascii=False)
+        lines.append(f"| {key} | {exp} | {act} | {'PASS' if value['pass'] else '**FAIL**'} |")
+    return "\n".join(lines) + "\n"
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="GLB を直接測って受け入れ基準を確かめます。")
+    parser.add_argument("--spec", required=True, help="config/acceptance/*.yaml")
+    parser.add_argument("--forbidden-words-file", help="1 行 1 語。名前・材質名に含まれていないことを確かめる")
+    args = parser.parse_args()
+
+    spec = yaml.safe_load((REPO / args.spec).read_text(encoding="utf-8"))
+    words: list[str] = []
+    if args.forbidden_words_file:
+        words = [
+            w.strip() for w in Path(args.forbidden_words_file).read_text(encoding="utf-8").splitlines()
+            if w.strip() and not w.startswith("#")
+        ]
+    report = run(spec, words)
+    out_dir = (REPO / spec["glb"]).parent
+    (out_dir / "acceptance_report.json").write_bytes(
+        (json.dumps(report, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    )
+    (out_dir / "ACCEPTANCE.md").write_bytes(to_markdown(report).encode("utf-8"))
+    for key, value in report["checks"].items():
+        print(f"{'PASS' if value['pass'] else 'FAIL'}  {key}: {json.dumps(value['actual'], ensure_ascii=False)}")
+    print(f"status: {report['status']}")
+    return 0 if report["status"] == "PASS" else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
