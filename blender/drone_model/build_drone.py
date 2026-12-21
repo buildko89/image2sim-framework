@@ -3029,7 +3029,10 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
                     f"arm_{rotor_id}", root_point, motor_xy,
                     mm(arm["root_width_mm"]), mm(arm["tip_width_mm"]),
                     mm(arm["thickness_mm"]), mm(arm["center_z_mm"]),
-                    require_collection(collections.arms, "arms"), dark, root,
+                    require_collection(collections.arms, "arms"),
+                    # ★ 2026-12-21: `arm.solid_material`（既定 dark ＝ 従来どおり）。shell_quad35 は殻と同じ白。
+                    #   ★ `arm.material` は使わない（emo_jp 系が carbon を書いていて、ここで読むと見た目が変わる）
+                    material_lookup.get(str(arm.get("solid_material", "dark")), dark), root,
                 )
             # ★★★★ 2026-08-31: **アームに part_type を付ける。**
             #   これが無いと、下流（`blend2mjcf.py`）が質量表を引けず

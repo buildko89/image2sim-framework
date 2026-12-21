@@ -1,0 +1,393 @@
+{
+  "schema_version": "1.1",
+  "template_id": "multirotor_base",
+  "units": "mm",
+  "dimensions_provisional": true,
+  "coordinate_system": {
+    "right_axis": "+X",
+    "front_axis": "+Y",
+    "up_axis": "+Z",
+    "root_origin": "estimated_center_of_mass",
+    "root_height_above_ground_mm": 120.0
+  },
+  "layout": {
+    "mode": "radial",
+    "rotor_count": 4,
+    "radius_mm": 175.0,
+    "start_angle_deg": 45.0,
+    "id_prefix": "r",
+    "motor_axis_z_mm": 61.0
+  },
+  "body": {
+    "shape": "lofted",
+    "width_mm": 190.0,
+    "length_mm": 200.0,
+    "height_mm": 75.0,
+    "center_z_mm": 17.5,
+    "bevel_mm": 5.0,
+    "material": "white",
+    "longitudinal_segments": 24,
+    "radial_segments": 40,
+    "width_profile_power": 0.25,
+    "height_profile_power": 0.35,
+    "cross_section_power": 0.45
+  },
+  "arm": {
+    "enabled": true,
+    "root_width_mm": 35.0,
+    "tip_width_mm": 30.0,
+    "thickness_mm": 18.0,
+    "root_fraction": 0.35,
+    "center_z_mm": 5.0,
+    "solid_material": "white"
+  },
+  "motor": {
+    "housing_diameter_mm": 28.0,
+    "housing_height_mm": 25.0,
+    "center_z_mm": 32.5,
+    "shaft_diameter_mm": 5.0,
+    "shaft_height_mm": 8.0,
+    "material": "dark"
+  },
+  "propeller": {
+    "diameter_mm": 239.0,
+    "hub_diameter_mm": 22.0,
+    "hub_height_mm": 16.0,
+    "blade_count": 2,
+    "blade_root_width_mm": 22.0,
+    "blade_tip_width_mm": 12.0,
+    "blade_thickness_mm": 2.5,
+    "blade_root_radius_mm": 14.0,
+    "center_z_mm": 61.0,
+    "direction_pattern": [
+      "ccw",
+      "cw"
+    ],
+    "direction_source": "px4_quad_x_default",
+    "spinner_style": "cone",
+    "spinner_length_mm": 7.0,
+    "spinner_material": "aluminum",
+    "directions": {
+      "r1": "ccw",
+      "r2": "cw",
+      "r3": "ccw",
+      "r4": "cw"
+    },
+    "px4_motor_map": {
+      "r1": 1,
+      "r3": 2,
+      "r2": 3,
+      "r4": 4
+    }
+  },
+  "guard": {
+    "enabled": false,
+    "size_mode": "explicit",
+    "outer_diameter_mm": 44.0,
+    "tube_diameter_mm": 2.0,
+    "center_z_mm": 6.0,
+    "inner_gap_deg": 80.0,
+    "major_segments": 40,
+    "minor_segments": 8,
+    "strut_count": 3,
+    "strut_radius_mm": 0.65
+  },
+  "landing": {
+    "enabled": false,
+    "leg_diameter_mm": 3.0,
+    "leg_height_mm": 8.0,
+    "leg_center_z_mm": -6.0,
+    "foot_diameter_mm": 4.5,
+    "foot_height_mm": 3.0,
+    "foot_center_z_mm": -10.0
+  },
+  "physics": {
+    "center_of_mass_mm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "center_of_mass_source": "estimated",
+    "mass_g": 1380.0,
+    "inertia_kg_m2": null,
+    "inertia_source": "pending"
+  },
+  "references": {},
+  "output": {
+    "blend": "shell_quad35.blend",
+    "glb": "shell_quad35.glb",
+    "resolved_config": "resolved_config.json",
+    "build_report": "build_report.json",
+    "qa_report": "qa_report.json",
+    "render_resolution": 640,
+    "directory": "D:\\work_drone\\work_git\\image2sim-framework\\output\\shell_quad35_parametric",
+    "render_views_follow_front_axis": true
+  },
+  "template_file": "config/drone_templates/multirotor_base.yaml",
+  "subject_id": "shell_quad35",
+  "measurements": {
+    "overall_width_mm": {
+      "value": 486.5,
+      "source": "derived",
+      "formula": "2 * 123.7 + 239（左右のロータ中心間＋プロペラ径。プロペラは表示上 X 軸に沿う）",
+      "tolerance_mm": 2.0
+    },
+    "overall_length_mm": {
+      "value": 289.5,
+      "source": "catalog",
+      "formula": "2 * 123.7 + 42（モータ台の幅）",
+      "tolerance_mm": 2.0
+    },
+    "overall_height_mm": {
+      "value": 196.0,
+      "source": "catalog",
+      "note": "スキッドの接地面〜プロペラの上端（v0.2 §7-2）",
+      "tolerance_mm": 2.0
+    },
+    "propeller_diameter_mm": {
+      "value": 239.0,
+      "source": "estimated",
+      "note": "9.4 in（v0.2 §1.2）",
+      "tolerance_mm": 2.0
+    },
+    "motor_center_diagonal_mm": {
+      "value": 350.0,
+      "source": "catalog"
+    },
+    "catalog_width_mm": {
+      "value": 289.5,
+      "source": "catalog",
+      "note": "外形 W×D = 289.5 × 289.5（アーム先端まで・プロペラ除く）"
+    },
+    "mass_g": {
+      "value": 1380.0,
+      "source": "catalog",
+      "note": "バッテリ・プロペラ込み"
+    }
+  },
+  "motor_mount": {
+    "enabled": true,
+    "dimensions_mm": [
+      42.0,
+      42.0,
+      24.0
+    ],
+    "center_z_mm": 5.0,
+    "bevel_mm": 8.0,
+    "material": "white"
+  },
+  "structure": {
+    "enabled": true,
+    "show_grooves": false,
+    "members": [
+      {
+        "id": "skid_r",
+        "shape": "cylinder",
+        "profile": "skid",
+        "material": "white",
+        "dimensions_mm": [
+          10.0,
+          10.0,
+          200.0
+        ],
+        "location_mm": [
+          95.0,
+          0.0,
+          -115.0
+        ],
+        "rotation_deg": [
+          90.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "skid_l",
+        "shape": "cylinder",
+        "profile": "skid",
+        "material": "white",
+        "dimensions_mm": [
+          10.0,
+          10.0,
+          200.0
+        ],
+        "location_mm": [
+          -95.0,
+          0.0,
+          -115.0
+        ],
+        "rotation_deg": [
+          90.0,
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  },
+  "equipment": {
+    "struts": [
+      {
+        "id": "skid_strut_fr",
+        "part_type": "skid_strut",
+        "diameter_mm": 9.0,
+        "material": "white",
+        "start_mm": [
+          55.0,
+          60.0,
+          -18.0
+        ],
+        "end_mm": [
+          95.0,
+          60.0,
+          -112.0
+        ]
+      },
+      {
+        "id": "skid_strut_rr",
+        "part_type": "skid_strut",
+        "diameter_mm": 9.0,
+        "material": "white",
+        "start_mm": [
+          55.0,
+          -60.0,
+          -18.0
+        ],
+        "end_mm": [
+          95.0,
+          -60.0,
+          -112.0
+        ]
+      },
+      {
+        "id": "skid_strut_fl",
+        "part_type": "skid_strut",
+        "diameter_mm": 9.0,
+        "material": "white",
+        "start_mm": [
+          -55.0,
+          60.0,
+          -18.0
+        ],
+        "end_mm": [
+          -95.0,
+          60.0,
+          -112.0
+        ]
+      },
+      {
+        "id": "skid_strut_rl",
+        "part_type": "skid_strut",
+        "diameter_mm": 9.0,
+        "material": "white",
+        "start_mm": [
+          -55.0,
+          -60.0,
+          -18.0
+        ],
+        "end_mm": [
+          -95.0,
+          -60.0,
+          -112.0
+        ]
+      }
+    ],
+    "boxes": [
+      {
+        "id": "gimbal_camera",
+        "part_type": "gimbal",
+        "dimensions_mm": [
+          60.0,
+          50.0,
+          50.0
+        ],
+        "location_mm": [
+          0.0,
+          40.0,
+          -45.0
+        ],
+        "material": "dark",
+        "bevel_mm": 6.0
+      },
+      {
+        "id": "battery",
+        "part_type": "battery",
+        "dimensions_mm": [
+          75.0,
+          165.0,
+          45.0
+        ],
+        "location_mm": [
+          0.0,
+          -5.0,
+          17.5
+        ],
+        "material": "battery"
+      },
+      {
+        "id": "flight_computer",
+        "part_type": "flight_computer",
+        "dimensions_mm": [
+          50.0,
+          50.0,
+          12.0
+        ],
+        "location_mm": [
+          0.0,
+          20.0,
+          -10.0
+        ],
+        "material": "electronics"
+      }
+    ]
+  },
+  "template_metadata": {
+    "template_file": "D:\\work_drone\\work_git\\image2sim-framework\\config\\drone_templates\\multirotor_base.yaml",
+    "template_id": "multirotor_base",
+    "subject_config": "D:\\work_drone\\work_git\\image2sim-framework\\config\\shell_quad35_model.yaml"
+  },
+  "derived": {
+    "layout_mode": "radial",
+    "rotor_ids": [
+      "r1",
+      "r2",
+      "r3",
+      "r4"
+    ],
+    "rotor_count": 4,
+    "rotor_directions": {
+      "r1": "ccw",
+      "r2": "cw",
+      "r3": "ccw",
+      "r4": "cw"
+    },
+    "motor_center_spacing_x_mm": null,
+    "motor_center_spacing_y_mm": null,
+    "guard_outer_diameter_mm": null,
+    "guard_outer_width_mm": null,
+    "guard_outer_length_mm": null,
+    "guard_inner_diameter_mm": null,
+    "propeller_radial_clearance_mm": null,
+    "motor_positions_mm": {
+      "r1": [
+        123.74368670764582,
+        123.74368670764582,
+        61.0
+      ],
+      "r2": [
+        -123.74368670764581,
+        123.74368670764582,
+        61.0
+      ],
+      "r3": [
+        -123.74368670764585,
+        -123.74368670764581,
+        61.0
+      ],
+      "r4": [
+        123.7436867076458,
+        -123.74368670764585,
+        61.0
+      ]
+    }
+  }
+}
