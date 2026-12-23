@@ -328,6 +328,7 @@ pipeline_v2/   v2 パイプライン本体（USD自動ビルドランナー・�
 docs/          OpenUSDパイプライン手順書、物理・センサー仕様書、Isaac Sim導入ガイド
 newplan/       v2 の経緯・結果ドキュメント（P0仕様、各段の結果、セッションログ）
 newplan2/      パラメトリックドローンの設計・採寸・テンプレート利用方法
+newplan4/      2 機体（logi_hex6・shell_quad35）の作成記録（計画書・進捗・採寸・QA）
 blender/       猫モデルおよびドローン部品生成用のBlenderスクリプト群
 scripts/       画像処理、検証、ドローン生成、USD/GLBエクスポートランナー
 config/        猫用パレット、ドローン機体設定、ドローンテンプレート
