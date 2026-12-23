@@ -84,7 +84,7 @@ def required_object_names(config: dict[str, Any]) -> set[str]:
     if config.get("wing", {}).get("enabled"):
         names.update({"wing_root", "main_wing"})
     for item in config.get("equipment", {}).get("cameras", []):
-        names.add(f"camera_{item['id']}_gimbal")
+        names.add(str(item.get("pivot_name", f"camera_{item['id']}_gimbal")))
     for item in config.get("equipment", {}).get("round_sensors", []):
         names.add(f"sensor_{item['id']}_barrel")
     names.update(f"light_{item['id']}" for item in (config.get("lights") or []))
@@ -2135,8 +2135,13 @@ def create_camera_module(
     camera_id = str(item["id"])
     location = Vector(tuple(mm(value) for value in item["location_mm"]))
     aim = Vector(tuple(float(value) for value in item.get("aim_vector", [0.0, -1.0, 0.0]))).normalized()
-    pivot = create_empty(f"camera_{camera_id}_gimbal", tuple(location), collection, parent, size=mm(4.0))
+    # ★ 2026-12-21: `pivot_name` で回転ノードの名前を指定できる（shell_quad35 は Godot から回す `gimbal_pitch`）
+    pivot_name = str(item.get("pivot_name", f"camera_{camera_id}_gimbal"))
+    pivot = create_empty(pivot_name, tuple(location), collection, parent, size=mm(4.0))
     pivot["part_type"] = "camera_gimbal" if item.get("movable") else "camera_mount"
+    if "pitch_range_deg" in item:
+        pivot["pitch_min_deg"] = float(item["pitch_range_deg"][0])
+        pivot["pitch_max_deg"] = float(item["pitch_range_deg"][1])
     pivot["aim_vector"] = list(aim)
     pivot["field_of_view_deg"] = float(item.get("field_of_view_deg", 0.0))
     pivot["tilt_range_deg"] = float(item.get("tilt_range_deg", 0.0))
@@ -2598,8 +2603,13 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
     # ★ 2026-12-21: 差し色のオレンジ・モータの銅色（logi_hex6）。glTF には使った部品の分だけ出る。
     orange = make_material("差し色オレンジ", (0.89, 0.16, 0.017, 1.0), metallic=0.05, roughness=0.38)
     copper = make_material("銅コイル", (0.48, 0.19, 0.06, 1.0), metallic=0.85, roughness=0.32)
+    # ★ 2026-12-21: 灯火用の赤・緑（shell_quad35）。led_red / led_green は発光が強く、Godot のトーンマップで
+    #   白く飛んで色が分からないので、発光を抑えて地の色も暗くした。
+    signal_red = make_material("灯火レッド", (0.25, 0.0, 0.0, 1.0), metallic=0.0, roughness=0.4, emission_color=(1.0, 0.01, 0.01, 1.0), emission_strength=1.0)
+    signal_green = make_material("灯火グリーン", (0.0, 0.2, 0.02, 1.0), metallic=0.0, roughness=0.4, emission_color=(0.01, 0.8, 0.06, 1.0), emission_strength=1.0)
     material_lookup = {
         "dark": dark, "black": black, "aluminum": aluminum, "wing": wing_material,
+        "signal_red": signal_red, "signal_green": signal_green,
         "electronics": electronics_material, "battery": battery_material, "red": red, "yellow": yellow,
         "white": shell_white, "lens": lens_glass, "led_emissive": led_emissive,
         "led_cyan": led_cyan, "led_red": led_red, "led_green": led_green,
@@ -2649,6 +2659,11 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         from hex_shell import create_hex_canopy_body
         body_obj = create_hex_canopy_body("body_core", body, collections.body, body_material, root, material_lookup)
+    elif body_shape == "dome_shell":
+        # ★ 2026-12-21: 底が平らで上面がドームの一体シェル（shell_quad35）。別ファイル・この分岐のときだけ読み込む
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from dome_shell import create_dome_shell_body
+        body_obj = create_dome_shell_body("body_core", body, collections.body, body_material, root, material_lookup)
     else:
         raise ValueError(f"未対応のbody.shapeです: {body_shape}")
     body_obj["part_type"] = "body"
@@ -3029,7 +3044,10 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
                     f"arm_{rotor_id}", root_point, motor_xy,
                     mm(arm["root_width_mm"]), mm(arm["tip_width_mm"]),
                     mm(arm["thickness_mm"]), mm(arm["center_z_mm"]),
-                    require_collection(collections.arms, "arms"), dark, root,
+                    require_collection(collections.arms, "arms"),
+                    # ★ 2026-12-21: `arm.solid_material`（既定 dark ＝ 従来どおり）。shell_quad35 は殻と同じ白。
+                    #   ★ `arm.material` は使わない（emo_jp 系が carbon を書いていて、ここで読むと見た目が変わる）
+                    material_lookup.get(str(arm.get("solid_material", "dark")), dark), root,
                 )
             # ★★★★ 2026-08-31: **アームに part_type を付ける。**
             #   これが無いと、下流（`blend2mjcf.py`）が質量表を引けず

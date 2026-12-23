@@ -1,0 +1,276 @@
+# ==============================================================================
+# shell_quad35 —— 白い一体シェルの空撮クアッド（軸距 350 mm）・B-P1 ブロックアウト
+#
+# ★ ある市販の空撮機の**比率と雰囲気だけ**を参考にしたオリジナル機。実機の複製ではない。
+#   機体 ID・部品名・材質名に社名・商標・型番を入れない。ロゴ・特有のストライプも入れない。
+# ★ 寸法の正本は devai_aircraft の「開発プラン v0.2」§1・§9（公開仕様＋写真比率の推定）と 機体作成プラン §5.2。
+#   ・対角軸距 350（公式）→ モータ中心 (±123.7, ±123.7)
+#   ・外形 289.5 × 289.5（アーム先端 = モータ台の外縁まで）× 高さ 196（接地〜プロペラ上端）
+#   ・プロペラ φ239（2 枚翼）、重量 1,380 g（公式）
+# ★ 座標: logi_hex6 と同じく **+Y が機首**、+X が右、+Z が上。
+#   原点は推定重心 = **接地面から 120 mm 上**（v0.2 §10.1）。下の Z はすべて「接地面からの高さ − 120」。
+# ★ ロータは X 配置。r1 = 右前（45°）から反時計回りに r2 左前・r3 左後・r4 右後。
+#   回転方向は PX4 標準の Quad X（4001_quad_x）: モータ1 右前・2 左後 が CCW、3 左前・4 右後 が CW。
+# ★ B-P1 は既存の部品で組む（lofted の胴体・テーパアーム・円柱のスキッド）。
+#   殻の形（平らな底・ドームの上面・パネルライン）と、ジンバルの Pitch 回転ノードは B-P2 で専用部品にする。
+# ==============================================================================
+template_file: config/drone_templates/multirotor_base.yaml
+schema_version: '1.1'
+subject_id: shell_quad35
+units: mm
+dimensions_provisional: true
+
+coordinate_system:
+  right_axis: +X
+  front_axis: +Y
+  up_axis: +Z
+  root_origin: estimated_center_of_mass
+  root_height_above_ground_mm: 120.0
+
+measurements:
+  # --- QA で境界箱と照合するもの（プロペラ込みのモデルの外形）---------------
+  overall_width_mm:
+    value: 486.5
+    source: derived
+    formula: 2 * 123.7 + 239（左右のロータ中心間＋プロペラ径。プロペラは表示上 X 軸に沿う）
+    tolerance_mm: 2.0
+  overall_length_mm:
+    # プロペラは表示上 X 軸に沿うので、前後の外形はモータ台の外縁で決まる ＝ 公開の外形 289.5
+    value: 289.5
+    source: catalog
+    formula: 2 * 123.7 + 42（モータ台の幅）
+    tolerance_mm: 2.0
+  overall_height_mm:
+    value: 196.0
+    source: catalog
+    note: スキッドの接地面〜プロペラの上端（v0.2 §7-2）
+    tolerance_mm: 2.0
+  propeller_diameter_mm:
+    value: 239.0
+    source: estimated
+    note: 9.4 in（v0.2 §1.2）
+    tolerance_mm: 2.0
+  # --- 参考（QA の自動照合には使わない）-----------------------------------------
+  motor_center_diagonal_mm:
+    value: 350.0
+    source: catalog
+  catalog_width_mm:
+    value: 289.5
+    source: catalog
+    note: 外形 W×D = 289.5 × 289.5（アーム先端まで・プロペラ除く）
+  mass_g:
+    value: 1380.0
+    source: catalog
+    note: バッテリ・プロペラ込み
+
+layout:
+  mode: radial
+  rotor_count: 4
+  radius_mm: 175.0              # 350 / 2
+  start_angle_deg: 45.0         # r1 = 右前。X 配置
+  id_prefix: r
+  motor_axis_z_mm: 61.0         # プロペラ面 Z=181 − 120
+
+body:
+  # 上から見て 前後 200 × 左右 190、高さ 75（v0.2 §9.3）。シェル下面 Z=100、上面 Z=175。
+  # ★ B-P2: 専用の dome_shell（底が平ら・上面がドーム）。輪郭は角丸の超楕円で、機首側を少し細くする。
+  shape: dome_shell
+  material: white
+  width_mm: 190.0
+  length_mm: 200.0
+  height_mm: 75.0
+  center_z_mm: 17.5             # (100 + 175) / 2 − 120
+  dome_shell:
+    plan_exponent: 3.2          # 2 = 楕円、大きいほど角丸の四角
+    plan_segments: 72
+    front_width_ratio: 0.92     # 機首（+Y）側の幅 ＝ 後ろの 92 %
+    bottom_ratio: 0.88          # 底面の輪郭 ＝ ベルトの 88 %（下の角を丸める）
+    belt_height_mm: 22.0        # 底面 Z=100 → ベルト Z=122（いちばん広いところ）
+    corner_steps: 4
+    dome_power: 0.55
+    top_flat_ratio: 0.30        # 上面の中央 30 % は平ら
+    dome_steps: 12
+    arm_fairing:                # アームの付け根を殻になめらかにつなぐ
+      angles_deg: [45.0, 135.0, 225.0, 315.0]
+      radius_range_mm: [88.0, 142.0]
+      root_size_mm: [74.0, 34.0]   # 幅・高さ（殻の中）
+      tip_size_mm: [32.0, 19.0]    # アーム先端側（アーム 30 × 18 をわずかに包む）
+      center_z_mm: 5.0
+    panel_lines:
+    # 上下の殻の合わせ目（ベルトのすぐ上、アームの付け根を横切る）
+    - {z_mm: 6.0, width_mm: 2.0, offset_mm: 0.6, material: dark}     # Z=126
+arm:
+  # シェルと一体の白いアーム。付け根 35 → 先端 30、厚さ 18（v0.2 §9.3）。アーム面 Z=125
+  enabled: true
+  solid_material: white
+  root_width_mm: 35.0
+  tip_width_mm: 30.0
+  thickness_mm: 18.0
+  root_fraction: 0.35
+  center_z_mm: 5.0              # 125 − 120
+
+motor_mount:
+  # アーム先端のモータ台（上から見て 42 角）。外形 289.5 = 2 × 123.7 + 42 を決める部品
+  enabled: true
+  dimensions_mm: [42.0, 42.0, 24.0]
+  center_z_mm: 5.0              # Z 113〜137
+  bevel_mm: 8.0
+  material: white
+
+motor:
+  housing_diameter_mm: 28.0     # 2312 級
+  housing_height_mm: 25.0
+  center_z_mm: 32.5             # Z 140〜165 − 120（v0.2 §9.3: モータ中心 Z≒140・上面 165）
+  shaft_diameter_mm: 5.0
+  shaft_height_mm: 20.0         # Z 161〜181。モータの上面（165）とハブ（173〜）をつなぐ
+  material: dark
+
+propeller:
+  diameter_mm: 239.0
+  hub_diameter_mm: 22.0
+  hub_height_mm: 16.0           # Z 173〜189。軸（モータ上面 165 ＋ 8）の上に載る
+  blade_count: 2
+  blade_root_width_mm: 22.0
+  blade_tip_width_mm: 12.0
+  blade_thickness_mm: 2.5
+  blade_root_radius_mm: 14.0
+  center_z_mm: 61.0             # プロペラ面 Z=181 − 120
+  spinner_style: cone           # プロペラ固定具（上端が全高 196 を決める）
+  spinner_length_mm: 7.0        # Z 189〜196
+  spinner_material: aluminum
+  direction_pattern: [ccw, cw]
+  direction_source: px4_quad_x_default
+  directions:                   # PX4 4001_quad_x: 1 右前 CCW・2 左後 CCW・3 左前 CW・4 右後 CW
+    r1: ccw
+    r2: cw
+    r3: ccw
+    r4: cw
+  px4_motor_map:                # ロータ ID → PX4 のモータ番号（Quad X）
+    r1: 1
+    r3: 2
+    r2: 3
+    r4: 4
+
+guard:
+  enabled: false
+
+landing:
+  enabled: false                # 脚は structure.members と equipment.struts で作る
+
+structure:
+  enabled: true
+  show_grooves: false
+  # スキッド: 左右 2 本の φ10 パイプ（左右の間隔 190・前後 200、v0.2 §9.3）。中心 Z=5 → 下端が接地面
+  members:
+  - {id: skid_r, shape: cylinder, profile: skid, material: white, dimensions_mm: [10.0, 10.0, 200.0], location_mm: [95.0, 0.0, -115.0], rotation_deg: [90.0, 0.0, 0.0]}
+  - {id: skid_l, shape: cylinder, profile: skid, material: white, dimensions_mm: [10.0, 10.0, 200.0], location_mm: [-95.0, 0.0, -115.0], rotation_deg: [90.0, 0.0, 0.0]}
+
+equipment:
+  # スキッドの支柱: シェル下面（Z=100）の 4 隅から外へ開いてスキッドへ（左右 4 本）
+  struts:
+  - {id: skid_strut_fr, part_type: skid_strut, diameter_mm: 9.0, material: white, start_mm: [55.0, 60.0, -18.0], end_mm: [95.0, 60.0, -112.0]}
+  - {id: skid_strut_rr, part_type: skid_strut, diameter_mm: 9.0, material: white, start_mm: [55.0, -60.0, -18.0], end_mm: [95.0, -60.0, -112.0]}
+  - {id: skid_strut_fl, part_type: skid_strut, diameter_mm: 9.0, material: white, start_mm: [-55.0, 60.0, -18.0], end_mm: [-95.0, 60.0, -112.0]}
+  - {id: skid_strut_rl, part_type: skid_strut, diameter_mm: 9.0, material: white, start_mm: [-55.0, -60.0, -18.0], end_mm: [-95.0, -60.0, -112.0]}
+  # 差し色の輪（濃いグレー）: モータ台の上面（Z=137）とモータの下面（Z=140）の間を埋める
+  - {id: motor_ring_r1, part_type: motor_bracket, diameter_mm: 36.0, vertices: 32, material: dark, start_mm: [123.74, 123.74, 16.0], end_mm: [123.74, 123.74, 20.5]}
+  - {id: motor_ring_r2, part_type: motor_bracket, diameter_mm: 36.0, vertices: 32, material: dark, start_mm: [-123.74, 123.74, 16.0], end_mm: [-123.74, 123.74, 20.5]}
+  - {id: motor_ring_r3, part_type: motor_bracket, diameter_mm: 36.0, vertices: 32, material: dark, start_mm: [-123.74, -123.74, 16.0], end_mm: [-123.74, -123.74, 20.5]}
+  - {id: motor_ring_r4, part_type: motor_bracket, diameter_mm: 36.0, vertices: 32, material: dark, start_mm: [123.74, -123.74, 16.0], end_mm: [123.74, -123.74, 20.5]}
+  boxes:
+  # ジンバル＋カメラ（仮置き）: シェル下の前寄り、幅 60（v0.2 §9.3。球ではなく箱型にする）
+  # ジンバルの取付板（シェルの下面に付く）と、カメラを左右から挟む 2 枚のヨーク
+  - id: gimbal_mount
+    part_type: gimbal
+    dimensions_mm: [60.0, 36.0, 6.0]
+    location_mm: [0.0, 55.0, -23.0]      # Z 94〜100
+    material: dark
+    bevel_mm: 2.0
+  - id: gimbal_yoke_l
+    part_type: gimbal
+    dimensions_mm: [4.0, 18.0, 36.0]
+    location_mm: [-28.0, 55.0, -44.0]    # Z 58〜94
+    material: dark
+    bevel_mm: 1.5
+  - id: gimbal_yoke_r
+    part_type: gimbal
+    dimensions_mm: [4.0, 18.0, 36.0]
+    location_mm: [28.0, 55.0, -44.0]
+    material: dark
+    bevel_mm: 1.5
+  # 電池（後ろから差し込む）: 約 165 × 75 × 55、462 g。シェルの中
+  - id: battery
+    part_type: battery
+    # ★ B-P3: 自動で付くトレイ（電池＋12）ごと殻に収まるよう 165 × 75 × 55 → 142 × 75 × 40 にした（質量は変えない）
+    # ★ 前にあるカメラとの釣り合いのため、少し後ろへ寄せる（重心を中央に）
+    dimensions_mm: [75.0, 142.0, 40.0]
+    location_mm: [0.0, -8.0, 22.0]
+    material: battery
+  # フライトコントローラ（シェルの中）。MuJoCo の IMU の位置
+  - id: flight_computer
+    part_type: flight_computer
+    dimensions_mm: [50.0, 50.0, 8.0]
+    location_mm: [0.0, -10.0, -12.0]
+    material: electronics
+  # 電源・ESC 基板（シェルの中・後ろ寄り）。カメラとの釣り合いの重り役も兼ねる
+  - id: power_board
+    part_type: power_board
+    dimensions_mm: [44.0, 44.0, 8.0]
+    location_mm: [0.0, -65.0, -12.0]
+    material: electronics
+
+  cameras:
+  # ★ B-P2: 回転ノード `gimbal_pitch`（X 軸まわり。+ で上向き、− で下向き。範囲 −90〜+30°）。
+  #   Godot からこのノードを回すとカメラ（筐体・レンズ）が一緒に傾く。回転中心は Z=65。
+  #   筐体の角の回転半径 ≈ 29 → 上は Z=94（取付板の下面）まで、下は Z≈36 で地面に当たらない。
+  - id: main
+    pivot_name: gimbal_pitch
+    location_mm: [0.0, 55.0, -55.0]
+    shape: rounded_box
+    housing_dimensions_mm: [48.0, 42.0, 40.0]
+    bevel_mm: 6.0
+    aim_vector: [0.0, 1.0, 0.0]
+    lens_diameter_mm: 24.0
+    glass_diameter_mm: 17.0
+    lens_depth_mm: 4.0
+    lens_center_offset_mm: 22.0
+    field_of_view_deg: 84.0
+    movable: true
+    rotation_axis: +X
+    tilt_range_deg: 120.0
+    pitch_range_deg: [-90.0, 30.0]
+  round_sensors:
+  # 前方センサーの窓（機首の左右）
+  - {id: front_l, part_type: obstacle_sensor, location_mm: [-28.0, 96.5, 20.0], aim_vector: [0.0, 1.0, 0.0], diameter_mm: 11.0, face_diameter_mm: 8.0, depth_mm: 5.0}
+  - {id: front_r, part_type: obstacle_sensor, location_mm: [28.0, 96.5, 20.0], aim_vector: [0.0, 1.0, 0.0], diameter_mm: 11.0, face_diameter_mm: 8.0, depth_mm: 5.0}
+  # 下向きの距離計の窓（シェルの底）。計測点は下の anchors の range_finder_anchor
+  - {id: down, part_type: obstacle_sensor, location_mm: [0.0, 0.0, -20.0], aim_vector: [0.0, 0.0, -1.0], diameter_mm: 11.0, face_diameter_mm: 8.0, depth_mm: 4.0}
+
+# 距離計の計測点（シェルの底の下 3 mm・接地面から 97 mm）。blend2mjcf.py がこの位置に range_finder の site を置く
+anchors:
+- {id: range_finder_anchor, anchor_type: range_finder, location_mm: [0.0, 0.0, -23.0], note: 下向きの距離計}
+
+# LED: アーム先端の下（前 2 つ = 赤、後ろ 2 つ = 緑）と、機尾の状態表示
+lights:
+- {id: arm_r1, part_type: led, material: signal_red, size_mm: [14.0, 14.0, 4.0], location_mm: [123.74, 123.74, -7.5], bevel_mm: 1.2}
+- {id: arm_r2, part_type: led, material: signal_red, size_mm: [14.0, 14.0, 4.0], location_mm: [-123.74, 123.74, -7.5], bevel_mm: 1.2}
+- {id: arm_r3, part_type: led, material: signal_green, size_mm: [14.0, 14.0, 4.0], location_mm: [-123.74, -123.74, -7.5], bevel_mm: 1.2}
+- {id: arm_r4, part_type: led, material: signal_green, size_mm: [14.0, 14.0, 4.0], location_mm: [123.74, -123.74, -7.5], bevel_mm: 1.2}
+- {id: tail, part_type: led, material: signal_green, size_mm: [24.0, 4.0, 3.0], location_mm: [0.0, -98.0, 14.0], bevel_mm: 1.0}
+
+physics:
+  center_of_mass_mm: [0.0, 0.0, 0.0]
+  center_of_mass_source: estimated
+  mass_g: 1380.0
+  inertia_kg_m2: null
+  inertia_source: pending
+
+output:
+  directory: output/shell_quad35_parametric
+  blend: shell_quad35.blend
+  glb: shell_quad35.glb
+  resolved_config: resolved_config.json
+  build_report: build_report.json
+  qa_report: qa_report.json
+  render_resolution: 640
+  render_views_follow_front_axis: true
