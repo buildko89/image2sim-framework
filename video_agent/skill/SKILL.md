@@ -11,6 +11,7 @@ description: 動画を作る・直すための手順と道具。デモ動画、�
 - 道具: Bash なら `"{{HOME}}/vf.sh"`、PowerShell なら `& "{{HOME}}/vf.cmd"`（以下 `vf`）
 - 台本の書き方の全部: `{{HOME}}/docs/video_yaml.md`（台本を書く前に読む）
 - 見本: `{{HOME}}/examples/all_types/video.yaml`（全部の型）、`{{HOME}}/examples/narrated/video.yaml`（声・縦画面）
+- 道具は image2sim-framework の中にある。`vf` が見つからない・動きがおかしいときは、そのリポジトリが main 以外のブランチになっていないかを `git -C "{{HOME}}/.." branch --show-current` で確かめ、main 以外なら利用者に戻してもらう（自分で切り替えない）
 
 ## 0. 先に確かめること
 
