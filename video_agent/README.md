@@ -53,33 +53,29 @@ flowchart LR
 | `vf join a.mp4 b.mp4 -o c.mp4` | できた動画をつなぐ |
 | `vf voices` / `vf doctor` / `vf install [--remove]` | 声の一覧 / 動く環境か / 置く・外す |
 
-`vf` は、PowerShell では `D:\work_video\video-agent\vf.cmd`、Git Bash では `vf.sh`。
+`vf` は、PowerShell では `image2sim-framework\video_agent\vf.cmd`、Git Bash では `vf.sh`。
 
-## 置き場と公開先
+## 入れ方（どの PC でも、ほかの人でも）
 
-- 作業用の本体は `D:\work_video\video-agent`（スキルはここを指す。ブランチを切り替えても道具が変わらないように、ほかのリポジトリの中には置かない）
-- 公開先は [image2sim-framework](https://github.com/buildko89/image2sim-framework) の `video_agent/`（git subtree で履歴ごと入れてある）
-- 直したら、ここでコミットしてから image2sim-framework 側で取り込む:
-
-```bash
-cd image2sim-framework
-git subtree pull --prefix=video_agent D:/work_video/video-agent main   # 取り込んで、ブランチ・PR で main へ
-```
-
-## 別の PC に入れる
-
-要るもの: ffmpeg、[uv](https://docs.astral.sh/uv/)。声を使うなら VOICEVOX。
+置き場は [image2sim-framework](https://github.com/buildko89/image2sim-framework) の `video_agent/` だけ。clone した場所から使う。
+要るもの: git、ffmpeg、[uv](https://docs.astral.sh/uv/)。声を使うなら VOICEVOX。
 
 ```powershell
-# このフォルダを写したあと、その中で
+git clone https://github.com/buildko89/image2sim-framework.git
+cd image2sim-framework/video_agent
 uv venv --python 3.14 .venv
 uv pip install --python .venv pillow numpy pyyaml websockets
-.\vf.cmd install
+.\vf.cmd install     # このフォルダを指すスキルを、Claude Code と Codex に置く
 .\vf.cmd doctor
 ```
 
 Linux でも同じ（`./vf.sh`）。uv が無ければ `python3 -m venv .venv` と `.venv/bin/pip install pillow numpy pyyaml websockets` でよい。
 Ubuntu 24.04（Python 3.12・ffmpeg 6.1・Noto CJK・Noto Color Emoji）で試験と見本の動画が通ることを確かめた（2026-12-23）。窓の録画だけは Windows 専用。
+
+- **image2sim-framework は main にしておく。** 別のブランチに切り替えると、スキルが呼ぶ道具も切り替わる（無いか古いことがある）
+- 直したら、ほかの変更と同じくブランチ・PR で main へ。指示（`skill/SKILL.md`）を直したら `vf install` をやり直す
+- 置き場を変えたら（clone し直したら）、新しい場所で `vf install` をやり直す
+- 見本の素材（`examples/*/raw`）と、できた動画（`out`・`build`）はリポジトリに入れていない
 
 ## 声について
 
