@@ -1,0 +1,49 @@
+# 全部の型を 1 回ずつ使う見本（試験にも使う）
+title: 型の見本
+lang: [ja, en]
+note: {ja: ※ シミュレーションによるイメージです, en: Simulated image}
+scenes:
+  - {id: title, type: title, title: {ja: 小型クアッドの紹介, en: Small camera quad}, sub: {ja: "モデル作成から飛行まで", en: From model to flight}, date: 2026-12, sec: 4}
+  - id: points
+    type: points
+    title: {ja: この機体の特徴, en: Highlights}
+    items:
+      - {head: 一体の白い殻, text: {ja: 上下の殻で電池と基板を包む, en: One-piece shell}}
+      - {head: 三軸のカメラ台, text: 前後に傾けて真下まで撮れる, color: good}
+      - {head: 4 つのロータ, text: 軸間 350 mm。離陸重量 1.38 kg, color: warn}
+    image: {src: raw/still.png, label: Godot での表示, crop: [0.25, 0.25, 0.8, 0.95]}
+    captions: [{text: {ja: 三つの特徴があります, en: Three highlights}}]
+  - id: cards
+    type: cards
+    title: {ja: 使いみち, en: Use cases}
+    items:
+      - {icon: "📷", title: {ja: 撮る, en: Shoot}, text: 空からの撮影, badge: 実演中, color: good}
+      - {icon: "🔍", title: {ja: 点検する, en: Inspect}, text: 屋根や橋の点検に、近づいて細かい傷を見つける, badge: 活用例, color: muted}
+      - {icon: "🗺", title: {ja: 測る, en: Map}, text: 地形の計測, badge: 活用例, color: muted}
+  - id: steps
+    type: cards
+    numbered: true
+    title: 作る手順
+    items: [{icon: "📐", title: 設計, text: 寸法を決める}, {icon: "🧊", title: 3D モデル, text: Blender で作る}, {icon: "🛩", title: 飛行, text: 箱庭で飛ばす}, {icon: "🎬", title: 動画, text: 説明を付ける}]
+  - id: table
+    type: table
+    title: 主な値
+    rows: [[項目, 値, 意味], [離陸重量, 1.38 kg, 電池を含む], [飛行時間, 約 28 分, 計算値。風のないときのホバリング], [推力の余裕, 2.0 倍, 重さに対する最大推力の比]]
+    widths: [2, 2, 4]
+    marks: [[2, 1, good]]
+    foot: 値はシミュレーションのもの
+  - {id: compare, type: compare, title: 導入の前と後, left: これまで, right: 導入した後, rows: [[人が登って確かめる, 空から確かめる], [半日かかる, 短い時間で終わる], [{ja: 記録は手書き, en: Handwritten}, {ja: 映像で残る, en: Recorded}]]}
+  - {id: flow, type: flow, title: 指令の流れ, active: [2], nodes: [{icon: "🎮", title: 操縦, text: スティック}, {icon: "🧠", title: 制御, text: 姿勢と位置を保つ, color: good}, {icon: "⚙", title: モータ, text: 4 つの回転数}, {icon: "🛩", title: 機体, text: 動きが返る}]}
+  - {id: image, type: image, title: 写真を並べる, images: [{src: raw/still.png, label: 見せたくない所を隠す, blur: [[0.35, 0.35, 0.6, 0.6]]}, {src: raw/still.png, label: 見てほしい所を囲む, marks: [[0.4, 0.6, 0.6, 0.75]]}]}
+  - id: clip
+    type: clip
+    src: raw/viz.mp4
+    title: {ja: ロータの回転, en: Rotors}
+    tag: 実演
+    cuts: [{from: 0, to: 3}, {from: 3, to: 12, speed: 2}]
+    labels: [{at: [0.47, 0.44], text: 白い殻, t1: 2.5}]
+    captions: [{text: {ja: 向かい合うロータは同じ向きに回る, en: Opposite rotors spin the same way}}, {text: 早送りの札は自動で付く, at_src: 4}]
+  - {id: panel, type: clip, src: raw/top.mp4, title: 右に説明の欄, panel: [{head: 真上から, text: 画面の上が機首}, {head: 回る向き, text: 右前と左後ろは反時計回り, color: good}], captions: [左に映像、右に説明]}
+  - {id: strip, type: clip, src: raw/viz.mp4, steps: [準備, 離陸, 飛行, 着陸], step: 2, cuts: [{to: 5}], pips: [{src: raw/top.mp4, label: 真上のカメラ}], captions: [手順の帯と小窓]}
+  - {id: split, type: split, title: 2 つを比べる, left: {src: raw/viz.mp4, label: 斜め, cuts: [{to: 5}], result: こちらは斜めから}, right: {src: raw/top.mp4, label: 真上, cuts: [{to: 5}], result: こちらは真上から}, captions: [左右を同時に見せる]}
+  - {id: end, type: title, title: ありがとうございました, bg: raw/viz.mp4@3, sec: 4}
