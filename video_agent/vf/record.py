@@ -11,7 +11,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-from .util import VfError, ffmpeg, probe
+from .util import VfError, ffmpeg, probe, real_tool
 
 ENC = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "14", "-pix_fmt", "yuv420p"]
 
@@ -87,8 +87,26 @@ def window(title, sec, out, fps=30, wait=0):
     if u.IsIconic(h):
         raise VfError("窓が最小化されている。元の大きさに戻してから録る")
     u.SetWindowPos(h, -1, 0, 0, 0, 0, 0x13)
+
+    def where():
+        rc, p0 = wt.RECT(), wt.POINT(0, 0)
+        if not (u.IsWindow(h) and u.IsWindowVisible(h)) or u.IsIconic(h):
+            return None
+        u.GetClientRect(h, ctypes.byref(rc))
+        u.ClientToScreen(h, ctypes.byref(p0))
+        return p0.x, p0.y, rc.right // 2 * 2, rc.bottom // 2 * 2
     try:
-        time.sleep(.4)
+        # ★ 出たばかりの窓は、大きさや位置が変わることがある。1 秒動かなくなってから録る（最長 15 秒待つ）
+        last, still, t_end = where(), time.time(), time.time() + 15
+        while time.time() < t_end:
+            time.sleep(.2)
+            now = where()
+            if now != last:
+                last, still = now, time.time()
+            elif time.time() - still >= 1.0:
+                break
+        if last is None:
+            raise VfError("窓が閉じた・最小化された")
         r, pt = wt.RECT(), wt.POINT(0, 0)
         u.GetClientRect(h, ctypes.byref(r))
         u.ClientToScreen(h, ctypes.byref(pt))
@@ -98,9 +116,42 @@ def window(title, sec, out, fps=30, wait=0):
         if ox < 0 or oy < 0 or ox + w > mw or oy + hh > mh:
             raise VfError("窓が画面からはみ出している。1 つの画面に全部入れてから録る")
         # gdigrab は Vulkan / DirectX の窓が真っ黒になるので、Desktop Duplication（ddagrab）で録る
-        ffmpeg(["-v", "error", "-init_hw_device", f"d3d11va=dx:{ad}", "-filter_hw_device", "dx", "-f", "lavfi", "-i",
+        # ★ 録っている間、窓を見張る。窓が閉じた・動いた・最小化されたら止め、その時刻より後を捨てる
+        #   （ddagrab は画面のその場所を録るので、窓が消えると後ろにある別の窓＝利用者の画面が写る）
+        # 途中で止めても壊れない mkv に録り、最後に mp4 にする（mp4 は止め方によっては読めなくなる）
+        raw = Path(out).with_name(Path(out).stem + "_rec.mkv")
+        args = [real_tool("ffmpeg"), "-hide_banner", "-y", "-v", "error", "-init_hw_device", f"d3d11va=dx:{ad}",
+                "-filter_hw_device", "dx", "-f", "lavfi", "-i",
                 f"ddagrab=output_idx={idx}:framerate={fps}:draw_mouse=0:offset_x={ox}:offset_y={oy}:video_size={w}x{hh}",
-                "-vf", "hwdownload,format=bgra,scale=out_color_matrix=bt709:out_range=tv", "-t", sec, *ENC, out], what="窓の録画")
+                "-vf", "hwdownload,format=bgra,scale=out_color_matrix=bt709:out_range=tv", "-t", str(sec), *ENC, str(raw)]
+        pr = subprocess.Popen(args, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+        t0, gone, length = time.time(), None, float(sec)
+        while pr.poll() is None:
+            time.sleep(.1)
+            if where() != (pt.x, pt.y, w, hh):
+                gone = time.time() - t0
+                try:                                       # q で止める（最後まで書いてから終わる）
+                    pr.stdin.write(b"q"); pr.stdin.flush()
+                    pr.wait(10)
+                except (OSError, subprocess.TimeoutExpired):   # 止まらなければ子のプロセスごと止める
+                    subprocess.run(["taskkill", "/T", "/F", "/PID", str(pr.pid)], capture_output=True)
+                    pr.wait(10)
+                break
+        err = pr.communicate()[1].decode("utf-8", "replace")
+        if gone is None and pr.returncode != 0:
+            raw.unlink(missing_ok=True)
+            raise VfError(f"窓の録画 が失敗した:\n{err[-2500:]}")
+        if gone is not None:
+            keep = max(0.0, gone - 0.5)                    # 閉じる直前の画も、念のため捨てる
+            if keep < 1.0:
+                raw.unlink(missing_ok=True)
+                raise VfError("録り始めてすぐに窓が閉じた・動いた。窓を出したままにして録り直す")
+            length = keep
+            print(f"注意: 窓が {gone:.1f} 秒で閉じた（動いた）ので、{keep:.1f} 秒までにした。足りなければ、窓を長く出して録り直す")
+        try:
+            ffmpeg(["-v", "error", "-i", raw, "-t", f"{length:.2f}", "-c", "copy", "-movflags", "+faststart", out], what="mp4 にする")
+        finally:
+            raw.unlink(missing_ok=True)
     except VfError as e:
         if "access denied" in str(e):
             raise VfError("PC の画面がロックされているか消えているので、窓は録れない。ロックを外してもらってからやり直す（godot と web はロック中でも録れる）")
@@ -108,7 +159,7 @@ def window(title, sec, out, fps=30, wait=0):
     finally:
         u.SetWindowPos(h, -2, 0, 0, 0, 0, 0x13)
     from .render import frame
-    if max(hi for _, hi in frame(out, sec / 2).getextrema()) < 8:
+    if max(hi for _, hi in frame(out, length / 2).getextrema()) < 8:
         raise VfError(f"録れたが真っ黒: {out}（窓が隠れている・画面が消えている・コピー防止の画面）")
     return out
 

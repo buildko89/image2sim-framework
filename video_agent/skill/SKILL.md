@@ -41,7 +41,7 @@ description: 動画を作る・直すための手順と道具。デモ動画、�
 | 録るもの | 方法 |
 |---|---|
 | Godot だけで動く場面 | `vf record godot <project> raw/a.mp4 --scene res://… --sec 10 -- <場面への引数>`。1 コマずつ書き出すのでカクつかない |
-| 箱庭とつないだ Godot・UE・そのほかの窓 | 起動してから `vf record window "<窓の題名の一部>" raw/a.mp4 --sec 30`。PC の画面がロックされていると録れない |
+| 箱庭とつないだ Godot・UE・そのほかの窓 | 起動と同時に `vf record window "<窓の題名の一部>" raw/a.mp4 --wait 60 --sec 30`（窓が出て落ち着いたら録り始め、窓が閉じたらそこで止める）。**シミュレーションは実時間で進める**（hakoniwa-mujoco-drone なら `EXTRA_PLANT` に `--realtime`。付けないと数倍速で進む）。PC の画面がロックされていると録れない |
 | Web 画面・HTML・グラフ | `vf record web <URL か html> raw/a.mp4 --sec 8`（`--sec 0` と `.png` で静止画） |
 | MuJoCo | そのプロジェクトの Python で `mujoco.Renderer`（1920×1080）から直接書き出す。**動きを記録（qpos）してから描く**と、カメラや見た目を何度でも直せる |
 | 実機の写真・動画 | 利用者に頼む。型番の札・QR・人の顔・画面の個人情報は `blur` で隠す |

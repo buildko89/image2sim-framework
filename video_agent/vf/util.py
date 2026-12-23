@@ -17,6 +17,18 @@ def tool(name):
     return p
 
 
+def real_tool(name):
+    """中継プログラム（scoop の shims など）の先にある本体。止める合図（q）を直接届けたいときに使う"""
+    p = Path(tool(name))
+    shim = p.with_suffix(".shim")
+    if shim.exists():
+        for line in shim.read_text(encoding="utf-8", errors="replace").splitlines():
+            k, _, v = line.partition("=")
+            if k.strip() == "path" and Path(v.strip().strip('"')).exists():
+                return v.strip().strip('"')
+    return str(p)
+
+
 def run(cmd, cwd=None, what="ffmpeg"):
     r = subprocess.run([str(c) for c in cmd], cwd=cwd, capture_output=True, text=True, encoding="utf-8", errors="replace")
     if r.returncode != 0:
