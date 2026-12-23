@@ -55,6 +55,17 @@ flowchart LR
 
 `vf` は、PowerShell では `D:\work_video\video-agent\vf.cmd`、Git Bash では `vf.sh`。
 
+## 置き場と公開先
+
+- 作業用の本体は `D:\work_video\video-agent`（スキルはここを指す。ブランチを切り替えても道具が変わらないように、ほかのリポジトリの中には置かない）
+- 公開先は [image2sim-framework](https://github.com/buildko89/image2sim-framework) の `video_agent/`（git subtree で履歴ごと入れてある）
+- 直したら、ここでコミットしてから image2sim-framework 側で取り込む:
+
+```bash
+cd image2sim-framework
+git subtree pull --prefix=video_agent D:/work_video/video-agent main   # 取り込んで、ブランチ・PR で main へ
+```
+
 ## 別の PC に入れる
 
 要るもの: ffmpeg、[uv](https://docs.astral.sh/uv/)。声を使うなら VOICEVOX。
