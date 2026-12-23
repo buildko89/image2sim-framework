@@ -1,0 +1,17 @@
+# 声・BGM・明るい配色・縦の画面の見本（試験にも使う）
+title: 声つきの見本
+size: [1080, 1920]
+theme: light
+narration: {speaker: 四国めたん/ノーマル, speed: 1.05, dict: {MuJoCo: ムジョコ}}
+bgm: {file: ../all_types/raw/tone.wav, volume: 0.2}
+forbid: [ひみつの社名]
+scenes:
+  - {id: t, type: title, title: 小型クアッドの紹介, captions: [{text: 小型のクアッドを紹介します}]}
+  - id: p
+    type: points
+    title: 三つの特徴
+    reveal: captions
+    items: [一体の白い殻, 三軸のカメラ台, 4 つのロータ]
+    captions: [上下の殻で、電池と基板を包みます, カメラは、真下まで傾けられます, {text: 4 つのロータで飛びます, say: 四つのロータで飛びます。MuJoCo で確かめました}]
+  - {id: f, type: flow, title: 指令の流れ, nodes: [{title: 操縦}, {title: 制御, text: 姿勢を保つ}, {title: モータ}]}
+  - {id: s, type: split, title: 上下で比べる, left: {src: ../all_types/raw/viz.mp4, label: 斜め, cuts: [{to: 5}]}, right: {src: ../all_types/raw/top.mp4, label: 真上, cuts: [{to: 5}]}, captions: [上が斜め、下が真上です]}

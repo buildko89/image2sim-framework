@@ -335,8 +335,15 @@ output_v2/     生成物（p3_koha9face の glb/blend/テクスチャ、USDマ�
 output/        ドローン生成物（パラメトリックUSDマスター、USDZ、派生GLB）
 output_v2/godot/Godot3dcat/   Godot 4.6 プロジェクト（猫コントローラ+ビューア。下記）
 images/        README 用プレビュー画像
+video_agent/   動画作成フレームワーク（台本 video.yaml → 動画。エージェント用スキル make-video。下記）
 FACE_TUNING_GUIDE.md   顔の数値調整ガイド
 ```
+
+## 動画を作る（video_agent）
+
+生成したモデルやシミュレーションの録画から、字幕付きのデモ動画・解説動画を作る仕組み。
+AI エージェント（Claude Code・Codex）に「〜の動画を作って」と頼むと、素材探し・録画・台本・作成・確認まで進む。
+頼み方は [video_agent/docs/how_to_ask.md](video_agent/docs/how_to_ask.md)、仕組みとコマンドは [video_agent/README.md](video_agent/README.md)。
 
 ## OpenUSD パイプライン（SimReady & マルチエンジン配信）
 
