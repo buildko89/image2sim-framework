@@ -88,6 +88,8 @@ def required_object_names(config: dict[str, Any]) -> set[str]:
     for item in config.get("equipment", {}).get("round_sensors", []):
         names.add(f"sensor_{item['id']}_barrel")
     names.update(f"light_{item['id']}" for item in (config.get("lights") or []))
+    names.update(f"equipment_{item['id']}" for item in config.get("equipment", {}).get("struts", []))
+    names.update(str(item["id"]) for item in (config.get("anchors") or []))
     if landing_enabled and landing_style(config) == "skid":
         for side in ("left", "right"):
             names.add(f"landing_skid_{side}")
@@ -186,7 +188,7 @@ def create_scene_collections(config: dict[str, Any]) -> SceneCollections:
     guards = make_collection("VIS_GUARDS", structure) if guard_enabled and structure is not None else None
 
     equipment_config = config.get("equipment", {})
-    equipment_items = list(equipment_config.get("boxes", []))
+    equipment_items = list(equipment_config.get("boxes", [])) + list(equipment_config.get("struts", []))
     has_sensor_modules = any(
         equipment_config.get(key)
         for key in ("masts", "cameras", "round_sensors")
@@ -598,6 +600,20 @@ def create_cylinder_between(
     obj.rotation_quaternion = direction.to_track_quat("Z", "Y")
     obj.rotation_mode = "XYZ"
     return obj
+
+
+def tube_arm_endpoints(arm: dict[str, Any], motor_xy: Vector) -> tuple[Vector, Vector]:
+    """丸パイプのアーム（`arm.style: tube`）の両端。モータ中心の方向に、付け根から先端まで。"""
+    z = mm(arm["center_z_mm"])
+    direction = Vector((motor_xy.x, motor_xy.y, 0.0))
+    radius = direction.length
+    direction.normalize()
+    root_r = radius * float(arm["root_fraction"])
+    tip_r = mm(arm["extend_to_radius_mm"]) if arm.get("extend_to_radius_mm") is not None else radius
+    start = direction * root_r
+    end = direction * tip_r
+    start.z = end.z = z
+    return start, end
 
 
 def create_bent_strut(
@@ -2445,7 +2461,13 @@ def look_at(camera: bpy.types.Object, target: Vector) -> None:
     camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
 
 
-def render_views(visual: bpy.types.Collection, cameras: bpy.types.Collection, output_dir: Path, resolution: int) -> dict[str, str]:
+def render_views(
+    visual: bpy.types.Collection,
+    cameras: bpy.types.Collection,
+    output_dir: Path,
+    resolution: int,
+    nose_axis: str | None = None,
+) -> dict[str, str]:
     objects = mesh_objects(visual)
     minimum, maximum = world_bounds(objects)
     center = (minimum + maximum) / 2.0
@@ -2459,6 +2481,11 @@ def render_views(visual: bpy.types.Collection, cameras: bpy.types.Collection, ou
         "top": Vector((0.0, 0.0, 1.0)),
         "bottom": Vector((0.0, 0.0, -1.0)),
     }
+    # ★ 2026-12-21: 既定の front は -Y 側から見る（機首が -Y の機体の前）。
+    #   `output.render_views_follow_front_axis: true` の機体だけ、機首（+Y）側から見た絵を front にする。
+    #   既定を変えると、機首が +Y の既存機体（mars_hex6 など）の生成物が変わるため、選んだ機体だけ。
+    if nose_axis == "+Y":
+        directions["front"], directions["back"] = directions["back"], directions["front"]
     scene = bpy.context.scene
     scene.render.resolution_x = resolution
     scene.render.resolution_y = resolution
@@ -2568,12 +2595,16 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
     carbon_tube = make_material("カーボンパイプ", (0.02, 0.02, 0.025, 1.0), metallic=0.3, roughness=0.25)
     pyro_body = make_material("花火パイロ筒", (0.15, 0.15, 0.18, 1.0), metallic=0.7, roughness=0.3)
     translucent_white = make_material("半透明拡散カバー", (0.9, 0.92, 0.95, 0.75), metallic=0.0, roughness=0.2)
+    # ★ 2026-12-21: 差し色のオレンジ・モータの銅色（logi_hex6）。glTF には使った部品の分だけ出る。
+    orange = make_material("差し色オレンジ", (0.89, 0.16, 0.017, 1.0), metallic=0.05, roughness=0.38)
+    copper = make_material("銅コイル", (0.48, 0.19, 0.06, 1.0), metallic=0.85, roughness=0.32)
     material_lookup = {
         "dark": dark, "black": black, "aluminum": aluminum, "wing": wing_material,
         "electronics": electronics_material, "battery": battery_material, "red": red, "yellow": yellow,
         "white": shell_white, "lens": lens_glass, "led_emissive": led_emissive,
         "led_cyan": led_cyan, "led_red": led_red, "led_green": led_green,
         "carbon": carbon_tube, "pyro": pyro_body, "translucent": translucent_white,
+        "orange": orange, "copper": copper,
     }
 
     root = create_empty("drone_root", (0.0, 0.0, 0.0), visual, None, size=0.01)
@@ -2612,6 +2643,12 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         from faceted_shell import create_faceted_body
         body_obj = create_faceted_body("body_core", body, collections.body, body_material, root, material_lookup)
+    elif body_shape == "hex_canopy":
+        # ★ 2026-12-21: 上から見て正六角形のトレイ＋キャノピー（logi_hex6）。faceted と同じく
+        #   **別ファイル**に置き、この分岐を通るときだけ読み込む（既存機体の出力は変わらない）。
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from hex_shell import create_hex_canopy_body
+        body_obj = create_hex_canopy_body("body_core", body, collections.body, body_material, root, material_lookup)
     else:
         raise ValueError(f"未対応のbody.shapeです: {body_shape}")
     body_obj["part_type"] = "body"
@@ -2685,6 +2722,8 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
                 if "rotation_deg" in member:
                     frame_obj.rotation_euler = tuple(math.radians(v) for v in member["rotation_deg"])
             frame_obj["profile"] = profile_name
+            if member.get("collision") is False:
+                frame_obj["collision_enabled"] = False
             frame_obj["source"] = str(member.get("source", "configured"))
             frame_objects.append(frame_obj)
         for bracket in structure.get("brackets", []):
@@ -2805,6 +2844,12 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
             equipment_obj["model"] = str(item["model"])
         if "rotation_deg" in item:
             equipment_obj.rotation_euler = tuple(math.radians(v) for v in item["rotation_deg"])
+        # ★ 2026-12-21: `equipment.boxes[].collision: true` のときだけ衝突形状を作る（荷物箱など）。
+        if item.get("collision", False):
+            c_box = create_collision_box(
+                f"collision_equipment_{item_id}", box_dim, box_loc, collections.collision_body, root,
+            )
+            c_box.rotation_euler = tuple(equipment_obj.rotation_euler)
 
         if item_id == "battery":
             tray_dim = (box_dim[0] + mm(12.0), box_dim[1] + mm(12.0), mm(6.0))
@@ -2899,6 +2944,20 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
         )
         cylinder_obj["part_type"] = str(item.get("part_type", "equipment_cylinder"))
 
+    # ★ 2026-12-21: 両端の座標で置く丸棒（マストの支柱・X 字の補強など）。
+    for item in config.get("equipment", {}).get("struts", []):
+        strut_obj = create_cylinder_between(
+            f"equipment_{item['id']}",
+            Vector(tuple(mm(v) for v in item["start_mm"])),
+            Vector(tuple(mm(v) for v in item["end_mm"])),
+            mm(item["diameter_mm"]) / 2.0,
+            equipment_collection(item, collections),
+            material_lookup.get(str(item.get("material", "carbon")), carbon_tube),
+            root,
+            vertices=int(item.get("vertices", 12)),
+        )
+        strut_obj["part_type"] = str(item.get("part_type", "strut"))
+
     for item in config.get("equipment", {}).get("spheres", []):
         item_id = str(item["id"])
         radius = mm(item["radius_mm"])
@@ -2950,6 +3009,15 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
                 arm_obj = create_measured_triangle_arm(
                     f"arm_{rotor_id}", motor_xy, arm,
                     require_collection(collections.arms, "arms"), dark, root,
+                )
+            elif arm_style == "tube":
+                # ★ 2026-12-21: 丸パイプのアーム。付け根（root_fraction）から
+                #   `extend_to_radius_mm`（既定はモータ中心）まで、中心から放射状に伸ばす。
+                arm_obj = create_cylinder_between(
+                    f"arm_{rotor_id}", *tube_arm_endpoints(arm, motor_xy),
+                    mm(arm["tube_diameter_mm"]) / 2.0,
+                    require_collection(collections.arms, "arms"),
+                    material_lookup.get(str(arm.get("material", "dark")), dark), root, vertices=16,
                 )
             elif arm_style == "truss":
                 arm_obj = create_truss_arm(
@@ -3064,6 +3132,11 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
         axis["thrust_axis_local"] = "+Z"
         axis["rotation_direction"] = str(directions[rotor_id])
         axis["direction_source"] = str(propeller["direction_source"])
+        # ★ PX4 のモータ番号（1 始まり）。propeller.px4_motor_map がある機体だけ。
+        #   hakoniwa-mujoco-drone の blend2mjcf.py は、全ロータにこれがあればこの順に ch を振る。
+        px4_motor_map = propeller.get("px4_motor_map") or {}
+        if rotor_id in px4_motor_map:
+            axis["px4_motor_index"] = int(px4_motor_map[rotor_id])
         # ★★★★ VTOL: ロータごとの傾き（プッシャ / チルト）。
         #   layout.rotor_orientation_deg: {<id>: [rx, ry, rz]}
         #   例) 機首が -Y の機体で、前向き（-Y）に押すプッシャ … [90, 0, 0]
@@ -3217,7 +3290,8 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
                     f"guard_{rotor_id}", motor_xy, guard_outer_width, guard_outer_length,
                     mm(guard["tube_diameter_mm"]), mm(guard["center_z_mm"]),
                     float(guard["inner_gap_deg"]), int(guard["major_segments"]),
-                    int(guard["minor_segments"]), require_collection(collections.guards, "guards"), black, root,
+                    int(guard["minor_segments"]), require_collection(collections.guards, "guards"),
+                    material_lookup.get(str(guard.get("material", "black")), black), root,
                     float(guard["sweep_deg"]) if guard.get("sweep_deg") is not None else None,
                 )
             guard_obj["part_type"] = "propeller_guard"
@@ -3407,15 +3481,22 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
             position_mm = positions[rotor_id]
             end = Vector((mm(position_mm[0]), mm(position_mm[1]), mm(arm["center_z_mm"])))
             start = end * float(arm["root_fraction"])
+            arm_cross = (mm(arm["root_width_mm"]), mm(arm["thickness_mm"]))
+            if str(arm.get("style", "solid")) == "tube":
+                start, end = tube_arm_endpoints(arm, Vector((end.x, end.y, 0.0)))
+                arm_cross = (mm(arm["tube_diameter_mm"]),) * 2
             midpoint = (start + end) / 2.0
             length = (end - start).length
             collision_arm = create_collision_box(
                 f"collision_arm_{rotor_id}",
-                (length, mm(arm["root_width_mm"]), mm(arm["thickness_mm"])),
+                (length, *arm_cross),
                 tuple(midpoint), collision_structure, root,
             )
             collision_arm.rotation_euler[2] = math.atan2(end.y - start.y, end.x - start.x)
     for frame_obj in frame_objects:
+        # ★ 2026-12-21: `structure.members[].collision: false` で衝突形状を作らない（飾りの部品用）。
+        if not frame_obj.get("collision_enabled", True):
+            continue
         c_box = create_collision_box(
             f"collision_{frame_obj.name}",
             tuple(frame_obj.dimensions),
@@ -3424,6 +3505,20 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
             root,
         )
         c_box.rotation_euler = tuple(frame_obj.rotation_euler)
+
+    # ★ 2026-12-21: 任意の目印（Empty）。例) 風況センサの計測点 `wind_sensor_anchor`。
+    #   GLB ではこの名前のノードになるので、Godot などから位置を引ける。
+    configured_anchors = config.get("anchors") or []
+    if configured_anchors:
+        sensor_anchor_collection = make_collection("ANCHOR_SENSORS", anchors)
+        for item in configured_anchors:
+            anchor_obj = create_empty(
+                str(item["id"]), tuple(mm(v) for v in item["location_mm"]),
+                sensor_anchor_collection, root, size=0.02,
+            )
+            anchor_obj["anchor_type"] = str(item.get("anchor_type", "sensor"))
+            if item.get("note"):
+                anchor_obj["note"] = str(item["note"])
 
     bpy.context.view_layer.update()
     visual_meshes = mesh_objects(visual)
@@ -3622,6 +3717,17 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
         "collision_proxies": collision_proxies,
         "object_parents": object_parents,
         "sensor_masts": sensor_masts,
+        **({"sensor_anchors": {
+            str(item["id"]): {
+                "coordinate_space": "world",
+                "anchor_type": str(item.get("anchor_type", "sensor")),
+                "location_mm": world_location_mm(bpy.data.objects[str(item["id"])]),
+                "height_above_ground_mm": round(
+                    world_location_mm(bpy.data.objects[str(item["id"])])[2]
+                    + float(config.get("coordinate_system", {}).get("root_height_above_ground_mm", 0.0)), 3),
+            }
+            for item in configured_anchors
+        }} if configured_anchors else {}),
         "arm_members": arm_members,
         "guard_mounts": guard_mounts,
         "guard_modules": guard_modules,
@@ -3638,7 +3744,13 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
 
     output_cfg = config["output"]
     output_dir.mkdir(parents=True, exist_ok=True)
-    render_views(visual, cameras, output_dir, int(output_cfg["render_resolution"]))
+    render_views(
+        visual, cameras, output_dir, int(output_cfg["render_resolution"]),
+        nose_axis=(
+            str(config.get("coordinate_system", {}).get("front_axis", ""))
+            if output_cfg.get("render_views_follow_front_axis") else None
+        ),
+    )
     export_glb(output_dir / output_cfg["glb"], (visual, anchors, collision))
     report_path = output_dir / output_cfg["build_report"]
     report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")

@@ -1,0 +1,1487 @@
+{
+  "schema_version": "1.3",
+  "created_at": "2026-12-21T07:56:20.572271+00:00",
+  "blender_version": "5.2.0 LTS",
+  "subject_id": "logi_hex6_demo",
+  "template_id": "multirotor_base",
+  "layout_mode": "radial",
+  "rotor_count": 6,
+  "dimensions_provisional": true,
+  "coordinate_system": {
+    "right": "+X",
+    "front": "-Y",
+    "up": "+Z",
+    "origin": "estimated_center_of_mass",
+    "reported_transform_space": "world"
+  },
+  "bbox_min_mm": [
+    -805.000007,
+    -733.295023,
+    -440.046102
+  ],
+  "bbox_max_mm": [
+    805.000007,
+    733.295023,
+    1090.000033
+  ],
+  "dimensions_mm": {
+    "x": 1610.000014,
+    "y": 1466.590047,
+    "z": 1530.046105
+  },
+  "part_dimensions_mm": {
+    "body_core": {
+      "x": 365.999997,
+      "y": 316.965312,
+      "z": 100.000001
+    },
+    "structure_frame": {
+      "x": 476.253986,
+      "y": 166.000009,
+      "z": 466.692209
+    }
+  },
+  "visual_mesh_count": 111,
+  "triangles": 15080,
+  "motor_axes": {
+    "r1": {
+      "coordinate_space": "world",
+      "location_mm": [
+        535.000026,
+        0.0,
+        104.999997
+      ],
+      "matrix_world": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.535000026
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.104999997
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "motor_location_mm": [
+        535.000026,
+        0.0,
+        79.999998
+      ],
+      "motor_dimensions_mm": [
+        70.000052,
+        70.0,
+        30.000001
+      ],
+      "mount_side": "over_frame",
+      "local_thrust_axis": "+Z",
+      "world_thrust_axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "rotation_direction": "cw"
+    },
+    "r2": {
+      "coordinate_space": "world",
+      "location_mm": [
+        267.500013,
+        463.323593,
+        104.999997
+      ],
+      "matrix_world": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.267500013
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.463323593
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.104999997
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "motor_location_mm": [
+        267.500013,
+        463.323593,
+        79.999998
+      ],
+      "motor_dimensions_mm": [
+        69.999993,
+        69.999993,
+        30.000001
+      ],
+      "mount_side": "over_frame",
+      "local_thrust_axis": "+Z",
+      "world_thrust_axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "rotation_direction": "ccw"
+    },
+    "r3": {
+      "coordinate_space": "world",
+      "location_mm": [
+        -267.500013,
+        463.323593,
+        104.999997
+      ],
+      "matrix_world": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -0.267500013
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.463323593
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.104999997
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "motor_location_mm": [
+        -267.500013,
+        463.323593,
+        79.999998
+      ],
+      "motor_dimensions_mm": [
+        69.999993,
+        69.999993,
+        30.000001
+      ],
+      "mount_side": "over_frame",
+      "local_thrust_axis": "+Z",
+      "world_thrust_axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "rotation_direction": "cw"
+    },
+    "r4": {
+      "coordinate_space": "world",
+      "location_mm": [
+        -535.000026,
+        0.0,
+        104.999997
+      ],
+      "matrix_world": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -0.535000026
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.104999997
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "motor_location_mm": [
+        -535.000026,
+        0.0,
+        79.999998
+      ],
+      "motor_dimensions_mm": [
+        70.000052,
+        70.0,
+        30.000001
+      ],
+      "mount_side": "over_frame",
+      "local_thrust_axis": "+Z",
+      "world_thrust_axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "rotation_direction": "ccw"
+    },
+    "r5": {
+      "coordinate_space": "world",
+      "location_mm": [
+        -267.500013,
+        -463.323593,
+        104.999997
+      ],
+      "matrix_world": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -0.267500013
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -0.463323593
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.104999997
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "motor_location_mm": [
+        -267.500013,
+        -463.323593,
+        79.999998
+      ],
+      "motor_dimensions_mm": [
+        69.999993,
+        69.999993,
+        30.000001
+      ],
+      "mount_side": "over_frame",
+      "local_thrust_axis": "+Z",
+      "world_thrust_axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "rotation_direction": "cw"
+    },
+    "r6": {
+      "coordinate_space": "world",
+      "location_mm": [
+        267.500013,
+        -463.323593,
+        104.999997
+      ],
+      "matrix_world": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.267500013
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -0.463323593
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.104999997
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "motor_location_mm": [
+        267.500013,
+        -463.323593,
+        79.999998
+      ],
+      "motor_dimensions_mm": [
+        69.999993,
+        69.999993,
+        30.000001
+      ],
+      "mount_side": "over_frame",
+      "local_thrust_axis": "+Z",
+      "world_thrust_axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "rotation_direction": "ccw"
+    }
+  },
+  "center_of_mass": {
+    "coordinate_space": "world",
+    "location_mm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "matrix_world": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "source": "estimated"
+  },
+  "rotor_assemblies": {
+    "r1": {
+      "coordinate_space": "world",
+      "assembly": "rotor_r1",
+      "spin": "rotor_r1_spin",
+      "fixed_children": [
+        "motor_mount_r1",
+        "motor_r1",
+        "motor_r1_shaft"
+      ],
+      "spinning_children": [
+        "rotor_r1_blades",
+        "rotor_r1_hub",
+        "rotor_r1_spinner"
+      ],
+      "spin_origin_mm": [
+        535.000026,
+        0.0,
+        104.999997
+      ],
+      "axis_origin_mm": [
+        535.000026,
+        0.0,
+        104.999997
+      ],
+      "origin_error_mm": 0.0
+    },
+    "r2": {
+      "coordinate_space": "world",
+      "assembly": "rotor_r2",
+      "spin": "rotor_r2_spin",
+      "fixed_children": [
+        "motor_mount_r2",
+        "motor_r2",
+        "motor_r2_shaft"
+      ],
+      "spinning_children": [
+        "rotor_r2_blades",
+        "rotor_r2_hub",
+        "rotor_r2_spinner"
+      ],
+      "spin_origin_mm": [
+        267.500013,
+        463.323593,
+        104.999997
+      ],
+      "axis_origin_mm": [
+        267.500013,
+        463.323593,
+        104.999997
+      ],
+      "origin_error_mm": 0.0
+    },
+    "r3": {
+      "coordinate_space": "world",
+      "assembly": "rotor_r3",
+      "spin": "rotor_r3_spin",
+      "fixed_children": [
+        "motor_mount_r3",
+        "motor_r3",
+        "motor_r3_shaft"
+      ],
+      "spinning_children": [
+        "rotor_r3_blades",
+        "rotor_r3_hub",
+        "rotor_r3_spinner"
+      ],
+      "spin_origin_mm": [
+        -267.500013,
+        463.323593,
+        104.999997
+      ],
+      "axis_origin_mm": [
+        -267.500013,
+        463.323593,
+        104.999997
+      ],
+      "origin_error_mm": 0.0
+    },
+    "r4": {
+      "coordinate_space": "world",
+      "assembly": "rotor_r4",
+      "spin": "rotor_r4_spin",
+      "fixed_children": [
+        "motor_mount_r4",
+        "motor_r4",
+        "motor_r4_shaft"
+      ],
+      "spinning_children": [
+        "rotor_r4_blades",
+        "rotor_r4_hub",
+        "rotor_r4_spinner"
+      ],
+      "spin_origin_mm": [
+        -535.000026,
+        0.0,
+        104.999997
+      ],
+      "axis_origin_mm": [
+        -535.000026,
+        0.0,
+        104.999997
+      ],
+      "origin_error_mm": 0.0
+    },
+    "r5": {
+      "coordinate_space": "world",
+      "assembly": "rotor_r5",
+      "spin": "rotor_r5_spin",
+      "fixed_children": [
+        "motor_mount_r5",
+        "motor_r5",
+        "motor_r5_shaft"
+      ],
+      "spinning_children": [
+        "rotor_r5_blades",
+        "rotor_r5_hub",
+        "rotor_r5_spinner"
+      ],
+      "spin_origin_mm": [
+        -267.500013,
+        -463.323593,
+        104.999997
+      ],
+      "axis_origin_mm": [
+        -267.500013,
+        -463.323593,
+        104.999997
+      ],
+      "origin_error_mm": 0.0
+    },
+    "r6": {
+      "coordinate_space": "world",
+      "assembly": "rotor_r6",
+      "spin": "rotor_r6_spin",
+      "fixed_children": [
+        "motor_mount_r6",
+        "motor_r6",
+        "motor_r6_shaft"
+      ],
+      "spinning_children": [
+        "rotor_r6_blades",
+        "rotor_r6_hub",
+        "rotor_r6_spinner"
+      ],
+      "spin_origin_mm": [
+        267.500013,
+        -463.323593,
+        104.999997
+      ],
+      "axis_origin_mm": [
+        267.500013,
+        -463.323593,
+        104.999997
+      ],
+      "origin_error_mm": 0.0
+    }
+  },
+  "collision_proxies": {
+    "collision_arm_r1": {
+      "coordinate_space": "world",
+      "location_mm": [
+        487.472504,
+        0.0,
+        55.0
+      ],
+      "dimensions_mm": [
+        625.055015,
+        20.0,
+        19.999996
+      ],
+      "matrix_world": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.487472504
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.055
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "collision_arm_r2": {
+      "coordinate_space": "world",
+      "location_mm": [
+        243.736252,
+        422.163516,
+        55.0
+      ],
+      "dimensions_mm": [
+        329.848021,
+        551.31346,
+        19.999996
+      ],
+      "matrix_world": [
+        [
+          0.50000006,
+          -0.866025388,
+          0.0,
+          0.243736252
+        ],
+        [
+          0.866025388,
+          0.50000006,
+          0.0,
+          0.422163516
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.055
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "collision_arm_r3": {
+      "coordinate_space": "world",
+      "location_mm": [
+        -243.736252,
+        422.163516,
+        55.0
+      ],
+      "dimensions_mm": [
+        329.848021,
+        551.31346,
+        19.999996
+      ],
+      "matrix_world": [
+        [
+          -0.50000006,
+          -0.866025388,
+          0.0,
+          -0.243736252
+        ],
+        [
+          0.866025388,
+          -0.50000006,
+          0.0,
+          0.422163516
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.055
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "collision_arm_r4": {
+      "coordinate_space": "world",
+      "location_mm": [
+        -487.472504,
+        0.0,
+        55.0
+      ],
+      "dimensions_mm": [
+        625.055015,
+        20.000054,
+        19.999996
+      ],
+      "matrix_world": [
+        [
+          -1.0,
+          8.7e-08,
+          0.0,
+          -0.487472504
+        ],
+        [
+          -8.7e-08,
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.055
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "collision_arm_r5": {
+      "coordinate_space": "world",
+      "location_mm": [
+        -243.736252,
+        -422.163516,
+        55.0
+      ],
+      "dimensions_mm": [
+        329.848021,
+        551.31346,
+        19.999996
+      ],
+      "matrix_world": [
+        [
+          -0.50000006,
+          0.866025388,
+          0.0,
+          -0.243736252
+        ],
+        [
+          -0.866025388,
+          -0.50000006,
+          0.0,
+          -0.422163516
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.055
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "collision_arm_r6": {
+      "coordinate_space": "world",
+      "location_mm": [
+        243.736252,
+        -422.163516,
+        55.0
+      ],
+      "dimensions_mm": [
+        329.848021,
+        551.31346,
+        19.999996
+      ],
+      "matrix_world": [
+        [
+          0.50000006,
+          0.866025388,
+          0.0,
+          0.243736252
+        ],
+        [
+          -0.866025388,
+          0.50000006,
+          0.0,
+          -0.422163516
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.055
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "collision_body": {
+      "coordinate_space": "world",
+      "location_mm": [
+        0.0,
+        0.0,
+        82.500003
+      ],
+      "dimensions_mm": [
+        365.999997,
+        317.000002,
+        185.000002
+      ],
+      "matrix_world": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.082500003
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "collision_equipment_payload_box": {
+      "coordinate_space": "world",
+      "location_mm": [
+        0.0,
+        0.0,
+        -270.000011
+      ],
+      "dimensions_mm": [
+        239.999995,
+        335.000008,
+        240.00001
+      ],
+      "matrix_world": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -0.270000011
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "collision_frame_leg_fl": {
+      "coordinate_space": "world",
+      "location_mm": [
+        -165.000007,
+        68.000004,
+        -206.699997
+      ],
+      "dimensions_mm": [
+        146.253973,
+        17.000005,
+        466.692209
+      ],
+      "matrix_world": [
+        [
+          0.962691724,
+          0.0,
+          0.270600438,
+          -0.165000007
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.068000004
+        ],
+        [
+          -0.270600438,
+          0.0,
+          0.962691724,
+          -0.206699997
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "collision_frame_leg_fr": {
+      "coordinate_space": "world",
+      "location_mm": [
+        165.000007,
+        68.000004,
+        -206.699997
+      ],
+      "dimensions_mm": [
+        146.253973,
+        17.000005,
+        466.692209
+      ],
+      "matrix_world": [
+        [
+          0.962691724,
+          0.0,
+          -0.270600438,
+          0.165000007
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.068000004
+        ],
+        [
+          0.270600438,
+          0.0,
+          0.962691724,
+          -0.206699997
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "collision_frame_leg_rl": {
+      "coordinate_space": "world",
+      "location_mm": [
+        -165.000007,
+        -68.000004,
+        -206.699997
+      ],
+      "dimensions_mm": [
+        146.253973,
+        17.000005,
+        466.692209
+      ],
+      "matrix_world": [
+        [
+          0.962691724,
+          0.0,
+          0.270600438,
+          -0.165000007
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -0.068000004
+        ],
+        [
+          -0.270600438,
+          0.0,
+          0.962691724,
+          -0.206699997
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    "collision_frame_leg_rr": {
+      "coordinate_space": "world",
+      "location_mm": [
+        165.000007,
+        -68.000004,
+        -206.699997
+      ],
+      "dimensions_mm": [
+        146.253973,
+        17.000005,
+        466.692209
+      ],
+      "matrix_world": [
+        [
+          0.962691724,
+          0.0,
+          -0.270600438,
+          0.165000007
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -0.068000004
+        ],
+        [
+          0.270600438,
+          0.0,
+          0.962691724,
+          -0.206699997
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  "object_parents": {
+    "arm_r1": "drone_root",
+    "arm_r2": "drone_root",
+    "arm_r3": "drone_root",
+    "arm_r4": "drone_root",
+    "arm_r5": "drone_root",
+    "arm_r6": "drone_root",
+    "body_arm_clamp_1": "drone_root",
+    "body_arm_clamp_1_accent": "drone_root",
+    "body_arm_clamp_2": "drone_root",
+    "body_arm_clamp_2_accent": "drone_root",
+    "body_arm_clamp_3": "drone_root",
+    "body_arm_clamp_3_accent": "drone_root",
+    "body_arm_clamp_4": "drone_root",
+    "body_arm_clamp_4_accent": "drone_root",
+    "body_arm_clamp_5": "drone_root",
+    "body_arm_clamp_5_accent": "drone_root",
+    "body_arm_clamp_6": "drone_root",
+    "body_arm_clamp_6_accent": "drone_root",
+    "body_battery_1": "drone_root",
+    "body_battery_2": "drone_root",
+    "body_core": "drone_root",
+    "center_of_mass": "drone_root",
+    "collision_arm_r1": "drone_root",
+    "collision_arm_r2": "drone_root",
+    "collision_arm_r3": "drone_root",
+    "collision_arm_r4": "drone_root",
+    "collision_arm_r5": "drone_root",
+    "collision_arm_r6": "drone_root",
+    "collision_body": "drone_root",
+    "collision_equipment_payload_box": "drone_root",
+    "collision_frame_leg_fl": "drone_root",
+    "collision_frame_leg_fr": "drone_root",
+    "collision_frame_leg_rl": "drone_root",
+    "collision_frame_leg_rr": "drone_root",
+    "drone_root": null,
+    "equipment_comm_box": "drone_root",
+    "equipment_fc_housing": "drone_root",
+    "equipment_flight_computer": "drone_root",
+    "equipment_front_cam_body": "drone_root",
+    "equipment_mast": "drone_root",
+    "equipment_mast_base_bridge": "drone_root",
+    "equipment_mast_brace_left_1": "drone_root",
+    "equipment_mast_brace_left_2": "drone_root",
+    "equipment_mast_brace_right_1": "drone_root",
+    "equipment_mast_brace_right_2": "drone_root",
+    "equipment_mast_collar": "drone_root",
+    "equipment_mast_strut_fl": "drone_root",
+    "equipment_mast_strut_fr": "drone_root",
+    "equipment_mast_strut_rl": "drone_root",
+    "equipment_mast_strut_rr": "drone_root",
+    "equipment_payload_box": "drone_root",
+    "equipment_wind_sensor_frame": "drone_root",
+    "equipment_wind_sensor_front": "drone_root",
+    "equipment_wind_sensor_rear": "drone_root",
+    "frame_leg_fl": "drone_root",
+    "frame_leg_fr": "drone_root",
+    "frame_leg_marker_fl": "drone_root",
+    "frame_leg_marker_fr": "drone_root",
+    "frame_leg_marker_rl": "drone_root",
+    "frame_leg_marker_rr": "drone_root",
+    "frame_leg_rl": "drone_root",
+    "frame_leg_rr": "drone_root",
+    "guard_r1": "drone_root",
+    "guard_r1_strut_01": "drone_root",
+    "guard_r1_strut_02": "drone_root",
+    "guard_r1_strut_03": "drone_root",
+    "guard_r2": "drone_root",
+    "guard_r2_strut_01": "drone_root",
+    "guard_r2_strut_02": "drone_root",
+    "guard_r2_strut_03": "drone_root",
+    "guard_r3": "drone_root",
+    "guard_r3_strut_01": "drone_root",
+    "guard_r3_strut_02": "drone_root",
+    "guard_r3_strut_03": "drone_root",
+    "guard_r4": "drone_root",
+    "guard_r4_strut_01": "drone_root",
+    "guard_r4_strut_02": "drone_root",
+    "guard_r4_strut_03": "drone_root",
+    "guard_r5": "drone_root",
+    "guard_r5_strut_01": "drone_root",
+    "guard_r5_strut_02": "drone_root",
+    "guard_r5_strut_03": "drone_root",
+    "guard_r6": "drone_root",
+    "guard_r6_strut_01": "drone_root",
+    "guard_r6_strut_02": "drone_root",
+    "guard_r6_strut_03": "drone_root",
+    "motor_mount_r1": "rotor_r1",
+    "motor_mount_r2": "rotor_r2",
+    "motor_mount_r3": "rotor_r3",
+    "motor_mount_r4": "rotor_r4",
+    "motor_mount_r5": "rotor_r5",
+    "motor_mount_r6": "rotor_r6",
+    "motor_r1": "rotor_r1",
+    "motor_r1_axis": "drone_root",
+    "motor_r1_shaft": "rotor_r1",
+    "motor_r2": "rotor_r2",
+    "motor_r2_axis": "drone_root",
+    "motor_r2_shaft": "rotor_r2",
+    "motor_r3": "rotor_r3",
+    "motor_r3_axis": "drone_root",
+    "motor_r3_shaft": "rotor_r3",
+    "motor_r4": "rotor_r4",
+    "motor_r4_axis": "drone_root",
+    "motor_r4_shaft": "rotor_r4",
+    "motor_r5": "rotor_r5",
+    "motor_r5_axis": "drone_root",
+    "motor_r5_shaft": "rotor_r5",
+    "motor_r6": "rotor_r6",
+    "motor_r6_axis": "drone_root",
+    "motor_r6_shaft": "rotor_r6",
+    "rotor_r1": "drone_root",
+    "rotor_r1_blades": "rotor_r1_spin",
+    "rotor_r1_hub": "rotor_r1_spin",
+    "rotor_r1_spin": "rotor_r1",
+    "rotor_r1_spinner": "rotor_r1_spin",
+    "rotor_r2": "drone_root",
+    "rotor_r2_blades": "rotor_r2_spin",
+    "rotor_r2_hub": "rotor_r2_spin",
+    "rotor_r2_spin": "rotor_r2",
+    "rotor_r2_spinner": "rotor_r2_spin",
+    "rotor_r3": "drone_root",
+    "rotor_r3_blades": "rotor_r3_spin",
+    "rotor_r3_hub": "rotor_r3_spin",
+    "rotor_r3_spin": "rotor_r3",
+    "rotor_r3_spinner": "rotor_r3_spin",
+    "rotor_r4": "drone_root",
+    "rotor_r4_blades": "rotor_r4_spin",
+    "rotor_r4_hub": "rotor_r4_spin",
+    "rotor_r4_spin": "rotor_r4",
+    "rotor_r4_spinner": "rotor_r4_spin",
+    "rotor_r5": "drone_root",
+    "rotor_r5_blades": "rotor_r5_spin",
+    "rotor_r5_hub": "rotor_r5_spin",
+    "rotor_r5_spin": "rotor_r5",
+    "rotor_r5_spinner": "rotor_r5_spin",
+    "rotor_r6": "drone_root",
+    "rotor_r6_blades": "rotor_r6_spin",
+    "rotor_r6_hub": "rotor_r6_spin",
+    "rotor_r6_spin": "rotor_r6",
+    "rotor_r6_spinner": "rotor_r6_spin",
+    "sensor_front_cam_barrel": "drone_root",
+    "sensor_front_cam_bezel": "drone_root",
+    "sensor_front_cam_face": "drone_root",
+    "wind_sensor_anchor": "drone_root"
+  },
+  "sensor_masts": {},
+  "sensor_anchors": {
+    "wind_sensor_anchor": {
+      "coordinate_space": "world",
+      "anchor_type": "wind_sensor",
+      "location_mm": [
+        0.0,
+        0.0,
+        1042.000055
+      ],
+      "height_above_ground_mm": 1482.0
+    }
+  },
+  "arm_members": {
+    "r1": {
+      "outer": {
+        "measured_length_mm": 0.0,
+        "vertical_roles": [
+          ""
+        ]
+      }
+    },
+    "r2": {
+      "outer": {
+        "measured_length_mm": 0.0,
+        "vertical_roles": [
+          ""
+        ]
+      }
+    },
+    "r3": {
+      "outer": {
+        "measured_length_mm": 0.0,
+        "vertical_roles": [
+          ""
+        ]
+      }
+    },
+    "r4": {
+      "outer": {
+        "measured_length_mm": 0.0,
+        "vertical_roles": [
+          ""
+        ]
+      }
+    },
+    "r5": {
+      "outer": {
+        "measured_length_mm": 0.0,
+        "vertical_roles": [
+          ""
+        ]
+      }
+    },
+    "r6": {
+      "outer": {
+        "measured_length_mm": 0.0,
+        "vertical_roles": [
+          ""
+        ]
+      }
+    }
+  },
+  "guard_mounts": {},
+  "guard_modules": {
+    "r1": {
+      "outer_width_mm": 540.0,
+      "outer_length_mm": 540.0,
+      "tube_diameter_mm": 10.0,
+      "sweep_deg": 100.0,
+      "center_z_mm": 55.0,
+      "height_above_motor_pod_mm": -25.0,
+      "strut_horizontal_projection_mm": [
+        265.0,
+        265.0,
+        265.0
+      ],
+      "strut_vertical_rise_mm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "r2": {
+      "outer_width_mm": 540.0,
+      "outer_length_mm": 540.0,
+      "tube_diameter_mm": 10.0,
+      "sweep_deg": 100.0,
+      "center_z_mm": 55.0,
+      "height_above_motor_pod_mm": -25.0,
+      "strut_horizontal_projection_mm": [
+        265.0,
+        265.0,
+        265.0
+      ],
+      "strut_vertical_rise_mm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "r3": {
+      "outer_width_mm": 540.0,
+      "outer_length_mm": 540.0,
+      "tube_diameter_mm": 10.0,
+      "sweep_deg": 100.0,
+      "center_z_mm": 55.0,
+      "height_above_motor_pod_mm": -25.0,
+      "strut_horizontal_projection_mm": [
+        265.0,
+        265.0,
+        265.0
+      ],
+      "strut_vertical_rise_mm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "r4": {
+      "outer_width_mm": 540.0,
+      "outer_length_mm": 540.0,
+      "tube_diameter_mm": 10.0,
+      "sweep_deg": 100.0,
+      "center_z_mm": 55.0,
+      "height_above_motor_pod_mm": -25.0,
+      "strut_horizontal_projection_mm": [
+        265.0,
+        265.0,
+        265.0
+      ],
+      "strut_vertical_rise_mm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "r5": {
+      "outer_width_mm": 540.0,
+      "outer_length_mm": 540.0,
+      "tube_diameter_mm": 10.0,
+      "sweep_deg": 100.0,
+      "center_z_mm": 55.0,
+      "height_above_motor_pod_mm": -25.0,
+      "strut_horizontal_projection_mm": [
+        265.0,
+        265.0,
+        265.0
+      ],
+      "strut_vertical_rise_mm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "r6": {
+      "outer_width_mm": 540.0,
+      "outer_length_mm": 540.0,
+      "tube_diameter_mm": 10.0,
+      "sweep_deg": 100.0,
+      "center_z_mm": 55.0,
+      "height_above_motor_pod_mm": -25.0,
+      "strut_horizontal_projection_mm": [
+        265.0,
+        265.0,
+        265.0
+      ],
+      "strut_vertical_rise_mm": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "camera_modules": {},
+  "missing_required_names": [],
+  "duplicate_suffix_names": [],
+  "duplicate_suffix_collection_names": [],
+  "collections": {
+    "MODEL_VISUAL": 124,
+    "ANCHORS": 8,
+    "COLLISION": 12,
+    "CAMERAS": 0,
+    "REF_PHOTOS": 0
+  },
+  "collection_hierarchy": {
+    "MODEL_VISUAL": {
+      "direct_objects": 1,
+      "all_objects": 124,
+      "children": {
+        "VIS_BODY": {
+          "direct_objects": 15,
+          "all_objects": 15,
+          "children": {}
+        },
+        "VIS_EQUIPMENT": {
+          "direct_objects": 12,
+          "all_objects": 22,
+          "children": {
+            "VIS_FLIGHT_ELECTRONICS": {
+              "direct_objects": 2,
+              "all_objects": 2,
+              "children": {}
+            },
+            "VIS_SENSORS": {
+              "direct_objects": 8,
+              "all_objects": 8,
+              "children": {}
+            }
+          }
+        },
+        "VIS_PROPULSION": {
+          "direct_objects": 0,
+          "all_objects": 48,
+          "children": {
+            "VIS_ROTOR_r1": {
+              "direct_objects": 8,
+              "all_objects": 8,
+              "children": {}
+            },
+            "VIS_ROTOR_r2": {
+              "direct_objects": 8,
+              "all_objects": 8,
+              "children": {}
+            },
+            "VIS_ROTOR_r3": {
+              "direct_objects": 8,
+              "all_objects": 8,
+              "children": {}
+            },
+            "VIS_ROTOR_r4": {
+              "direct_objects": 8,
+              "all_objects": 8,
+              "children": {}
+            },
+            "VIS_ROTOR_r5": {
+              "direct_objects": 8,
+              "all_objects": 8,
+              "children": {}
+            },
+            "VIS_ROTOR_r6": {
+              "direct_objects": 8,
+              "all_objects": 8,
+              "children": {}
+            }
+          }
+        },
+        "VIS_STRUCTURE": {
+          "direct_objects": 0,
+          "all_objects": 38,
+          "children": {
+            "VIS_ARMS": {
+              "direct_objects": 6,
+              "all_objects": 6,
+              "children": {}
+            },
+            "VIS_FRAME": {
+              "direct_objects": 8,
+              "all_objects": 8,
+              "children": {}
+            },
+            "VIS_GUARDS": {
+              "direct_objects": 24,
+              "all_objects": 24,
+              "children": {}
+            }
+          }
+        }
+      }
+    },
+    "ANCHORS": {
+      "direct_objects": 0,
+      "all_objects": 8,
+      "children": {
+        "ANCHOR_CENTER_OF_MASS": {
+          "direct_objects": 1,
+          "all_objects": 1,
+          "children": {}
+        },
+        "ANCHOR_MOTOR_AXES": {
+          "direct_objects": 6,
+          "all_objects": 6,
+          "children": {}
+        },
+        "ANCHOR_SENSORS": {
+          "direct_objects": 1,
+          "all_objects": 1,
+          "children": {}
+        }
+      }
+    },
+    "COLLISION": {
+      "direct_objects": 0,
+      "all_objects": 12,
+      "children": {
+        "COLLISION_BODY": {
+          "direct_objects": 2,
+          "all_objects": 2,
+          "children": {}
+        },
+        "COLLISION_STRUCTURE": {
+          "direct_objects": 10,
+          "all_objects": 10,
+          "children": {}
+        }
+      }
+    },
+    "CAMERAS": {
+      "direct_objects": 0,
+      "all_objects": 0,
+      "children": {}
+    },
+    "REF_PHOTOS": {
+      "direct_objects": 0,
+      "all_objects": 0,
+      "children": {}
+    }
+  }
+}

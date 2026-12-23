@@ -1,0 +1,31 @@
+# logi_hex6 標準構成（キャノピーあり）の受け入れ基準
+subject_id: logi_hex6
+glb: output/logi_hex6_parametric/logi_hex6.glb
+rotors: [r1, r2, r3, r4, r5, r6]
+
+# 計画書 §7 の番号に合わせている（#10 Godot は A-P5、#11 回帰は別に比べる）
+checks:
+  rotor_radius: {value_mm: 535, tolerance_mm: 2}          # #1
+  propeller_diameter: {value_mm: 510, tolerance_mm: 2}    # #2
+  extents:                                                # #3
+    motor_outer_width:  {parts: ['motor_r[1-6]'], axis: x, value_mm: 1140, tolerance_mm: 5}
+    motor_outer_length: {parts: ['motor_r[1-6]'], axis: y, value_mm: 999, tolerance_mm: 5}
+    arm_tip_width:      {parts: ['arm_r[1-6]'], axis: x, value_mm: 1140, tolerance_mm: 5}
+  rotation_directions: {r1: cw, r2: ccw, r3: cw, r4: ccw, r5: cw, r6: ccw}   # #3b PX4 Hexa-X
+  top_heights:                                            # #4
+    canopy_top: {parts: ['.*'], value_mm: 615, tolerance_mm: 5}   # 足〜上の白い六角形（マストなし）
+  payload_box:                                            # #5
+    part: equipment_payload_box
+    size_mm: [240, 335, 240]
+    bottom_above_ground_mm: 50
+    tolerance_mm: 2
+  propeller_clearance: {min_neighbour_gap_mm: 23, vertical_margin_mm: 2}   # #6
+  ground_contact:                                         # #7
+    feet: ['frame_leg_(fl|fr|rl|rr)']   # 足の管の下端が接地点（赤い筒は Z 60〜120 の目印）
+    count: 4
+    tolerance_mm: 0.5
+    origin_height_mm: 440
+  names:                                                  # #8
+    required: ['rotor_r[1-6]_spin', 'collision_.*', 'center_of_mass', 'drone_root']
+    counts: {'rotor_r[1-6]_spin': 6, 'collision_.*': 12}
+  triangles: {max_visual: 30000}                          # #9
