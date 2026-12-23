@@ -17,7 +17,7 @@ from . import VERSION, scenes, voice
 from .draw import THEMES, ja_en
 from .scenes import Ctx, Img, Vid
 from .spec import src
-from .util import VfError, clock, ffmpeg, probe, run, stamp, tool
+from .util import VfError, clock, ffmpeg, graph_file, probe, run, stamp, tool
 
 SR = 48000
 CODE = hashlib.sha1(b"".join((Path(__file__).parent / f).read_bytes() for f in ("render.py", "scenes.py", "draw.py"))).hexdigest()[:8]
@@ -214,7 +214,7 @@ def scene_file(d, p, ctx, tmp, draft, first, last):
     g.append(f"[{cur}]" + ",".join(edge + ["format=yuv420p", "setparams=colorspace=bt709:color_primaries=bt709:color_trc=bt709:range=tv"]) + "[out]")
     (work / "graph.txt").write_text(";\n".join(g), encoding="utf-8")
     part = out.with_suffix(f".{os.getpid()}.part.mp4")
-    ffmpeg(["-v", "error", *inputs, "-/filter_complex", "graph.txt", "-map", "[out]", "-an", "-t", f"{dur:.4f}", "-r", fps,
+    ffmpeg(["-v", "error", *inputs, *graph_file("graph.txt"), "-map", "[out]", "-an", "-t", f"{dur:.4f}", "-r", fps,
             "-c:v", "libx264", "-preset", "ultrafast" if draft else "medium", "-crf", 26 if draft else d.get("quality", 18),
             "-profile:v", "high", "-video_track_timescale", 15360, part], cwd=work, what=f"場面 {p['s']['id']} の書き出し")
     move(part, out)
@@ -268,7 +268,7 @@ def audio(d, pl, tmp, total, name):
     g.append("".join(allin) + f"amix=inputs={len(allin)}:normalize=0:duration=longest,loudnorm=I=-16:TP=-1.5:LRA=11,aresample={SR},atrim=0:{total:.3f}[out]")
     (tmp / f"audio_{name}.txt").write_text(";\n".join(g), encoding="utf-8")
     out = tmp / f"audio_{name}.m4a"
-    ffmpeg(["-v", "error", *inputs, "-/filter_complex", tmp / f"audio_{name}.txt", "-map", "[out]", "-ac", 2, "-c:a", "aac", "-b:a", "192k", out], what="音の書き出し")
+    ffmpeg(["-v", "error", *inputs, *graph_file(tmp / f"audio_{name}.txt"), "-map", "[out]", "-ac", 2, "-c:a", "aac", "-b:a", "192k", out], what="音の書き出し")
     return out
 
 

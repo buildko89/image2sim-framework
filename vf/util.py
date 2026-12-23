@@ -28,6 +28,19 @@ def ffmpeg(args, cwd=None, what="ffmpeg"):
     return run([tool("ffmpeg"), "-hide_banner", "-nostdin", "-y", *args], cwd, what)
 
 
+_graph = []
+
+
+def graph_file(path):
+    """フィルタを書いたファイルを渡す引数。ffmpeg 7 からは -/filter_complex、6 以前（Ubuntu 24.04 の 6.1 など）は -filter_complex_script"""
+    if not _graph:
+        r = subprocess.run([tool("ffmpeg"), "-hide_banner", "-version"], capture_output=True, text=True, errors="replace")
+        v = r.stdout.split()[2] if r.stdout.count(" ") > 2 else "7"
+        major = int("".join(ch for ch in v.split(".")[0] if ch.isdigit()) or 7)  # git 版（N-xxxx）は新しい扱い
+        _graph.append("-/filter_complex" if major >= 7 or v.startswith("N") else "-filter_complex_script")
+    return [_graph[0], path]
+
+
 def probe(path):
     r = run([tool("ffprobe"), "-v", "error", "-show_streams", "-show_format", "-of", "json", str(path)], what=f"ffprobe {path}")
     j = json.loads(r.stdout)

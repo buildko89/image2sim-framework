@@ -67,7 +67,8 @@ uv pip install --python .venv pillow numpy pyyaml websockets
 .\vf.cmd doctor
 ```
 
-Linux でも同じ（`./vf.sh`）。窓の録画だけは Windows 専用。Linux での動作は未確認。
+Linux でも同じ（`./vf.sh`）。uv が無ければ `python3 -m venv .venv` と `.venv/bin/pip install pillow numpy pyyaml websockets` でよい。
+Ubuntu 24.04（Python 3.12・ffmpeg 6.1・Noto CJK・Noto Color Emoji）で試験と見本の動画が通ることを確かめた（2026-12-23）。窓の録画だけは Windows 専用。
 
 ## 声について
 

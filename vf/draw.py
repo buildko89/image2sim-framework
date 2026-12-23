@@ -19,7 +19,8 @@ FONTS = {
     False: ["C:/Windows/Fonts/YuGothM.ttc", "C:/Windows/Fonts/meiryo.ttc",
             "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", "/usr/share/fonts/opentype/ipafont-gothic/ipagp.ttf"],
 }
-EMOJI = ["C:/Windows/Fonts/seguiemj.ttf"]
+EMOJI = ["C:/Windows/Fonts/seguiemj.ttf", "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf"]
+BITMAP_PX = 109  # Noto Color Emoji は絵の入った固定の大きさ。この大きさで描いてから縮める
 NO_HEAD = "）)」』】、。，．・ー〜～！？!?：:;%％々ぁぃぅぇぉっゃゅょァィゥェォッャュョ"
 NO_TAIL = "（(「『【"
 _cache = {}
@@ -31,7 +32,10 @@ def font(px, bold=True, emoji=False):
         p = next((f for f in (EMOJI if emoji else FONTS[bold]) if Path(f).exists()), None)
         if not p:
             raise VfError("絵文字のフォントがない（icon を消す）" if emoji else "日本語フォントがない（Linux: apt install fonts-noto-cjk）")
-        _cache[k] = ImageFont.truetype(p, int(px))
+        try:
+            _cache[k] = ImageFont.truetype(p, int(px))
+        except OSError:                                    # 大きさが固定の絵文字フォント
+            _cache[k] = ImageFont.truetype(p, BITMAP_PX)
     return _cache[k]
 
 
@@ -143,8 +147,17 @@ class Pen:
                                  outline=self.col(edge) if edge else None, width=max(1, round(line * self.U)))
 
     def emoji(self, cx, y, s, size):
-        f = font(size * self.U, emoji=True)
-        self.d.text((cx - width(s, f) / 2, y), s, font=f, embedded_color=True)
+        px = size * self.U
+        f = font(px, emoji=True)
+        if f.size == round(px):
+            self.d.text((cx - width(s, f) / 2, y), s, font=f, embedded_color=True)
+            return
+        w, h = round(width(s, f)) + 8, round(f.size * 1.3)  # 大きく描いて縮め、貼る
+        t = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        ImageDraw.Draw(t).text((4, 0), s, font=f, embedded_color=True)
+        k = px / f.size
+        t = t.resize((max(1, round(w * k)), max(1, round(h * k))), Image.LANCZOS)
+        self.im.alpha_composite(t, (round(cx - t.width / 2), round(y)))
 
     def arrow(self, x0, y0, x1, y1, color="muted", w=6):
         c, a, k = self.col(color), math.atan2(y1 - y0, x1 - x0), 20 * self.U
