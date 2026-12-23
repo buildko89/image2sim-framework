@@ -12,6 +12,8 @@ Claude Code か Codex を好きなフォルダで開いて、ふつうに頼む�
 - 「さっきの動画、2 つ目の字幕を短くして。実速度版も」
 - 「video-creator に任せて、裏で作っておいて」（Claude Code だけ）
 
+詳しい手順（足せること、直し方、受け取るもの、うまくいかないとき）は [docs/how_to_ask.md](docs/how_to_ask.md)。
+
 決めておきたいことがあれば一言足す: 見る人、長さ、声の有無、出してはいけない名前。言わなければ既定（60〜90 秒、字幕だけ、日本語）で作る。
 
 ## 仕組み
@@ -31,6 +33,7 @@ flowchart LR
 |---|---|
 | `skill/SKILL.md` | エージェントへの指示の正本 |
 | `agents/video-creator.md` | 裏で任せるときの担当（Claude Code） |
+| `docs/how_to_ask.md` | 頼み方の手順 |
 | `docs/video_yaml.md` | 台本の書き方 |
 | `vf/` | 動画を作るプログラム（Python + ffmpeg） |
 | `examples/` | 見本の台本 |
