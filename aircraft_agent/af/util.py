@@ -37,7 +37,10 @@ def forbidden_words() -> tuple[Path | None, list[str]]:
 
 
 def find_blender() -> str | None:
-    places = [os.environ.get("BLENDER"), r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe", shutil.which("blender")]
+    saved = Path.home() / ".config/hakoniwa/blender_bin"
+    places = [os.environ.get("BLENDER"), saved.read_text(encoding="utf-8").strip() if saved.is_file() else None,
+              r"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe", shutil.which("blender"),
+              *sorted(map(str, Path("/usr/local/bin").glob("blender-5*/blender")), reverse=True)]
     return next((str(p) for p in places if p and Path(p).is_file()), None)
 
 

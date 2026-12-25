@@ -12,6 +12,7 @@ description: ドローンなどの機体の 3D モデルを作る・直すため
 - 諸元表の書き方の全部: `{{HOME}}/docs/aircraft_yaml.md`（書く前に読む）
 - 見本: `{{HOME}}/examples/demo_quad45.yaml`
 - 作れるのは 3〜8 発のマルチロータ。固定翼・VTOL・ヘリは作れないので、作り始めずにそう伝える
+- 使うのは image2sim-framework の clone（`{{HOME}}` の 1 つ上）。作業の前に `git status` を見て、ほかの作業中の変更があれば混ぜない
 - 正本は image2sim-framework の諸元表と設定。`.blend` を手で直しても、作り直すと消える
 
 ## 1. 資料を集める
@@ -82,6 +83,8 @@ description: ドローンなどの機体の 3D モデルを作る・直すため
 
 ## 6. 渡す
 
+`publish: true` の機体なら、`af status` で機体の一覧（`aircraft_agent/MODELS.md`）を更新する（GLB を git に足した後に行う）。
+
 報告は短く:
 
 - 画像、`.blend`・GLB・シーンの場所
@@ -90,4 +93,5 @@ description: ドローンなどの機体の 3D モデルを作る・直すため
 - 検査の結果。NG が残ったものを「できた」と言わない。画像を見て気づいた、似ていない所も書く
 - 残った確認事項
 
+利用者が画面を見られない（リモートなど）ときは、`sheet.png` と `godot.png` を会話に送る（ファイルを送る道具があれば）。
 うまく動かないときは `af doctor`。

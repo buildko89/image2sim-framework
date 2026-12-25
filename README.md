@@ -337,6 +337,7 @@ output/        ドローン生成物（パラメトリックUSDマスター、US
 output_v2/godot/Godot3dcat/   Godot 4.6 プロジェクト（猫コントローラ+ビューア。下記）
 images/        README 用プレビュー画像
 video_agent/   動画作成フレームワーク（台本 video.yaml → 動画。エージェント用スキル make-video。下記）
+aircraft_agent/ 機体作成エージェント（諸元表 → .blend・GLB・Godot のシーン。スキル make-aircraft。下記）
 FACE_TUNING_GUIDE.md   顔の数値調整ガイド
 ```
 
@@ -345,6 +346,12 @@ FACE_TUNING_GUIDE.md   顔の数値調整ガイド
 生成したモデルやシミュレーションの録画から、字幕付きのデモ動画・解説動画を作る仕組み。
 AI エージェント（Claude Code・Codex）に「〜の動画を作って」と頼むと、素材探し・録画・台本・作成・確認まで進む。
 頼み方は [video_agent/docs/how_to_ask.md](video_agent/docs/how_to_ask.md)、仕組みとコマンドは [video_agent/README.md](video_agent/README.md)。
+
+## 機体を作る（aircraft_agent）
+
+機体の情報・寸法・URL・写真から、Blender ファイルと Godot 用のアセットを作る仕組み（3〜8 発のマルチロータ）。
+AI エージェントに「この機体を作って」と頼むと、資料探し・諸元表・生成・検査・Godot での確認まで進む。
+頼み方は [aircraft_agent/docs/how_to_ask.md](aircraft_agent/docs/how_to_ask.md)、仕組みとコマンドは [aircraft_agent/README.md](aircraft_agent/README.md)、いまある機体は [aircraft_agent/MODELS.md](aircraft_agent/MODELS.md)。
 
 ## OpenUSD パイプライン（SimReady & マルチエンジン配信）
 

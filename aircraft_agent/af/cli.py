@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from . import VERSION, godot, plan, sheet, spec
+from . import VERSION, godot, models, plan, sheet, spec
 from .util import HOME, REPO, AfError, find_blender, find_godot, forbidden_words, rel, run
 
 HOW = {"fact": "資料", "calc": "計算", "guess": "推定"}
@@ -152,6 +152,49 @@ def cmd_godot(a) -> int:
     return 1 if errors else 0
 
 
+MARK = "<!-- aircraft-agent が作ったファイル。直すときは {home}/skill/SKILL.md を直して af install -->"
+
+
+def installed() -> dict[Path, list[Path]]:
+    home = Path.home()
+    return {HOME / "skill/SKILL.md": [home / ".claude/skills/make-aircraft/SKILL.md", home / ".agents/skills/make-aircraft/SKILL.md"],
+            HOME / "agents/aircraft-creator.md": [home / ".claude/agents/aircraft-creator.md"]}
+
+
+def cmd_install(a) -> int:
+    """どのフォルダからでも使えるように、利用者のスキル・エージェントとして置く。"""
+    for src, targets in installed().items():
+        body = src.read_text(encoding="utf-8").replace("{{HOME}}", HOME.as_posix()).rstrip() + "\n\n" + MARK.replace("{home}", HOME.as_posix()) + "\n"
+        for t in targets:
+            if t.exists() and "aircraft-agent が作ったファイル" not in t.read_text(encoding="utf-8"):
+                raise AfError(f"同じ名前の別のファイルがある。上書きしない: {t}")
+            if a.remove:
+                if t.exists():
+                    t.unlink()
+                    print(f"  消した {t}")
+                continue
+            t.parent.mkdir(parents=True, exist_ok=True)
+            t.write_text(body, encoding="utf-8", newline="\n")
+            print(f"  置いた {t}")
+    return 0
+
+
+def cmd_status(_a) -> int:
+    new = models.text()
+    same = models.MODELS.is_file() and models.MODELS.read_text(encoding="utf-8") == new
+    if not same:
+        models.MODELS.write_text(new, encoding="utf-8", newline="\n")
+    print(f"機体の一覧: {rel(models.MODELS)}（{'変わりなし' if same else '書き直した'}）")
+    private = sorted(p.parent.name for p in (REPO / "input/aircraft").glob("*/aircraft.yaml"))
+    print("諸元表がある機体（手元だけ）: " + (", ".join(private) or "なし"))
+    found = models.copies()
+    for _, place, ok in found:
+        print(f"  {'最新' if ok else '古い（または別の版）'}  {place}")
+    if not found:
+        print("  Godot 側の写しはない")
+    return 0
+
+
 def cmd_doctor(_a) -> int:
     word_file, words = forbidden_words()
     rows: list[tuple[str, Any, str, bool]] = [
@@ -160,6 +203,8 @@ def cmd_doctor(_a) -> int:
         ("置き先 hakoniwa-godot-drone", (d := godot.default_project()).is_dir() and d, "image2sim-framework の隣に置く（af godot で使う）", False),
         ("禁止語の一覧", word_file and f"{word_file}（{len(words)} 語）", "なくても動くが、社名・型番の検査はしない", False),
     ]
+    rows += [(f"登録 {t.parent.name if t.name == 'SKILL.md' else t.stem}（{'Codex' if '.agents' in t.parts else 'Claude Code'}）", t.is_file() and t,
+              "af install で置く", False) for ts in installed().values() for t in ts]
     ok = True
     for name, found, hint, must in rows:
         ok &= bool(found) or not must
@@ -186,6 +231,9 @@ def main() -> int:
     p = add("godot", cmd_godot, "Godot に置き、確認用シーンを作り、自己テストをする")
     p.add_argument("--project", help="Godot のプロジェクト（既定: 隣の hakoniwa-godot-drone）")
     p.add_argument("--no-shot", action="store_true", help="画面の写しを撮らない")
+    add("status", cmd_status, "機体の一覧（MODELS.md）を作り直し、Godot 側の写しが古くないかを調べる", target=False)
+    add("install", cmd_install, "Claude Code と Codex に登録する（どのフォルダからでも使えるようになる）", target=False).add_argument(
+        "--remove", action="store_true", help="登録を外す")
     add("doctor", cmd_doctor, "必要なソフトを確かめる", target=False)
     a = ap.parse_args()
     try:
