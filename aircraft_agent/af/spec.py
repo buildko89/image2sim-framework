@@ -49,6 +49,10 @@ FACTS = {
     "gear_width_mm": "脚の左右の外幅", "gear_length_mm": "脚の前後の長さ",
     "mass_kg": "重さ（means に、電池・荷物を含むか）",
 }
+FLIGHT = {                     # 飛ばすとき（af fly）だけ使う値
+    "takeoff_mass_kg": "飛ぶときの重さ（電池・荷物込み）", "battery_mass_kg": "電池の重さ", "battery_voltage_v": "電池の電圧", "battery_wh": "電池の容量",
+    "motor_mass_kg": "モータ 1 個の重さ", "propeller_mass_kg": "プロペラ 1 枚の重さ", "motor_kv": "モータの KV", "max_thrust_n": "1 発の最大推力",
+}
 BODY_SHAPES = ("rounded_box", "lofted", "bulged_box", "dome_shell", "profile", "custom")
 COLORS = ("white", "dark", "black", "aluminum", "carbon", "yellow", "red", "orange", "electronics")
 LOOK = {
@@ -123,7 +127,7 @@ def check(spec: dict[str, Any]) -> Checked:
 
 def _check_form(c: Checked) -> None:
     s = c.spec
-    known = {"id", "kind", "publish", "purpose", "title", "sources", "facts", "conflicts", "look", "parts", "assumed", "overrides"}
+    known = {"id", "kind", "publish", "purpose", "title", "sources", "facts", "conflicts", "look", "parts", "assumed", "overrides", "flight"}
     for k in s.keys() - known:
         c.errors.append(f"知らない項目: {k}")
     if not re.fullmatch(r"[a-z][a-z0-9_]{2,40}", str(s.get("id", ""))):
@@ -140,6 +144,16 @@ def _check_form(c: Checked) -> None:
     if not isinstance(facts, dict) or not facts:
         c.errors.append("facts（分かっている値）が空")
         return
+    flight = s.get("flight") or {}
+    for name, f in flight.items():
+        if name not in FLIGHT:
+            c.errors.append(f"flight.{name} は知らない名前（{' / '.join(FLIGHT)}）")
+        elif not isinstance(f, dict) or isinstance(f.get("value"), bool) or not isinstance(f.get("value"), (int, float)) or f["value"] <= 0:
+            c.errors.append(f"flight.{name} は {{value: 正の数, from: 出どころ, kind: 種類}}")
+        elif f.get("kind") not in KINDS:
+            c.errors.append(f"flight.{name}.kind は {' / '.join(KINDS)}")
+        elif not f.get("note") if f["kind"] == "assumed" else f.get("from") not in sources:
+            c.errors.append(f"flight.{name} は、from（sources の名前）か、kind: assumed と note（理由）が要る")
     for name, f in facts.items():
         if name not in FACTS:
             c.errors.append(f"facts.{name} は知らない名前（docs/aircraft_yaml.md の一覧から選ぶ）")

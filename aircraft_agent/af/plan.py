@@ -315,6 +315,9 @@ def public_spec(spec: dict[str, Any]) -> dict[str, Any]:
     look = {k: v for k, v in (spec.get("look") or {}).items() if k != "note"}
     if look:
         out["look"] = look
+    if spec.get("flight"):
+        out["flight"] = {name: {**{k: f[k] for k in ("value", "kind") if k in f}, **({"from": types[f["from"]]} if f.get("from") in types else {})}
+                         for name, f in spec["flight"].items()}
     if spec.get("parts"):
         out["parts"] = {**spec["parts"], "script": f"{spec['id']}_parts.py"}
     if spec.get("overrides"):

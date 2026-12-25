@@ -18,7 +18,7 @@ HOME = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HOME))
 sys.path.insert(0, str(HOME.parent))
 
-from af import plan, spec  # noqa: E402
+from af import flight, plan, spec  # noqa: E402
 from af.util import AfError  # noqa: E402
 from scripts.drone_model.run_build import load_model_config, validate_and_resolve  # noqa: E402
 
@@ -218,6 +218,52 @@ class SurfaceCheckTests(unittest.TestCase):
         for faces, ok in ((good, True), (good[:, ::-1], False), (good[1:], False), (one_flipped, False)):
             m = mock.Mock(vertices={"part": points}, faces={"part": faces})
             self.assertEqual(check_surfaces(m, {})["pass"], ok)
+
+
+class Flight(unittest.TestCase):
+    def checked(self, flight_values=None, **mass):
+        s = copy.deepcopy(DEMO)
+        s["facts"]["mass_kg"].update(mass)
+        if flight_values:
+            s["flight"] = flight_values
+        return spec.check(s)
+
+    def test_mass_needs_battery(self):
+        for means, ok in (("電池・プロペラ込み", True), ("電池と荷物を含む最大の重さ", True), ("全備", True), ("電池なし・荷物込み", False),
+                          ("フレームだけ（電池は別売りで含まない）", False), ("機体の重さ", False)):
+            c = self.checked(means=means)
+            if ok:
+                self.assertEqual(flight.values(c)["takeoff_mass_kg"][0], 1.6, means)
+            else:
+                with self.assertRaises(AfError, msg=means):
+                    flight.values(c)
+
+    def test_given_values_win_and_are_labelled(self):
+        c = self.checked({"battery_mass_kg": {"value": 0.4, "from": "s1", "kind": "official"},
+                          "takeoff_mass_kg": {"value": 2.0, "kind": "assumed", "note": "x"}})
+        self.assertTrue(c.ok, c.errors)
+        v = flight.values(c)
+        self.assertEqual(v["battery_mass_kg"], (0.4, "公式"))
+        self.assertEqual(v["takeoff_mass_kg"], (2.0, "仮置き"))
+        self.assertIn("見積り", v["motor_mass_kg"][1])
+
+    def test_bad_values_are_refused(self):
+        for bad in ({"takeoff_kg": {"value": 1}}, {"battery_wh": {"value": -1, "from": "s1", "kind": "official"}},
+                    {"battery_wh": {"value": 50, "kind": "assumed"}}, {"battery_wh": {"value": 50, "from": "s9", "kind": "official"}}):
+            self.assertTrue(self.checked(bad).errors, bad)
+        for heavy in ({"battery_mass_kg": {"value": 1.5, "from": "s1", "kind": "official"}}, {"max_thrust_n": {"value": 2, "from": "s1", "kind": "official"}}):
+            with self.assertRaises(AfError):
+                flight.values(self.checked(heavy))
+
+    def test_public_copy_has_no_note(self):
+        s = copy.deepcopy(DEMO)
+        s["flight"] = {"takeoff_mass_kg": {"value": 2.0, "kind": "assumed", "note": "secret-ref"}}
+        self.assertEqual(plan.public_spec(s)["flight"], {"takeoff_mass_kg": {"value": 2.0, "kind": "assumed"}})
+
+    def test_wind_and_host_are_checked(self):
+        for wind, host in (("0;reboot", "h:/x"), ("0,3", "-oProxyCommand=x:/x"), ("0,3", "h:/x y"), ("0,3", "h")):
+            with self.assertRaises(AfError):
+                flight.fly_px4(Path("x"), "t", wind, host)
 
 
 if __name__ == "__main__":

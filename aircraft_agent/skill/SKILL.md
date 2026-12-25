@@ -1,6 +1,6 @@
 ---
 name: make-aircraft
-description: ドローンなどの機体の 3D モデルを作る・直すための手順と道具。機体の情報・寸法・URL・写真・カタログから、Blender ファイル（.blend）と Godot 用のアセット（GLB・確認用シーン）を作る。「機体を作って」「ドローンのモデルを作って」「この機体を Godot に出して」「機体のアームを太くして」などと言われたら、プランを書き始める前に必ずこれを読む。Use for any request to create or modify a drone / multirotor 3D model from specs, URLs or photos.
+description: ドローンなどの機体の 3D モデルを作る・直すための手順と道具。機体の情報・寸法・URL・写真・カタログから、Blender ファイル（.blend）と Godot 用のアセット（GLB・確認用シーン）を作り、頼まれれば PX4 のシミュレーションで飛ばす。「機体を作って」「ドローンのモデルを作って」「この機体を Godot に出して」「機体のアームを太くして」「この機体を PX4 で飛ばして」などと言われたら、プランを書き始める前に必ずこれを読む。Use for any request to create or modify a drone / multirotor 3D model from specs, URLs or photos.
 ---
 
 # 機体を作る
@@ -74,14 +74,26 @@ description: ドローンなどの機体の 3D モデルを作る・直すため
 `af godot <id>` — 置いて、確認用シーンを作り、ロータの向きまで確かめる。既定の置き先は隣の hakoniwa-godot-drone。別のプロジェクトなら `--project <場所>`。
 できた `godot.png` を開いて、白飛び・向き・大きさを見る。
 
-## 5. 守ること
+## 5. 飛ばす（頼まれたときだけ）
+
+`af fly <id>` — 飛行用のデータ（MuJoCo の機体・推進系・PX4 のエアフレーム）を作り、内蔵の飛行制御で浮く・向きを変える・動くを確かめてから、PX4 SITL で離陸〜3 地点〜着陸を飛ばす（風なしと風 3 倍で 1 分ほど。初回は PX4 のビルドで数分）。4・6・8 発だけ。
+
+1. 先に重さと動力の資料を探し、諸元表の `flight` に書く（書き方は `docs/aircraft_yaml.md`）。**飛ぶときの重さ（電池込み）は必ず要る。** 資料の重さがフレームだけ・電池なしなら、足し合わせた値を `kind: assumed` と `note` で書く
+2. PX4 は Linux で動く。Windows からは `~/.config/hakoniwa/px4_host` の Linux へ ssh で送って飛ばす。`af doctor` に出る
+3. NG のときは、値を通すためにいじらず、原因を見る（`flight/px4_run/<風>/` の `mission.log`・`px4.log`・`bridge.log`）。重さ・推力・モータの資料が間違っていないかを先に疑う
+4. 「PX4 の結果が出た」と言えるのは、表に PX4 の行があるときだけ。「していない確認」が出たら、そのまま報告する
+5. 報告には `flight/FLIGHT.md` の表から、仮置き・見積りの値を書き出す。**見積りで飛ばした結果を、実機の性能（飛行時間・耐風）として書かない**
+
+飛行用のデータは手元（`input/aircraft/<id>/flight/`）だけ。hakoniwa-mujoco-drone などへの登録は別の作業なので、頼まれたら範囲を確かめる。
+
+## 6. 守ること
 
 - image2sim-framework は**公開リポジトリ**。社名・商標・型番・ロゴ・写真・URL を、id・設定・モデル・コミット文に入れない。公開できない機体は `publish: false` にする
 - 実在の機体は寸法と比率を合わせるだけで、ロゴや特有の模様は写さない
 - ブランチは `feat/aircraft-<id>`。main に直接コミットしない。**push・PR・マージは、そのつど許可を取る**
 - 置き先のリポジトリに別の人の変更があれば触らない
 
-## 6. 渡す
+## 7. 渡す
 
 `publish: true` の機体なら、`af status` で機体の一覧（`aircraft_agent/MODELS.md`）を更新する（GLB を git に足した後に行う）。
 

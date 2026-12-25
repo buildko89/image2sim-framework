@@ -20,6 +20,7 @@
 | `facts` | 資料で分かっている値（下の表） |
 | `look` | 形と色（下の表） |
 | `parts` | 機体ごとの専用部品（下） |
+| `flight` | 飛ばすとき（`af fly`）の重さと動力（下） |
 | `conflicts` | 資料にあるが使わなかった値と理由（文のリスト）。`af check` が注意として出す |
 | `overrides` | 生成用の設定・受け入れ基準への上書き |
 
@@ -152,6 +153,24 @@ material は `look.colors` の名前と `"#rrggbb"`、灯りは `signal_red`・`
 回る部品（プロペラの付け根の金具など）と、板の穴は、いまは作れない。
 
 寸法は mm、右 +X・前 +Y・上 +Z、Z は胴体の中心の高さが 0。部品は胴体か、胴体につながる部品に少し差し込む（離れていると検査 `11_connected` で NG）。
+
+## flight（飛ばすときだけ）
+
+```yaml
+flight:
+  takeoff_mass_kg: {value: 1.68, kind: assumed, note: フレーム 0.61 kg に電池・モータ・電装を足した}
+  battery_wh: {value: 74, from: s2, kind: official}
+```
+
+| 名前 | 意味 | 書かないとき |
+|---|---|---|
+| `takeoff_mass_kg` | 飛ぶときの重さ（電池・荷物込み） | `mass_kg` の `means` に「電池込み」「全備」などとあればその値。**なければ止まる** |
+| `battery_mass_kg`・`battery_voltage_v`・`battery_wh` | 電池 | 重さの 3 割、重さに応じて 14.8 / 22.2 / 44.4 V、148 Wh/kg |
+| `motor_mass_kg`・`propeller_mass_kg` | 1 個・1 枚の重さ | 大きさから |
+| `motor_kv` | モータの KV | 回転数を翼端の速さで決める |
+| `max_thrust_n` | 1 発の最大推力 [N] | 全開で重さの 2 倍 |
+
+飛行制御装置・GPS の位置は、`part_type` が `flight_controller`・`gps` の部品から取る（なければ胴体の中心と上面）。
 
 ## overrides
 
