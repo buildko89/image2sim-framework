@@ -2779,6 +2779,13 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
                     frame_obj.rotation_euler = (math.radians(90.0), 0.0, 0.0)
                 elif long_axis == 0:
                     frame_obj.rotation_euler = (0.0, math.radians(90.0), 0.0)
+            elif member_shape == "rounded_box":
+                frame_obj = create_rounded_box(
+                    f"frame_{member['id']}", dim_values, loc_values, mm(member.get("bevel_mm", 2.0)),
+                    frame_collection, mem_mat, root,
+                )
+                if "rotation_deg" in member:
+                    frame_obj.rotation_euler = tuple(math.radians(v) for v in member["rotation_deg"])
             else:
                 frame_obj = create_aluminum_extrusion(
                     f"frame_{member['id']}",

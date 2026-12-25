@@ -11,6 +11,8 @@ checks:
     motor_outer_width:  {parts: ['motor_r[1-6]'], axis: x, value_mm: 1140, tolerance_mm: 5}
     motor_outer_length: {parts: ['motor_r[1-6]'], axis: y, value_mm: 999, tolerance_mm: 5}
     arm_tip_width:      {parts: ['arm_r[1-6]'], axis: x, value_mm: 1140, tolerance_mm: 5}
+    skid_length:        {parts: ['frame_skid_[lr]'], axis: y, value_mm: 480, tolerance_mm: 2}
+    skid_outer_width:   {parts: ['frame_skid_[lr]'], axis: x, value_mm: 477, tolerance_mm: 2}   # 間隔 460 ＋ 径 17
   rotation_directions: {r1: cw, r2: ccw, r3: cw, r4: ccw, r5: cw, r6: ccw}   # #3b PX4 Hexa-X
   top_heights:                                            # #4
     canopy_top: {parts: ['.*'], value_mm: 615, tolerance_mm: 5}   # 足〜上の白い六角形（マストなし）
@@ -21,11 +23,11 @@ checks:
     tolerance_mm: 2
   propeller_clearance: {min_neighbour_gap_mm: 23, vertical_margin_mm: 2}   # #6
   ground_contact:                                         # #7
-    feet: ['frame_leg_(fl|fr|rl|rr)']   # 足の管の下端が接地点（赤い筒は Z 60〜120 の目印）
-    count: 4
+    feet: ['frame_skid_[lr]']   # 前後の横棒が接地する
+    count: 2
     tolerance_mm: 0.5
     origin_height_mm: 440
   names:                                                  # #8
     required: ['rotor_r[1-6]_spin', 'collision_.*', 'center_of_mass', 'drone_root']
-    counts: {'rotor_r[1-6]_spin': 6, 'collision_.*': 12}
+    counts: {'rotor_r[1-6]_spin': 6, 'collision_.*': 14}
   triangles: {max_visual: 30000}                          # #9

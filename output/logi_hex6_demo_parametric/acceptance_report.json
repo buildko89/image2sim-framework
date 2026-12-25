@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "created_at": "2026-12-25T04:36:41.093498+00:00",
+  "created_at": "2026-12-25T09:32:33.612655+00:00",
   "subject_id": "logi_hex6_demo",
   "glb": "output/logi_hex6_demo_parametric/logi_hex6_demo.glb",
   "status": "PASS",
@@ -47,6 +47,18 @@
       "pass": true,
       "parts": 6
     },
+    "3_skid_length": {
+      "expected": "480 ± 2",
+      "actual": 480.0,
+      "pass": true,
+      "parts": 2
+    },
+    "3_skid_outer_width": {
+      "expected": "477 ± 2",
+      "actual": 477.0,
+      "pass": true,
+      "parts": 2
+    },
     "3b_rotation_directions": {
       "expected": {
         "r1": "cw",
@@ -68,15 +80,15 @@
     },
     "4_shell_top": {
       "expected": "530 ± 5",
-      "actual": 530.05,
+      "actual": 530.0,
       "pass": true,
       "parts": 1
     },
     "4_overall_with_mast": {
       "expected": "1530 ± 5",
-      "actual": 1530.05,
+      "actual": 1530.0,
       "pass": true,
-      "parts": 133
+      "parts": 141
     },
     "5_payload_box": {
       "expected": {
@@ -94,7 +106,7 @@
           335.0,
           240.0
         ],
-        "bottom_above_ground_mm": 50.05
+        "bottom_above_ground_mm": 50.0
       },
       "pass": true
     },
@@ -123,18 +135,16 @@
     },
     "7_ground_contact": {
       "expected": {
-        "feet": 4,
+        "feet": 2,
         "level_tolerance_mm": 0.5,
         "origin_height_mm": 440
       },
       "actual": {
         "feet_above_lowest_point_mm": {
-          "frame_leg_fl": 0.0,
-          "frame_leg_fr": 0.0,
-          "frame_leg_rl": 0.0,
-          "frame_leg_rr": 0.0
+          "frame_skid_l": 0.0,
+          "frame_skid_r": 0.0
         },
-        "origin_height_mm": 440.05
+        "origin_height_mm": 440.0
       },
       "pass": true
     },
@@ -149,14 +159,14 @@
         ],
         "counts": {
           "rotor_r[1-6]_spin": 6,
-          "collision_.*": 12
+          "collision_.*": 14
         }
       },
       "actual": {
         "missing": [],
         "counts": {
           "rotor_r[1-6]_spin": 6,
-          "collision_.*": 12
+          "collision_.*": 14
         }
       },
       "pass": true
@@ -164,8 +174,8 @@
     "9_triangles": {
       "expected": "<= 30000",
       "actual": {
-        "visual": 16240,
-        "collision": 144
+        "visual": 18392,
+        "collision": 168
       },
       "pass": true
     },

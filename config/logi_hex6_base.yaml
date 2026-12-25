@@ -193,20 +193,29 @@ landing:
 structure:
   enabled: true
   show_grooves: false
-  # 脚 4 本: φ17 × 480、上端 (±100, ±68, Z462) → 接地 (±230, ±68, Z0)。左右に 15.7° 開く
-  #   中点 = (±165, ±68, Z231) → 原点基準 Z = 231 − 440 = −209。傾けると下端の角が
-  #   8.5 × sin15.7° = 2.3 mm 地面にもぐるので、2.3 mm 上げて −206.7
+  # ★ 2026-12-25: 脚の先に前後の横棒（スキッド）を付けた。カタログ写真（飛行中・下から）にあり、
+  #   採寸に使った屋外の写真では草に隠れていた。接地するのは横棒で、脚の下端は横棒の中心（Z8.5）につなぐ。
+  # 横棒 2 本: φ17 × 480（室内の上からの写真で約 480）、X=±230（間隔 460）、前後は中央
+  # 脚 4 本: φ17 × 480、下端 (±230, ±68, Z8.5) → 上端 (±100, ±68, Z470.6)。左右に 15.7° 開く
+  #   中点の Z = 8.5 + 240 × cos15.7° = 239.55 → 原点基準 −200.45。x = 230 − 240 × sin15.7° = 165.06
   #   円柱は既定で Z 軸向き。Y 軸まわりに回して上端を内側へ倒す（右の脚は −15.7°、左は +15.7°）
-  # 赤い筒: φ30 × 60、Z=90（接地から）の位置、脚と同じ傾き → x = 230 − 130 × 90/462 = 204.7
+  # 赤いライト（尾灯）: 38 × 20 × 75、脚の Z=90 の所に、前の脚は前側・後ろの脚は後ろ側へ 50 離して留める
+  #   （写真採寸。以前は「赤い筒」として脚に巻いていた）。黒い留め具でつなぐ
   members:
-  - {id: leg_fr, shape: cylinder, profile: leg, material: carbon, dimensions_mm: [17.0, 17.0, 480.0], location_mm: [165.0, 68.0, -206.7], rotation_deg: [0.0, -15.7, 0.0]}
-  - {id: leg_rr, shape: cylinder, profile: leg, material: carbon, dimensions_mm: [17.0, 17.0, 480.0], location_mm: [165.0, -68.0, -206.7], rotation_deg: [0.0, -15.7, 0.0]}
-  - {id: leg_fl, shape: cylinder, profile: leg, material: carbon, dimensions_mm: [17.0, 17.0, 480.0], location_mm: [-165.0, 68.0, -206.7], rotation_deg: [0.0, 15.7, 0.0]}
-  - {id: leg_rl, shape: cylinder, profile: leg, material: carbon, dimensions_mm: [17.0, 17.0, 480.0], location_mm: [-165.0, -68.0, -206.7], rotation_deg: [0.0, 15.7, 0.0]}
-  - {id: leg_marker_fr, shape: cylinder, profile: foot, collision: false, material: red, dimensions_mm: [30.0, 30.0, 60.0], location_mm: [204.7, 68.0, -350.0], rotation_deg: [0.0, -15.7, 0.0]}
-  - {id: leg_marker_rr, shape: cylinder, profile: foot, collision: false, material: red, dimensions_mm: [30.0, 30.0, 60.0], location_mm: [204.7, -68.0, -350.0], rotation_deg: [0.0, -15.7, 0.0]}
-  - {id: leg_marker_fl, shape: cylinder, profile: foot, collision: false, material: red, dimensions_mm: [30.0, 30.0, 60.0], location_mm: [-204.7, 68.0, -350.0], rotation_deg: [0.0, 15.7, 0.0]}
-  - {id: leg_marker_rl, shape: cylinder, profile: foot, collision: false, material: red, dimensions_mm: [30.0, 30.0, 60.0], location_mm: [-204.7, -68.0, -350.0], rotation_deg: [0.0, 15.7, 0.0]}
+  - {id: skid_r, shape: cylinder, profile: skid, material: carbon, dimensions_mm: [17.0, 480.0, 17.0], location_mm: [230.0, 0.0, -431.5]}
+  - {id: skid_l, shape: cylinder, profile: skid, material: carbon, dimensions_mm: [17.0, 480.0, 17.0], location_mm: [-230.0, 0.0, -431.5]}
+  - {id: leg_fr, shape: cylinder, profile: leg, material: carbon, dimensions_mm: [17.0, 17.0, 480.0], location_mm: [165.06, 68.0, -200.45], rotation_deg: [0.0, -15.7, 0.0]}
+  - {id: leg_clamp_fr, shape: rounded_box, profile: foot, collision: false, material: dark, bevel_mm: 2.0, dimensions_mm: [23.0, 46.0, 16.0], location_mm: [207.1, 79.0, -350.0], rotation_deg: [0.0, -15.7, 0.0]}
+  - {id: leg_light_fr, shape: rounded_box, profile: foot, collision: false, material: red, bevel_mm: 8.0, dimensions_mm: [38.0, 20.0, 75.0], location_mm: [207.1, 110.0, -350.0], rotation_deg: [0.0, -15.7, 0.0]}
+  - {id: leg_fl, shape: cylinder, profile: leg, material: carbon, dimensions_mm: [17.0, 17.0, 480.0], location_mm: [-165.06, 68.0, -200.45], rotation_deg: [0.0, 15.7, 0.0]}
+  - {id: leg_clamp_fl, shape: rounded_box, profile: foot, collision: false, material: dark, bevel_mm: 2.0, dimensions_mm: [23.0, 46.0, 16.0], location_mm: [-207.1, 79.0, -350.0], rotation_deg: [0.0, 15.7, 0.0]}
+  - {id: leg_light_fl, shape: rounded_box, profile: foot, collision: false, material: red, bevel_mm: 8.0, dimensions_mm: [38.0, 20.0, 75.0], location_mm: [-207.1, 110.0, -350.0], rotation_deg: [0.0, 15.7, 0.0]}
+  - {id: leg_rr, shape: cylinder, profile: leg, material: carbon, dimensions_mm: [17.0, 17.0, 480.0], location_mm: [165.06, -68.0, -200.45], rotation_deg: [0.0, -15.7, 0.0]}
+  - {id: leg_clamp_rr, shape: rounded_box, profile: foot, collision: false, material: dark, bevel_mm: 2.0, dimensions_mm: [23.0, 46.0, 16.0], location_mm: [207.1, -79.0, -350.0], rotation_deg: [0.0, -15.7, 0.0]}
+  - {id: leg_light_rr, shape: rounded_box, profile: foot, collision: false, material: red, bevel_mm: 8.0, dimensions_mm: [38.0, 20.0, 75.0], location_mm: [207.1, -110.0, -350.0], rotation_deg: [0.0, -15.7, 0.0]}
+  - {id: leg_rl, shape: cylinder, profile: leg, material: carbon, dimensions_mm: [17.0, 17.0, 480.0], location_mm: [-165.06, -68.0, -200.45], rotation_deg: [0.0, 15.7, 0.0]}
+  - {id: leg_clamp_rl, shape: rounded_box, profile: foot, collision: false, material: dark, bevel_mm: 2.0, dimensions_mm: [23.0, 46.0, 16.0], location_mm: [-207.1, -79.0, -350.0], rotation_deg: [0.0, 15.7, 0.0]}
+  - {id: leg_light_rl, shape: rounded_box, profile: foot, collision: false, material: red, bevel_mm: 8.0, dimensions_mm: [38.0, 20.0, 75.0], location_mm: [-207.1, -110.0, -350.0], rotation_deg: [0.0, 15.7, 0.0]}
 
 equipment:
   boxes:
