@@ -33,20 +33,12 @@ flowchart LR
 bash aircraft_agent/af.sh build aircraft_agent/examples/demo_quad45.yaml     # 見本（出力は input/aircraft/demo_quad45/。git に入らない）
 ```
 
-## 入れ方
+## 入れ方・使い方
 
-```bash
-git clone https://github.com/buildko89/image2sim-framework.git && cd image2sim-framework
-python -m venv .venv                                        # Python 3.12 以上
-.venv/bin/pip install numpy pillow pyyaml                   # Windows は .venv\Scripts\pip
-bash aircraft_agent/af.sh install                           # どのフォルダからでも「機体を作って」で動くようになる
-bash aircraft_agent/af.sh doctor
-```
+**[手順書](docs/manual.md)** — 準備、作る、直す、PX4 で飛ばす、困ったとき（Windows・Linux）。
 
 - **clone は main にしておく**（別のブランチに切り替えると、スキルが呼ぶ道具も切り替わる）
 - `skill/SKILL.md`・`agents/` を直したとき、置き場を変えたときは、`af install` をやり直す
-- Blender・Godot の場所が見つからないときは、環境変数 `BLENDER`・`GODOT_BIN` か、`~/.config/hakoniwa/blender_bin`・`godot_bin`（1 行に実行ファイルの場所）に書く
-- Linux の Blender は、[公式の配布](https://download.blender.org/release/Blender5.2/) の `linux-x64.tar.xz` を展開して使う。`/usr/local/bin/blender-5*/` にあれば自動で見つける
 
 ## 飛ばす（`af fly`）
 
@@ -64,8 +56,6 @@ bash aircraft_agent/af.sh doctor
 - 質量は、電池・モータ・プロペラのほかを、部品の表面積で割り振った見積り。同じ形の 2 機体で、手で合わせたモデルと比べると、ロール・ピッチの慣性は 3〜15 %、ヨーは 13〜43 % 大きい
 - 元のリポジトリは変えない。PX4 に足すエアフレーム（10094）は、終わると元に戻す
 - PX4 は同時に 1 つしか動かせない。動いていれば、止めずに断る
-
-必要なもの: リポジトリの `.venv`（[README](../README.md) のとおり）、Blender 5.2、Godot 4.7 mono（`af godot` だけ）。
 
 - **頼み方**: [docs/how_to_ask.md](docs/how_to_ask.md)
 - 指示の正本: [skill/SKILL.md](skill/SKILL.md)
