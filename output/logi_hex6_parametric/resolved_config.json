@@ -186,7 +186,7 @@
       0.0
     ],
     "center_of_mass_source": "estimated",
-    "mass_g": 14000.0,
+    "mass_g": 12800.0,
     "inertia_kg_m2": null,
     "inertia_source": "pending"
   },
