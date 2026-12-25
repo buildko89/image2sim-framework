@@ -9,16 +9,16 @@ sources:                 # 資料。photo は view（front / back / left / right
   # s2: {type: url, ref: "https://…"}
   # s3: {type: photo, ref: front.jpg, view: front}
 
-facts:                   # kind: measured 実測 / official 公式 / photo 写真採寸 / derived 計算 / assumed 仮置き（note に理由）
+facts:                   # kind: measured 実測 / official 公式 / cad CAD / photo 写真採寸 / derived 計算 / estimated 資料が推定とする値 / assumed 仮置き（note に理由）
   rotor_count: {value: 4, from: s1, kind: official}
   # wheelbase_mm: {value: 450, from: s1, kind: official}
   # propeller_diameter_mm: {value: 10, unit: in, from: s1, kind: official}
   # height_mm: {value: 180, from: s1, kind: official, top: propeller}
 
 look:
-  body_shape: rounded_box    # rounded_box / lofted（卵形） / bulged_box / dome_shell（底が平らで上が丸い）
+  body_shape: rounded_box    # rounded_box / lofted（卵形） / bulged_box / dome_shell（底が平らで上が丸い） / profile（断面を並べる） / custom（専用）
   arm_style: tapered         # tapered / tube
-  gear: skid                 # skid / legs / motor_legs（モータの下の脚） / none
+  gear: skid                 # skid / t_skid（支柱が左右 1 本） / legs / motor_legs（モータの下の脚） / none
   camera: none               # none / gimbal
   guard: false
   lights: false

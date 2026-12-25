@@ -66,7 +66,9 @@ def cmd_check(a) -> int:
         print(f"\n{'寸法':<26} {'値':>9}  決め方")
         for k, how in c.how.items():
             if k in c.dims:
-                print(f"{LABEL.get(k, k)[:24]:<24} {c.dims[k]:>9g}  {HOW[how]}")
+                print(f"{LABEL.get(k, k)[:24]:<24} {c.dims[k]:>9g}  {HOW[how] if how != "fact" else spec.KIND_NAMES[c.spec["facts"][k]["kind"]] if k in c.spec["facts"] else "資料"}")
+        if over := {**((c.spec.get("overrides") or {}).get("model") or {}), **({"parts": 1} if c.spec.get("parts") else {})}:
+            print(f"△ この表は overrides・parts で変えた分を含まない: {'・'.join(over)}")
         print("ロータ: " + ", ".join(f"{r['id']}({r['x']:g}, {r['y']:g}) {r['dir']}{f' M{r["px4"]}' if r['px4'] else ''}" for r in c.rotors))
     print("\n" + ("OK。af plan へ進める" if ok else "まだ進めない"))
     return 0 if ok else 1

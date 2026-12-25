@@ -100,6 +100,26 @@ class CheckTests(unittest.TestCase):
         self.assertTrue(c.ok)
         self.has(c.warnings, "折りたたみ")
 
+    def test_heights_from_the_source_are_kept(self):
+        # 力試し②の機体: 全高は胴体の上面まで、アームは胴体の下のほう。いちばん外はモータ
+        c = spec.check(make({"arm_style": "tube"}, rotor_count=6, wheelbase_mm=1070, frame_width_mm=1140, motor_diameter_mm=70, motor_height_mm=30,
+                            height_mm={"value": 615, "top": "body"}, body_width_mm=340, body_height_mm=145, arm_width_mm=20,
+                            arm_height_mm=490, propeller_plane_mm=540, gear_pipe_mm=17))
+        self.assertTrue(c.ok, c.errors)
+        self.assertEqual((c.dims["arm_center_mm"], c.dims["propeller_plane_mm"], c.dims["pipe_mm"], c.dims["body_clearance_mm"]), (490, 540, 17, 470))
+        self.assertLess(c.dims["mount_mm"], 70)
+
+    def test_contradicting_heights_are_reported(self):
+        base = dict(rotor_count=4, wheelbase_mm=350, propeller_diameter_mm=239, height_mm={"value": 196, "top": "propeller"}, motor_height_mm=25, body_height_mm=75,
+                    body_clearance_mm=100, arm_height_mm=125)
+        self.has(spec.check(make(**base, motor_top_mm=165)).warnings, "空く")       # 力試し①の資料の食い違い
+        self.has(spec.check(make(**base, motor_top_mm=192)).errors, "低い")
+        self.has(spec.check(make(**base, motor_top_mm=165, propeller_plane_mm=172)).errors, "合わない")
+
+    def test_small_photo_values_have_a_small_tolerance(self):
+        self.assertEqual(spec.tolerance({"kind": "photo"}, 25), 5)
+        self.assertEqual(spec.tolerance({"kind": "photo"}, 400), 20)
+
     def test_unknown_names_are_caught(self):
         self.has(spec.check(make(rotor_count=4, wheel_base=350)).errors, "知らない名前")
         self.has(spec.check(make({"gear": "wheels"}, rotor_count=4, wheelbase_mm=350)).errors, "look.gear")
@@ -115,7 +135,7 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(checks["rotor_radius"]["value_mm"], 175)
 
     def test_generated_config_is_accepted_by_the_generator(self):
-        for look in ({"gear": "skid", "camera": "gimbal"}, {"gear": "legs", "arm_style": "tube"}, {"gear": "motor_legs", "guard": True},
+        for look in ({"gear": "skid", "camera": "gimbal"}, {"gear": "legs", "arm_style": "tube"}, {"gear": "t_skid", "mount_shape": "round", "colors": {"arm": "#1a6fd0"}}, {"gear": "motor_legs", "guard": True},
                      {"gear": "none", "body_shape": "lofted", "lights": True}):
             with self.subTest(look), tempfile.TemporaryDirectory() as d:
                 s = make(look, rotor_count=6, wheelbase_mm=800, propeller_diameter_mm=330)

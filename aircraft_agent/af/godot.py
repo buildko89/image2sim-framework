@@ -69,6 +69,7 @@ def scene_text(c: Checked, model_id: str, glb: Path, plain: bool) -> str:
         "NAMES": ", ".join(f'"rotor_{r["id"]}_spin"' for r in rot),
         "DIRS": ", ".join("1" if r["dir"] == "ccw" else "-1" for r in rot),
         "STEPS": str(9 if gimbal and not plain else 8),
+        "SHADOW": f"{size * 6:.4g}",
         "FAR": f"{max(100.0, size * 40):.4g}", "NEAR": f"{min(0.05, size * 0.05):.4g}",
     }
     text = (HOME / "templates/godot" / ("plain_viz.tscn" if plain else "hakoniwa_viz.tscn")).read_text(encoding="utf-8")

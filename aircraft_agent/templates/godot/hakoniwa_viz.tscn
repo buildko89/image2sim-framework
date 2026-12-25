@@ -46,6 +46,7 @@ environment = SubResource("Env")
 transform = Transform3D(0.768221, -0.504536, 0.394055, 0, 0.615534, 0.78811, -0.640184, -0.605443, 0.472866, 0, 6, 0)
 shadow_enabled = true
 light_energy = 0.8
+directional_shadow_max_distance = {{SHADOW}}
 
 [node name="Ground" type="MeshInstance3D" parent="."]
 mesh = SubResource("Mesh_ground")

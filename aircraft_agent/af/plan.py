@@ -103,7 +103,8 @@ def model_config(c: Checked, p: Paths) -> dict[str, Any]:
         "body": {"shape": look["body_shape"], "material": col["body"],
                  "width_mm": bw, "length_mm": bl, "height_mm": bh, "center_z_mm": z(d["body_center_mm"])},
         "motor_mount": {"enabled": True, "dimensions_mm": [d["mount_mm"], d["mount_mm"], d["mount_height_mm"]],
-                        "center_z_mm": z(d["arm_center_mm"]), "bevel_mm": _r(0.15 * d["mount_height_mm"]), "material": col["arm"]},
+                        "center_z_mm": z(d["arm_center_mm"]), "bevel_mm": _r(0.15 * d["mount_height_mm"]), "material": col["arm"],
+                        "shape": look["mount_shape"]},
         "motor": {"housing_diameter_mm": d["motor_diameter_mm"], "housing_height_mm": d["motor_height_mm"],
                   "center_z_mm": z(d["motor_center_mm"]), "shaft_diameter_mm": _r(max(1.0, 0.18 * d["motor_diameter_mm"])),
                   # 軸はプロペラ面から下へ伸びる。モータの上面に少し入れて、すき間をなくす
@@ -120,7 +121,7 @@ def model_config(c: Checked, p: Paths) -> dict[str, Any]:
         "structure": {"enabled": False, "show_grooves": False, "members": []},
         "equipment": {"struts": [], "boxes": [], "cameras": []},
         "lights": [],
-        "physics": {"center_of_mass_mm": [0.0, 0.0, 0.0], "center_of_mass_source": "estimated",
+        "physics": {"center_of_mass_mm": [0.0, 0.0, z(d.get("center_of_mass_height_mm", origin))], "center_of_mass_source": "estimated",
                     "mass_g": _r(d["mass_kg"] * 1000) if "mass_kg" in d else None, "inertia_source": "pending"},
         "output": {"directory": rel(p.out), "blend": f"{p.id}.blend", "glb": f"{p.id}.glb", "render_resolution": 640,
                    "render_views_follow_front_axis": True, "render_iso": True, "recalculate_normals": True},
@@ -158,12 +159,16 @@ def model_config(c: Checked, p: Paths) -> dict[str, Any]:
     # 脚。支柱の上の端は、どの胴体の形でも中に入る高さ（中心より少し下）まで差し込む
     gw, gl, top = d["gear_width_mm"], d["gear_length_mm"], z(d["body_center_mm"] - 0.15 * bh)
     members, struts = cfg["structure"]["members"], cfg["equipment"]["struts"]
-    if look["gear"] == "skid":
+    if look["gear"] in ("skid", "t_skid"):
         cfg["structure"]["enabled"] = True
         for side, sx in (("r", 1), ("l", -1)):
             x = _r(sx * (gw - pipe) / 2)
             members.append({"id": f"skid_{side}", "shape": "cylinder", "profile": "skid", "material": col["gear"],
                             "dimensions_mm": [pipe, pipe, gl], "location_mm": [x, 0.0, z(pipe / 2)], "rotation_deg": [90.0, 0.0, 0.0]})
+            if look["gear"] == "t_skid":
+                struts.append({"id": f"skid_strut_{side}", "part_type": "skid_strut", "material": col["gear"], "diameter_mm": _r(1.3 * pipe),
+                               "start_mm": [_r(sx * 0.3 * bw), 0.0, top], "end_mm": [x, 0.0, z(pipe / 2)]})
+                continue
             for end, sy in (("f", 1), ("r", -1)):
                 struts.append({"id": f"skid_strut_{end}{side}", "part_type": "skid_strut", "material": col["gear"],
                                "diameter_mm": _r(0.9 * pipe), "start_mm": [_r(sx * 0.28 * bw), _r(sy * 0.28 * bl), top],
@@ -227,6 +232,9 @@ def model_config(c: Checked, p: Paths) -> dict[str, Any]:
                                       "size_mm": [s, s, _r(0.3 * s)], "bevel_mm": _r(0.08 * s),
                                       "location_mm": [r["x"], r["y"], z(d["arm_center_mm"] - d["mount_height_mm"] / 2)]})
 
+    used = {m["material"] for m in members + struts} | {cfg[k].get("material") for k in ("body", "motor", "motor_mount", "arm")} | {cfg["arm"].get("solid_material")}
+    cfg["materials"] = sorted(m for m in used if m and m.startswith("#"))
+
     # 生成器の自己検査で使う寸法（資料の値だけ）
     cfg["measurements"] = {}
     for name in ("body_width_mm", "body_length_mm", "body_height_mm"):
@@ -254,21 +262,23 @@ def acceptance(c: Checked, p: Paths) -> dict[str, Any]:
                                      "tolerance_mm": tolerance(facts["motor_positions_mm"], 0.0)}
     if item("propeller_diameter_mm"):
         checks["propeller_diameter"] = item("propeller_diameter_mm")
-    mounts = [r"motor_mount_r\d+"]
-    feet = {"skid": [r"frame_skid_[lr]"], "legs": [r"frame_foot_.*"], "motor_legs": [r"foot_r\d+"], "none": ["body_core"]}[look["gear"]]
+    mounts = [r"motor_mount_r\d+", r"motor_r\d+"]
+    feet = {"skid": [r"frame_skid_[lr]"], "t_skid": [r"frame_skid_[lr]"], "legs": [r"frame_foot_.*"], "motor_legs": [r"foot_r\d+"], "none": ["body_core"]}[look["gear"]]
     ext = {
         "frame_width": item("frame_width_mm", parts=mounts, axis="x"), "frame_length": item("frame_length_mm", parts=mounts, axis="y"),
         "body_width": item("body_width_mm", parts=["body_core"], axis="x"), "body_length": item("body_length_mm", parts=["body_core"], axis="y"),
         "body_height": item("body_height_mm", parts=["body_core"], axis="z"),
         "arm_thickness": item("arm_thickness_mm", parts=["arm_r1"], axis="z"),
         "motor_diameter": item("motor_diameter_mm", parts=["motor_r1"], axis="x"), "motor_height": item("motor_height_mm", parts=["motor_r1"], axis="z"),
-        "gear_width": item("gear_width_mm", parts=feet, axis="x") if look["gear"] in ("skid", "legs") else None,
-        "gear_length": item("gear_length_mm", parts=feet, axis="y") if look["gear"] in ("skid", "legs") else None,
+        "gear_width": item("gear_width_mm", parts=feet, axis="x") if look["gear"] in ("skid", "t_skid", "legs") else None,
+        "gear_length": item("gear_length_mm", parts=feet, axis="y") if look["gear"] in ("skid", "t_skid", "legs") else None,
     }
     checks["extents"] = {k: v for k, v in ext.items() if v}
     top = facts.get("height_mm", {}).get("top")
     if item("height_mm"):
         checks["top_heights"] = {"height": item("height_mm", parts=[r"rotor_r\d+_.*"] if top == "propeller" else ["body_.*"])}
+    if item("motor_top_mm"):
+        checks.setdefault("top_heights", {})["motor_top"] = item("motor_top_mm", parts=[r"motor_r\d+"])
     if item("body_clearance_mm") and look["gear"] != "none":
         checks["bottom_heights"] = {"body_clearance": item("body_clearance_mm", parts=["body_core"])}
     # ここから下は寸法ではなく、組み立てとして正しいか
@@ -279,9 +289,9 @@ def acceptance(c: Checked, p: Paths) -> dict[str, Any]:
         checks["propeller_clearance"]["ignore_parts"] = [r"guard_r\d+.*"]   # ガードは guard_clearance で見る
     if look["camera"] == "gimbal":
         checks["gimbal_sweep"] = {"node": "gimbal_pitch", "axis": "X", "range_deg": [-90, 30],
-                                  "static_parts": [r"equipment_gimbal_mount"], "min_gap_mm": 1.0, "min_ground_mm": 5.0}
+                                  "static_parts": [r"equipment_gimbal_mount", "body_core"], "min_gap_mm": 1.0, "min_ground_mm": 5.0}
     checks["stack_contacts"] = [["motor_mount_{r}", "motor_{r}"], ["motor_{r}", "motor_{r}_shaft"], ["motor_{r}_shaft", "rotor_{r}_hub"]]
-    checks["ground_contact"] = {"feet": feet, "count": {"skid": 2, "legs": 4, "motor_legs": len(rot), "none": 1}[look["gear"]],
+    checks["ground_contact"] = {"feet": feet, "count": {"skid": 2, "t_skid": 2, "legs": 4, "motor_legs": len(rot), "none": 1}[look["gear"]],
                                 "tolerance_mm": 0.5, "origin_height_mm": _r(c.dims["body_center_mm"])}
     spins = r"rotor_r\d+_spin"
     checks["names"] = {"required": [spins, "body_core", "collision_.*", "center_of_mass", "drone_root",

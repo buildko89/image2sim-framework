@@ -321,6 +321,13 @@ def make_material(
     return material
 
 
+def hex_material(code: str) -> bpy.types.Material:
+    """"#rrggbb"（画面で見る色）から材質を作る。"""
+    channels = [int(code[i:i + 2], 16) / 255.0 for i in (1, 3, 5)]
+    linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+    return make_material(f"色{code}", (*linear, 1.0), metallic=0.05, roughness=0.4)
+
+
 def assign_material(obj: bpy.types.Object, material: bpy.types.Material) -> None:
     if obj.type == "MESH":
         obj.data.materials.append(material)
@@ -359,6 +366,7 @@ def create_rounded_box(
     collection: bpy.types.Collection,
     material: bpy.types.Material,
     parent: bpy.types.Object,
+    segments: int = 4,
 ) -> bpy.types.Object:
     bpy.ops.mesh.primitive_cube_add(size=1.0, location=location)
     obj = bpy.context.object
@@ -369,7 +377,7 @@ def create_rounded_box(
     if bevel > 0:
         modifier = obj.modifiers.new(name="寸法ベベル", type="BEVEL")
         modifier.width = bevel
-        modifier.segments = 4
+        modifier.segments = segments
         modifier.limit_method = "ANGLE"
         bpy.ops.object.modifier_apply(modifier=modifier.name)
     move_to_collection(obj, collection)
@@ -2639,6 +2647,9 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
         "carbon": carbon_tube, "pyro": pyro_body, "translucent": translucent_white,
         "orange": orange, "copper": copper,
     }
+    # ★ 2026-12-25: 任意の色（`materials: ["#rrggbb"]`）。書いた機体だけ
+    for code in config.get("materials") or []:
+        material_lookup[code] = hex_material(code)
 
     root = create_empty("drone_root", (0.0, 0.0, 0.0), visual, None, size=0.01)
     add_scene_metadata(root, config)
@@ -2661,7 +2672,7 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
         custom_module = custom_parts.load(config)
         custom_context = custom_parts.Context(
             config, collections.body, material_lookup, root,
-            {"box": create_rounded_box, "rod": create_cylinder_between},
+            {"box": create_rounded_box, "rod": create_cylinder_between, "color": hex_material},
         )
         if hasattr(custom_module, "build_parts"):
             custom_module.build_parts(custom_context)
@@ -3109,15 +3120,23 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
             if support_axis == "y":
                 mount_dimensions[0], mount_dimensions[1] = mount_dimensions[1], mount_dimensions[0]
             mount_mat = material_lookup.get(str(motor_mount.get("material", "aluminum")), aluminum)
-            mount_obj = create_rounded_box(
-                f"motor_mount_{rotor_id}",
-                tuple(mount_dimensions),
-                (motor_xy.x, motor_xy.y, per_rotor_mm(motor_mount, "center_z_mm", rotor_id)),
-                mm(motor_mount.get("bevel_mm", 3.0)),
-                rotor_collection,
-                mount_mat,
-                root,
-            )
+            mount_location = (motor_xy.x, motor_xy.y, per_rotor_mm(motor_mount, "center_z_mm", rotor_id))
+            if motor_mount.get("shape") == "round":
+                # ★ 2026-12-25: 丸い台（直径 = dimensions_mm の 1 つ目、高さ = 3 つ目）
+                mount_obj = create_cylinder(
+                    f"motor_mount_{rotor_id}", mount_dimensions[0] / 2.0, mount_dimensions[2], mount_location,
+                    rotor_collection, mount_mat, root,
+                )
+            else:
+                mount_obj = create_rounded_box(
+                    f"motor_mount_{rotor_id}",
+                    tuple(mount_dimensions),
+                    mount_location,
+                    mm(motor_mount.get("bevel_mm", 3.0)),
+                    rotor_collection,
+                    mount_mat,
+                    root,
+                )
             mount_obj["part_type"] = "motor_bracket"
             if "rotation_deg_by_rotor" in motor_mount and rotor_id in motor_mount["rotation_deg_by_rotor"]:
                 mount_obj.rotation_euler = tuple(math.radians(v) for v in motor_mount["rotation_deg_by_rotor"][rotor_id])

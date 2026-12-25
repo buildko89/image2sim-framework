@@ -15,10 +15,13 @@ import yaml
 
 from .util import HOME, REPO, AfError
 
+KIND_NAMES = {"measured": "実測", "official": "公式", "cad": "CAD", "derived": "計算", "estimated": "資料の推定", "photo": "写真", "assumed": "仮置き"}
 KINDS = {  # 種類: 照合の許容差（mm, 割合）。大きいほうを使う。None は照合しない
     "measured": (2.0, 0.0),
     "official": (2.0, 0.005),
     "derived": (5.0, 0.01),
+    "cad": (1.0, 0.003),
+    "estimated": (10.0, 0.05),
     "photo": (10.0, 0.05),
     "assumed": None,
 }
@@ -41,6 +44,8 @@ FACTS = {
     "body_clearance_mm": "接地面〜胴体の下",
     "arm_width_mm": "アームの幅", "arm_thickness_mm": "アームの厚さ",
     "motor_diameter_mm": "モータの直径", "motor_height_mm": "モータの高さ",
+    "arm_height_mm": "接地面〜アームの中心", "motor_top_mm": "接地面〜モータの上面", "propeller_plane_mm": "接地面〜プロペラの面",
+    "hub_height_mm": "プロペラのハブの厚さ", "gear_pipe_mm": "脚の管の直径", "center_of_mass_height_mm": "接地面〜重心",
     "gear_width_mm": "脚の左右の外幅", "gear_length_mm": "脚の前後の長さ",
     "mass_kg": "重さ（means に、電池・荷物を含むか）",
 }
@@ -49,8 +54,9 @@ COLORS = ("white", "dark", "black", "aluminum", "carbon", "yellow", "red", "oran
 LOOK = {
     "body_shape": ("rounded_box", BODY_SHAPES),
     "arm_style": ("tapered", ("tapered", "tube")),
-    "gear": ("skid", ("skid", "legs", "motor_legs", "none")),
+    "gear": ("skid", ("skid", "t_skid", "legs", "motor_legs", "none")),
     "camera": ("none", ("none", "gimbal")),
+    "mount_shape": ("box", ("box", "round")),
     "guard": (False, (True, False)),
     "lights": (False, (True, False)),
 }
@@ -93,7 +99,10 @@ def tolerance(fact: dict[str, Any], value: float) -> float | None:
     if "tolerance_mm" in fact:
         return float(fact["tolerance_mm"])
     rule = KINDS[fact["kind"]]
-    return None if rule is None else max(rule[0], abs(value) * rule[1])
+    if rule is None:
+        return None
+    tol = max(rule[0], abs(value) * rule[1])
+    return min(tol, 0.2 * abs(value)) if fact["kind"] in ("photo", "estimated") else tol       # 小さい部品で甘くなりすぎないように
 
 
 def check(spec: dict[str, Any]) -> Checked:
@@ -158,6 +167,10 @@ def _check_form(c: Checked) -> None:
         c.questions.append("全高は、どこまでの高さか（height_mm.top: プロペラの上端なら propeller、胴体の上面なら body）")
     if facts.get("mass_kg") and not facts["mass_kg"].get("means"):
         c.warnings.append("mass_kg.means がない（電池・荷物を含む重さか）。報告に書く")
+    elif facts.get("mass_kg") and "電池" not in facts["mass_kg"]["means"]:
+        c.warnings.append("mass_kg に電池を含むかが分からない。飛行の計算に使う前に、飛ぶときの重さに直す")
+    for x in s.get("conflicts") or []:
+        c.warnings.append(f"使わなかった資料の値: {x}")
     look = dict(s.get("look") or {})
     colors = dict(look.pop("colors", None) or {})
     look.pop("note", None)
@@ -178,8 +191,8 @@ def _check_form(c: Checked) -> None:
         elif v not in LOOK[k][1]:
             c.errors.append(f"look.{k} は {' / '.join(map(str, LOOK[k][1]))}")
     for k, v in colors.items():
-        if k not in LOOK_COLORS or v not in COLORS:
-            c.errors.append(f"look.colors.{k}: {v} は使えない（部位 {' / '.join(LOOK_COLORS)}、色 {' / '.join(COLORS)}）")
+        if k not in LOOK_COLORS or not (v in COLORS or re.fullmatch(r"#[0-9a-fA-F]{6}", str(v))):
+            c.errors.append(f"look.colors.{k}: {v} は使えない（部位 {' / '.join(LOOK_COLORS)}、色 {' / '.join(COLORS)} か \"#rrggbb\"）")
     c.look = {k: look.get(k, d) for k, (d, _) in LOOK.items()}
     c.look["colors"] = {**LOOK_COLORS, **colors}
     c.look["body_sections"] = sections
@@ -333,7 +346,9 @@ def _dims(c: Checked, facts: dict[str, Any]) -> None:
     d["mount_mm"], how["mount_mm"] = round(1.5 * md, 2), "guess"
     if fw:
         m = fw - span("x")
-        if 0.8 * md <= m <= 4 * md:
+        if 0.8 * md <= m <= 1.15 * md:
+            d["mount_mm"], how["mount_mm"] = round(0.85 * md, 2), "guess"       # いちばん外はモータ
+        elif 0.8 * md <= m <= 4 * md:
             d["mount_mm"], how["mount_mm"] = round(m, 2), "calc"
         else:
             c.errors.append(f"全幅 {fw:g} とモータ中心間 {span('x'):.1f} の差が {m:.1f} で、モータ（φ{md:g}）と合わない。"
@@ -343,10 +358,17 @@ def _dims(c: Checked, facts: dict[str, Any]) -> None:
     bh = put("body_height_mm", 0.38 * bw)
     aw = put("arm_width_mm", (0.09 if n <= 4 else 0.045) * size)
     at = put("arm_thickness_mm", aw if c.look["arm_style"] == "tube" else 0.6 * aw)
-    d["mount_height_mm"], how["mount_height_mm"] = round(1.3 * at, 2), "guess"
+    given = {k: _num(facts, k) for k in ("arm_height_mm", "motor_top_mm", "propeller_plane_mm")}
+    mount_h = 1.3 * at
+    if given["arm_height_mm"] and given["motor_top_mm"]:
+        mount_h = 2 * (given["motor_top_mm"] - mh - given["arm_height_mm"])      # モータ台がアームとモータの間を埋める
+        if mount_h < 0.5 * at:
+            c.errors.append(f"モータの上面 {given['motor_top_mm']:g} − モータの高さ {mh:g} が、アームの中心 {given['arm_height_mm']:g} に近すぎる")
+            return
+    d["mount_height_mm"], how["mount_height_mm"] = round(mount_h, 2), "guess"
 
     # 高さ: アームの中心 → モータ台 → モータ → ハブ（上端 = プロペラの上端）
-    hub = max(3.0, 0.06 * D)
+    hub = put("hub_height_mm", min(max(3.0, 0.06 * D), 14.0))
     stack = d["mount_height_mm"] / 2 + mh + 1.25 * hub
     no_gear = c.look["gear"] == "none"
     clear = 0.0 if no_gear else _num(facts, "body_clearance_mm")
@@ -359,22 +381,45 @@ def _dims(c: Checked, facts: dict[str, Any]) -> None:
     else:
         how["height_mm"] = "guess" if facts["height_mm"]["kind"] == "assumed" else "fact"
     d["height_mm"] = round(H, 2)
+    # プロペラ面・アームは、資料の値 → 全高・ほかの部品からの順に決める
+    plane, motor_top = given["propeller_plane_mm"], given["motor_top_mm"]
+    if plane is None and top == "propeller":
+        plane = H - hub / 2
+    if given["arm_height_mm"]:
+        arm_z = given["arm_height_mm"]
+    elif motor_top:
+        arm_z = motor_top - mh - d["mount_height_mm"] / 2
+    elif plane is not None:
+        arm_z = plane + hub / 2 - stack
+    else:
+        arm_z = H - bh / 2
+    motor_center = motor_top - mh / 2 if motor_top else arm_z + d["mount_height_mm"] / 2 + mh / 2
+    if plane is None:
+        plane = motor_center + mh / 2 + 0.75 * hub
     if top == "body":
         body_z = H - bh / 2
-        arm_z = body_z
     else:
-        arm_z = H - stack
         body_z = arm_z if clear is None else clear + bh / 2
+    gap = plane - hub / 2 - motor_center - mh / 2
+    if gap < 0:
+        c.errors.append(f"プロペラのハブの下（{plane - hub / 2:.1f}）が、モータの上面（{motor_center + mh / 2:.1f}）より低い。高さの値を見直す")
+    elif gap > max(hub, 0.4 * mh):
+        c.warnings.append(f"モータの上面とプロペラのハブの間が {gap:.0f} mm 空く。全高・アーム・モータの高さの資料が食い違っていないか")
+    if top == "propeller" and "height_mm" in facts and abs(plane + hub / 2 - H) > max(5.0, 0.5 * hub):
+        c.errors.append(f"全高 {H:g} と、プロペラ面 {plane:g} ＋ハブの半分 {hub / 2:g} が合わない（ハブの厚さは hub_height_mm）")
     if clear is not None and top == "body" and abs(body_z - bh / 2 - clear) > 5:
         c.errors.append(f"全高 {H:g} − 胴体の高さ {bh:g} が、胴体の下のすき間 {clear:g} と合わない")
     d["body_center_mm"], d["arm_center_mm"] = round(body_z, 2), round(arm_z, 2)
     d["body_clearance_mm"] = round(body_z - bh / 2, 2)
     how["body_clearance_mm"] = "fact" if _num(facts, "body_clearance_mm") is not None else "calc"
     d["hub_mm"] = round(hub, 2)
-    d["motor_center_mm"] = round(arm_z + d["mount_height_mm"] / 2 + mh / 2, 2)
-    d["propeller_plane_mm"] = round(arm_z + stack - hub / 2, 2)
-    pipe = max(3.0, 0.028 * size)
-    d["pipe_mm"] = round(pipe, 2)
+    d["motor_center_mm"] = round(motor_center, 2)
+    for k, v in (("arm_height_mm", arm_z), ("motor_top_mm", motor_center + mh / 2), ("propeller_plane_mm", plane)):
+        put(k, v, "calc")
+    pipe = put("gear_pipe_mm", max(3.0, 0.028 * size))
+    d["pipe_mm"] = pipe
+    if "center_of_mass_height_mm" in facts:
+        put("center_of_mass_height_mm", 0.0)
     put("gear_width_mm", max(1.0 * bw, 0.5 * size))
     put("gear_length_mm", max(1.0 * bl, 0.5 * size))
     if "mass_kg" in facts:
@@ -396,7 +441,7 @@ def _consistency(c: Checked, facts: dict[str, Any]) -> None:
             "length": max(r["y"] for r in rot) - min(r["y"] for r in rot)}
     pairs = []
     for axis, s in span.items():
-        pairs += [(f"motor_span_{axis}_mm", s), (f"frame_{axis}_mm", s + d["mount_mm"]),
+        pairs += [(f"motor_span_{axis}_mm", s), (f"frame_{axis}_mm", s + max(d["mount_mm"], d["motor_diameter_mm"])),
                   (f"total_{axis}_mm", s + d["propeller_diameter_mm"])]
     pairs.append(("wheelbase_mm", d["wheelbase_mm"]))
     for name, calc in pairs:

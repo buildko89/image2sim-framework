@@ -26,8 +26,8 @@ def _panel(img: Image.Image, label: str, size: int) -> Image.Image:
 
 
 def _brighten(img: Image.Image) -> Image.Image:
-    # 生成器の絵は暗い灰色の背景で沈むので、形が読めるように明るさを広げる
-    return ImageOps.autocontrast(img.convert("RGB"), cutoff=0.2)
+    # 生成器の絵は暗いので、色合いを変えずに明るさを広げる（色の最終確認は godot.png で行う）
+    return ImageOps.autocontrast(img.convert("RGB"), cutoff=0.2, preserve_tone=True)
 
 
 def render_sheet(renders: Path, out: Path, extra: dict[str, Path] | None = None, size: int = 480) -> Path:
