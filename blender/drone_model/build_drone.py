@@ -2466,12 +2466,32 @@ def look_at(camera: bpy.types.Object, target: Vector) -> None:
     camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
 
 
+def recalculate_normals(objects: Iterable[bpy.types.Object]) -> None:
+    """面の向きを外向きにそろえる（`output.recalculate_normals: true` の機体だけ）。
+
+    ★ 2026-12-25: bulged_box の前後のふたと、円弧ガードの面が裏返しで、Godot では消えて穴に見える。
+      部品の関数を直すと既存機体（hula など）の出力が変わるため、選んだ機体だけ最後にそろえる。
+    """
+    import bmesh
+    for mesh in {obj.data for obj in objects}:
+        bm = bmesh.new()
+        bm.from_mesh(mesh)
+        # すでに正しい部品には触らない（折れた支柱のように面を共有する部品は、そろえ直すと崩れる）
+        consistent = all(e.is_contiguous for e in bm.edges if len(e.link_faces) == 2)
+        if not consistent or bm.calc_volume(signed=True) <= 0.0:
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            bm.to_mesh(mesh)
+        bm.free()
+        mesh.update()
+
+
 def render_views(
     visual: bpy.types.Collection,
     cameras: bpy.types.Collection,
     output_dir: Path,
     resolution: int,
     nose_axis: str | None = None,
+    iso: bool = False,
 ) -> dict[str, str]:
     objects = mesh_objects(visual)
     minimum, maximum = world_bounds(objects)
@@ -2491,6 +2511,9 @@ def render_views(
     #   既定を変えると、機首が +Y の既存機体（mars_hex6 など）の生成物が変わるため、選んだ機体だけ。
     if nose_axis == "+Y":
         directions["front"], directions["back"] = directions["back"], directions["front"]
+    # ★ 2026-12-25: `output.render_iso: true` の機体だけ、右前・斜め上からの絵（iso.png）も作る。
+    if iso:
+        directions["iso"] = Vector((0.55, 0.75 if nose_axis == "+Y" else -0.75, 0.42)).normalized()
     scene = bpy.context.scene
     scene.render.resolution_x = resolution
     scene.render.resolution_y = resolution
@@ -3762,12 +3785,15 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
 
     output_cfg = config["output"]
     output_dir.mkdir(parents=True, exist_ok=True)
+    if output_cfg.get("recalculate_normals"):
+        recalculate_normals(mesh_objects(visual))
     render_views(
         visual, cameras, output_dir, int(output_cfg["render_resolution"]),
         nose_axis=(
             str(config.get("coordinate_system", {}).get("front_axis", ""))
             if output_cfg.get("render_views_follow_front_axis") else None
         ),
+        iso=bool(output_cfg.get("render_iso", False)),
     )
     export_glb(output_dir / output_cfg["glb"], (visual, anchors, collision))
     report_path = output_dir / output_cfg["build_report"]
