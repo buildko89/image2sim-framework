@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "created_at": "2026-12-25T04:32:07.994056+00:00",
+  "created_at": "2026-12-25T04:36:40.638944+00:00",
   "status": "PASS",
   "dimensions_provisional": true,
   "checks": {
@@ -77,10 +77,10 @@
       },
       "actual": {
         "CAMERAS": 0,
-        "MODEL_VISUAL": 134,
         "ANCHORS": 8,
+        "REF_PHOTOS": 0,
         "COLLISION": 12,
-        "REF_PHOTOS": 0
+        "MODEL_VISUAL": 134
       },
       "pass": true
     },
