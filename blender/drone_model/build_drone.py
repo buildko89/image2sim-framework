@@ -2653,6 +2653,19 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
     com["anchor_type"] = "center_of_mass"
     com["source"] = str(physics.get("center_of_mass_source", "placeholder"))
 
+    # ★ 2026-12-25: 機体ごとの専用部品（`custom_parts` を書いた機体だけ）
+    custom_module = custom_context = None
+    if config.get("custom_parts"):
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import custom_parts
+        custom_module = custom_parts.load(config)
+        custom_context = custom_parts.Context(
+            config, collections.body, material_lookup, root,
+            {"box": create_rounded_box, "rod": create_cylinder_between},
+        )
+        if hasattr(custom_module, "build_parts"):
+            custom_module.build_parts(custom_context)
+
     body = config["body"]
     body_shape = str(body.get("shape", "lofted"))
     body_material = material_lookup.get(str(body.get("material", "dark")), dark)
@@ -2687,6 +2700,15 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         from dome_shell import create_dome_shell_body
         body_obj = create_dome_shell_body("body_core", body, collections.body, body_material, root, material_lookup)
+    elif body_shape == "profile":
+        # ★ 2026-12-25: 断面を並べてつなぐ汎用の殻（aircraft_agent）。別ファイル・この分岐のときだけ読み込む
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from profile_shell import create_profile_body
+        body_obj = create_profile_body("body_core", body, collections.body, body_material, root)
+    elif body_shape == "custom" and custom_module:
+        body_obj = custom_module.build_body(custom_context)
+        if body_obj.name != "body_core":
+            raise ValueError("build_body は body_core という名前の部品を返してください。")
     else:
         raise ValueError(f"未対応のbody.shapeです: {body_shape}")
     body_obj["part_type"] = "body"

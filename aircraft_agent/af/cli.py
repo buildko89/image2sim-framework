@@ -73,9 +73,9 @@ def cmd_check(a) -> int:
 
 
 def cmd_plan(a) -> int:
-    c, _, _ = load(a.target)
+    c, _, spec_file = load(a.target)
     need_ok(c)
-    for f in plan.write(c, a.force):
+    for f in plan.write(c, a.force, spec_file.parent):
         print(f"書いた: {rel(f)}")
     return 0
 
@@ -89,9 +89,9 @@ def _words_in_files(files: list[Path], words: list[str]) -> list[str]:
 
 
 def cmd_build(a) -> int:
-    c, p, _ = load(a.target)
+    c, p, spec_file = load(a.target)
     need_ok(c)
-    files = plan.write(c)                       # 諸元表と設定がずれたまま作らない
+    files = plan.write(c, folder=spec_file.parent)                       # 諸元表と設定がずれたまま作らない
     blender = find_blender()
     if not blender:
         raise AfError("Blender 5.2 が見つからない（環境変数 BLENDER に実行ファイルを書く）")

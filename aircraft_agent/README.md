@@ -3,7 +3,7 @@
 AI エージェントに機体の情報・寸法・URL・写真を渡すと、Blender ファイル（`.blend`）と Godot 用のアセット（GLB・確認用シーン）を作る仕組み。
 モデルを作るのは、このリポジトリの `scripts/drone_model/`・`blender/drone_model/`。ここにはエージェントへの指示と、つなぐ道具 `af` を置く。
 
-> 開発中（P1: 通しの骨組み）。作れるのは 3〜8 発のマルチロータで、形は既存の部品の組み合わせまで。
+> 開発中。作れるのは 3〜8 発のマルチロータ。胴体は、写真の輪郭に合わせて断面を並べる殻か、既存の部品で作る。
 
 ```mermaid
 flowchart LR
@@ -26,11 +26,11 @@ flowchart LR
 `af` は、Bash なら `bash aircraft_agent/af.sh`、PowerShell なら `aircraft_agent\af.cmd`。`<id>` の代わりに諸元表の場所も書ける。
 
 ```bash
-bash aircraft_agent/af.sh build aircraft_agent/examples/demo_quad35.yaml     # 見本（出力は input/aircraft/demo_quad35/。git に入らない）
+bash aircraft_agent/af.sh build aircraft_agent/examples/demo_quad45.yaml     # 見本（出力は input/aircraft/demo_quad45/。git に入らない）
 ```
 
 必要なもの: リポジトリの `.venv`（[README](../README.md) のとおり）、Blender 5.2、Godot 4.7 mono（`af godot` だけ）。
 
 - 指示の正本: [skill/SKILL.md](skill/SKILL.md)
 - 諸元表の書き方: [docs/aircraft_yaml.md](docs/aircraft_yaml.md)
-- 試験: `python -m unittest aircraft_agent.tests.test_af`
+- 試験: `python -m unittest aircraft_agent.tests.test_af`（1 秒）、`python aircraft_agent/tests/regress.py`（生成器を変えたとき。既存の機体を Blender で作り直し、保存してある出力と比べる）

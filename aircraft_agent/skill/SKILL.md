@@ -10,7 +10,7 @@ description: ドローンなどの機体の 3D モデルを作る・直すため
 
 - 道具: Bash なら `bash "{{HOME}}/af.sh"`、PowerShell なら `& "{{HOME}}/af.cmd"`（以下 `af`）
 - 諸元表の書き方の全部: `{{HOME}}/docs/aircraft_yaml.md`（書く前に読む）
-- 見本: `{{HOME}}/examples/demo_quad35.yaml`
+- 見本: `{{HOME}}/examples/demo_quad45.yaml`
 - 作れるのは 3〜8 発のマルチロータ。固定翼・VTOL・ヘリは作れないので、作り始めずにそう伝える
 - 正本は image2sim-framework の諸元表と設定。`.blend` を手で直しても、作り直すと消える
 
@@ -51,7 +51,13 @@ description: ドローンなどの機体の 3D モデルを作る・直すため
 | 組み立て | 部品の浮き・めり込み・穴 |
 | 色 | 写真と合うか |
 
-3. 違えば諸元表（`facts`・`look`）を直す。それで足りない部品や形は `overrides.model` に書く。**検査を通すために基準のほうを緩めない。**
+3. 違えば諸元表を直す。**形は上から順に試す**:
+   1. `look` の決まった形
+   2. 胴体の輪郭が合わない → `body_shape: profile` で断面を並べる。上と横の写真から、前後 5〜8 か所の幅・上面・下面を読む
+   3. 箱・棒などの部品を足す → `overrides.model`
+   4. それでも作れない形だけ → `parts`（専用の Python）
+
+   **検査を通すために基準のほうを緩めない。**
 4. 直しは 8 回まで。それでも合わなければ止めて、何が合わないかを報告する。既存の部品では作れない形なら、その部分を具体的に書く。
 
 `af plan` が作った `config/` のファイルは直接直さない（直すと、次から止まる）。`blender/drone_model/build_drone.py` は、頼まれずに変えない。

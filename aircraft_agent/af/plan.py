@@ -46,6 +46,11 @@ class Paths:
         return REPO / f"config/acceptance/{self.id}.yaml" if self.publish else self.private / "acceptance.yaml"
 
     @property
+    def parts(self) -> Path:
+        """専用部品のスクリプト。公開機体は、諸元表と同じフォルダのものを config/ に写す。"""
+        return REPO / f"config/aircraft/{self.id}_parts.py" if self.publish else self.private / "parts_built.py"
+
+    @property
     def out(self) -> Path:
         return REPO / f"output/{self.id}_parametric" if self.publish else self.private / "output"
 
@@ -106,7 +111,7 @@ def model_config(c: Checked, p: Paths) -> dict[str, Any]:
                   "material": col["motor"]},
         "propeller": {"diameter_mm": D, "hub_diameter_mm": _r(max(4.0, 0.09 * D)), "hub_height_mm": hub,
                       "blade_count": d["blade_count"], "blade_root_width_mm": _r(0.092 * D), "blade_tip_width_mm": _r(0.05 * D),
-                      "blade_thickness_mm": _r(max(0.8, 0.0105 * D)), "blade_root_radius_mm": _r(0.055 * D),
+                      "blade_thickness_mm": _r(max(0.8, 0.0105 * D)), "blade_root_radius_mm": _r(0.35 * max(4.0, 0.09 * D)),
                       "center_z_mm": z(d["propeller_plane_mm"]),
                       "directions": {r["id"]: r["dir"] for r in rot},
                       "direction_source": "px4_default" if all(r["px4"] for r in rot) else "assumed"},
@@ -133,6 +138,11 @@ def model_config(c: Checked, p: Paths) -> dict[str, Any]:
         cfg["body"]["dome_shell"] = {
             "plan_exponent": 3.2, "plan_segments": 72, "front_width_ratio": 0.92, "bottom_ratio": 0.88,
             "belt_height_mm": _r(0.3 * bh), "corner_steps": 4, "dome_power": 0.55, "top_flat_ratio": 0.3, "dome_steps": 12}
+
+    elif look["body_shape"] == "profile":
+        cfg["body"]["sections"] = look["body_sections"]
+    if c.spec.get("parts"):
+        cfg["custom_parts"] = {"script": rel(p.parts), "params": c.spec["parts"].get("params") or {}}
 
     # アーム: 付け根は胴体の中から
     radius = min(math.hypot(r["x"], r["y"]) for r in rot)
@@ -194,6 +204,8 @@ def model_config(c: Checked, p: Paths) -> dict[str, Any]:
             *({"id": f"gimbal_yoke_{k}", "part_type": "gimbal", "material": "dark", "bevel_mm": _r(0.02 * s),
                "dimensions_mm": [_r(0.09 * s), _r(0.4 * s), _r(under - pivot + 0.15 * s)],
                "location_mm": [_r(sx * (w / 2 + 0.1 * s)), y, z((under + pivot - 0.15 * s) / 2)]} for k, sx in (("r", 1), ("l", -1)))]
+        struts.append({"id": "gimbal_axle", "part_type": "gimbal", "material": "dark", "diameter_mm": _r(0.12 * s),
+                       "start_mm": [_r(-w / 2 - 0.1 * s), y, z(pivot)], "end_mm": [_r(w / 2 + 0.1 * s), y, z(pivot)]})
         cfg["equipment"]["cameras"].append(
             {"id": "main", "pivot_name": "gimbal_pitch", "location_mm": [0.0, y, z(pivot)], "shape": "rounded_box",
              "housing_dimensions_mm": [w, _r(s), _r(0.95 * s)], "bevel_mm": _r(0.13 * s), "aim_vector": [0.0, 1.0, 0.0],
@@ -276,6 +288,7 @@ def acceptance(c: Checked, p: Paths) -> dict[str, Any]:
                                     *(["gimbal_pitch"] if look["camera"] == "gimbal" else [])], "counts": {spins: len(rot)}}
     checks["triangles"] = {"max_visual": 20000 if len(rot) <= 4 else 30000}
     checks["surfaces"] = {"ignore_parts": []}
+    checks["connected"] = {"root": "body_core", "tolerance_mm": 0.3}
     spec = {"subject_id": p.id, "glb": rel(p.glb), "rotors": ids, "checks": checks}
     return merge(spec, (c.spec.get("overrides") or {}).get("acceptance") or {})
 
@@ -292,6 +305,8 @@ def public_spec(spec: dict[str, Any]) -> dict[str, Any]:
     look = {k: v for k, v in (spec.get("look") or {}).items() if k != "note"}
     if look:
         out["look"] = look
+    if spec.get("parts"):
+        out["parts"] = {**spec["parts"], "script": f"{spec['id']}_parts.py"}
     if spec.get("overrides"):
         out["overrides"] = spec["overrides"]
     return out
@@ -303,7 +318,10 @@ class _Dumper(yaml.SafeDumper):
 
 
 def _text(data: dict[str, Any], note: str) -> str:
-    body = yaml.dump(data, Dumper=_Dumper, allow_unicode=True, sort_keys=False, width=140, default_flow_style=None)
+    return _marked(yaml.dump(data, Dumper=_Dumper, allow_unicode=True, sort_keys=False, width=140, default_flow_style=None), note)
+
+
+def _marked(body: str, note: str) -> str:
     return f"{MARK}\n# {note}\n# 中身の指紋: {sha256(body.encode())[:16]}\n{body}"
 
 
@@ -320,12 +338,18 @@ def _writable(path: Path) -> str | None:
     return None
 
 
-def write(c: Checked, force: bool = False) -> list[Path]:
+def write(c: Checked, force: bool = False, folder: Path | None = None) -> list[Path]:
+    """folder: 諸元表のあるフォルダ（parts.script を探す。既定は input/aircraft/<id>）。"""
     p = paths(c.spec)
     files = [(p.model, _text(model_config(c, p), f"{p.id} の生成用の設定。Z は推定重心（接地面から {c.dims['body_center_mm']:g} mm）が 0")),
              (p.acceptance, _text(acceptance(c, p), f"{p.id} の受け入れ基準。寸法の基準は資料にある値だけ"))]
     if p.public_spec:
         files.append((p.public_spec, _text(public_spec(c.spec), f"{p.id} の諸元表（公開用の写し）")))
+    if c.spec.get("parts"):
+        src = (folder or p.private) / c.spec["parts"]["script"]
+        if not src.is_file():
+            raise AfError(f"parts.script がない: {src}")
+        files.append((p.parts, _marked(src.read_text(encoding="utf-8").replace("\r\n", "\n"), f"{p.id} の専用部品（{src.name} の写し）")))
     blocked = [f"{rel(f)}: {why}" for f, _ in files if (why := _writable(f))]
     if blocked and not force:
         raise AfError("上書きしない:\n  " + "\n  ".join(blocked))

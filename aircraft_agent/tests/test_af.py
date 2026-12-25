@@ -22,7 +22,7 @@ from af import plan, spec  # noqa: E402
 from af.util import AfError  # noqa: E402
 from scripts.drone_model.run_build import load_model_config, validate_and_resolve  # noqa: E402
 
-DEMO = yaml.safe_load((HOME / "examples/demo_quad35.yaml").read_text(encoding="utf-8"))
+DEMO = yaml.safe_load((HOME / "examples/demo_quad45.yaml").read_text(encoding="utf-8"))
 
 
 def make(look=None, publish=False, **facts):
@@ -125,6 +125,22 @@ class PlanTests(unittest.TestCase):
                 self.assertEqual(cfg["derived"]["rotor_count"], 6)
                 self.assertAlmostEqual(math.hypot(*cfg["derived"]["motor_positions_mm"]["r2"][:2]), 400, places=2)
 
+    def test_profile_body_fills_the_given_size_and_catches_bad_sections(self):
+        sys.path.insert(0, str(HOME.parent / "blender/drone_model"))
+        from profile_shell import rings
+
+        body = {"sections": DEMO["look"]["body_sections"], "width_mm": 150, "length_mm": 280, "height_mm": 80}
+        pts = [p for r in rings(body) for p in r]
+        for axis, size in enumerate((150, 280, 80)):
+            v = [p[axis] for p in pts]
+            self.assertAlmostEqual(max(v) - min(v), size, places=2)
+            if axis != 1:
+                self.assertAlmostEqual(max(v) + min(v), 0, places=2)
+        good = DEMO["look"]["body_sections"]
+        for bad in (good[1:], good[::-1], [{**good[0], "top": 0.1}, *good[1:]], [{**good[0], "widht": 1}, *good[1:]]):
+            c = spec.check(make({"body_shape": "profile", "body_sections": bad}, rotor_count=4, wheelbase_mm=450))
+            self.assertTrue(any("body_sections" in e for e in c.errors), bad)
+
     def test_public_copy_drops_references_and_notes(self):
         s = make(rotor_count=4, wheelbase_mm={"value": 350, "note": "secret-note", "means": "secret-means"})
         s.update(title="secret-title", assumed=["secret-assumed"], look={"note": "secret-look"})
@@ -144,12 +160,28 @@ class PlanTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, mock.patch.object(plan, "REPO", Path(d)):
             s = copy.deepcopy(DEMO)
             c = spec.check(s)
-            model = plan.write(c)[0]
-            plan.write(c)                                           # 作ったままなら何度でも書ける
+            model = plan.write(c, folder=HOME / "examples")[0]
+            plan.write(c, folder=HOME / "examples")                 # 作ったままなら何度でも書ける
             model.write_text(model.read_text(encoding="utf-8") + "extra: 1\n", encoding="utf-8")
             with self.assertRaisesRegex(AfError, "手で直されている"):
-                plan.write(c)
-            plan.write(c, force=True)
+                plan.write(c, folder=HOME / "examples")
+            plan.write(c, force=True, folder=HOME / "examples")
+
+
+class ConnectedCheckTests(unittest.TestCase):
+    def test_floating_parts_are_found(self):
+        import numpy as np
+
+        sys.path.insert(0, str(HOME.parent / "scripts/drone_model"))
+        from check_acceptance import check_connected
+
+        corners = np.array([[x, y, z] for x in (0, 1) for y in (0, 1) for z in (0, 1)], dtype=float)
+        faces = np.array([[0, 1, 3], [0, 3, 2], [4, 6, 7], [4, 7, 5], [0, 4, 5], [0, 5, 1], [2, 3, 7], [2, 7, 6], [0, 2, 6], [0, 6, 4], [1, 5, 7], [1, 7, 3]])
+        box = lambda size, at: corners * size + np.array(at)  # noqa: E731
+        parts = {"body_core": box(10, (0, 0, 0)), "on_top": box(4, (3, 3, 10)), "on_that": box(2, (4, 4, 13.5)),
+                 "inside": box(2, (4, 4, 4)), "through": box((2, 30, 2), (4, -10, 4)), "floating": box(2, (4, 4, 17))}
+        m = mock.Mock(vertices=parts, faces={n: faces for n in parts})
+        self.assertEqual(check_connected(m, {})["actual"]["floating"], ["floating"])
 
 
 class SurfaceCheckTests(unittest.TestCase):

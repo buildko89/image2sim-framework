@@ -1,31 +1,34 @@
-# 見本。機体B（shell_quad35）の元の寸法表だけから作る。通しの確認に使うので、公開の置き場には書かない（publish: false）。
-#   af build aircraft_agent/examples/demo_quad35.yaml
-id: demo_quad35
+# 見本（架空の機体）。断面を並べた胴体と、専用の部品を使う。publish: false なので、出力は input/aircraft/demo_quad45/（git に入らない）。
+#   af build aircraft_agent/examples/demo_quad45.yaml
+id: demo_quad45
 kind: multirotor
 publish: false
 
 sources:
-  s1: {type: file, ref: 機体作成プラン §5.2}
+  s1: {type: user, ref: 見本のための架空の寸法}
 
 facts:
   rotor_count: {value: 4, from: s1, kind: official}
   rotor_layout: {value: x, from: s1, kind: official}
-  wheelbase_mm: {value: 350, from: s1, kind: official}
-  frame_width_mm: {value: 289.5, from: s1, kind: official}
-  frame_length_mm: {value: 289.5, from: s1, kind: official}
-  height_mm: {value: 196, from: s1, kind: official, top: propeller}
-  propeller_diameter_mm: {value: 239, from: s1, kind: photo}
-  blade_count: {value: 2, from: s1, kind: photo}
-  body_width_mm: {value: 190, from: s1, kind: photo}
-  body_length_mm: {value: 200, from: s1, kind: photo}
-  body_height_mm: {value: 75, from: s1, kind: photo}
-  gear_width_mm: {value: 200, from: s1, kind: photo}
-  gear_length_mm: {value: 200, from: s1, kind: photo}
-  mass_kg: {value: 1.38, from: s1, kind: official, means: 電池・プロペラ込み}
+  wheelbase_mm: {value: 450, from: s1, kind: official}
+  propeller_diameter_mm: {value: 10, unit: in, from: s1, kind: official}
+  height_mm: {value: 210, from: s1, kind: official, top: propeller}
+  body_width_mm: {value: 150, from: s1, kind: photo}
+  body_length_mm: {value: 280, from: s1, kind: photo}
+  body_height_mm: {value: 80, from: s1, kind: photo}
+  mass_kg: {value: 1.6, from: s1, kind: official, means: 電池・プロペラ込み}
 
 look:
-  body_shape: dome_shell
+  body_shape: profile
+  body_sections:            # 後ろ（at: 0）から前（at: 1）へ。幅は全幅に対する比、高さは胴体の下端 0〜上端 1
+  - {at: 0.0, width: 0.45, bottom: 0.30, top: 0.62, round_top: 3, round_bottom: 3}
+  - {at: 0.15, width: 0.80, bottom: 0.10, top: 0.85, round_top: 3, round_bottom: 4}
+  - {at: 0.50, width: 1.00, bottom: 0.00, top: 1.00, round_top: 2.6, round_bottom: 5}
+  - {at: 0.80, width: 0.85, bottom: 0.05, top: 0.80, round_top: 2.4, round_bottom: 4}
+  - {at: 1.0, width: 0.40, bottom: 0.28, top: 0.50, round_top: 2.2, round_bottom: 3}
   gear: skid
   camera: gimbal
   lights: true
-  colors: {body: white, arm: white, gear: white}
+  colors: {body: white, arm: dark, gear: dark}
+
+parts: {script: demo_quad45_parts.py, params: {antenna_height_mm: 55}}

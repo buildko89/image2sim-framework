@@ -341,6 +341,87 @@ def check_surfaces(m: Model, spec: dict[str, Any]) -> dict[str, Any]:
     return _result("すべての部品の面が閉じて外向き", bad or "OK", not bad)
 
 
+def _edges_cross(a: np.ndarray, b: np.ndarray) -> bool:
+    """三角形の集まり a の辺が、b の三角形を貫くか。"""
+    for i in range(3):
+        o, d = a[:, i], a[:, (i + 1) % 3] - a[:, i]
+        e1, e2 = b[:, 1] - b[:, 0], b[:, 2] - b[:, 0]
+        for s in range(0, len(o), 256):
+            oo, dd = o[s:s + 256, None], d[s:s + 256, None]
+            h = np.cross(dd, e2[None])
+            det = (e1[None] * h).sum(-1)
+            inv = 1.0 / np.where(np.abs(det) < 1e-9, np.inf, det)
+            t0 = oo - b[None, :, 0]
+            u = (t0 * h).sum(-1) * inv
+            q = np.cross(t0, e1[None])
+            v, t = (dd * q).sum(-1) * inv, (e2[None] * q).sum(-1) * inv
+            if ((np.abs(det) >= 1e-9) & (u >= 0) & (v >= 0) & (u + v <= 1) & (t >= 0) & (t <= 1)).any():
+                return True
+    return False
+
+
+def _touches(points: np.ndarray, tri: np.ndarray, tol: float) -> bool:
+    """点のどれかが、三角形の面から tol 以内にあるか（面が重なって置かれた部品のため）。"""
+    a, e1, e2 = tri[:, 0], tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]
+    n = np.cross(e1, e2)
+    size = np.linalg.norm(n, axis=1)
+    keep = size > 1e-9
+    a, e1, e2, n, size = a[keep], e1[keep], e2[keep], n[keep], size[keep]
+    for s in range(0, len(points), 512):
+        w = points[s:s + 512, None] - a[None]
+        dist = np.abs((w * n[None]).sum(-1)) / size
+        u = (np.cross(w, e2[None]) * n[None]).sum(-1) / size**2
+        v = (np.cross(e1[None], w) * n[None]).sum(-1) / size**2
+        if ((dist <= tol) & (u >= -1e-6) & (v >= -1e-6) & (u + v <= 1 + 1e-6)).any():
+            return True
+    return False
+
+
+def _inside(point: np.ndarray, tri: np.ndarray) -> bool:
+    """点が閉じた面の中にあるか（立体角の合計）。"""
+    a, b, c = (tri[:, i] - point for i in range(3))
+    la, lb, lc = (np.linalg.norm(x, axis=1) for x in (a, b, c))
+    num = (a * np.cross(b, c)).sum(1)
+    den = la * lb * lc + (a * b).sum(1) * lc + (b * c).sum(1) * la + (c * a).sum(1) * lb
+    return abs(float(np.arctan2(num, den).sum())) > np.pi
+
+
+def check_connected(m: Model, spec: dict[str, Any]) -> dict[str, Any]:
+    """浮いた部品。接する・貫く・中に入っている部品どうしをつないで、胴体までたどれない部品を探す。"""
+    tol = float(spec.get("tolerance_mm", 0.3))
+    names = [n for n in m.vertices if not n.startswith("collision_")]
+    tris = {n: m.vertices[n][m.faces[n]] for n in names}
+    lo = {n: m.vertices[n].min(axis=0) - tol for n in names}
+    hi = {n: m.vertices[n].max(axis=0) + tol for n in names}
+
+    def joined(a: str, b: str) -> bool:
+        low, high = np.maximum(lo[a], lo[b]), np.minimum(hi[a], hi[b])
+        if (low > high).any():
+            return False
+        # 重なる範囲にある三角形だけを調べる
+        near = [t[((t.max(axis=1) >= low) & (t.min(axis=1) <= high)).all(axis=1)] for t in (tris[a], tris[b])]
+        if len(near[0]) and len(near[1]):
+            if _edges_cross(near[0], near[1]) or _edges_cross(near[1], near[0]):
+                return True
+            for i in (0, 1):
+                pts = np.unique(near[i].reshape(-1, 3), axis=0)
+                pts = pts[((pts >= low) & (pts <= high)).all(axis=1)]
+                if len(pts) and _touches(pts, near[1 - i], tol):
+                    return True
+        return _inside(m.vertices[a][0], tris[b]) or _inside(m.vertices[b][0], tris[a])
+
+    root = spec.get("root", "body_core")
+    reached, todo, rest = {root}, [root], set(names) - {root}
+    while todo:
+        cur = todo.pop()
+        found = {n for n in rest if joined(cur, n)}
+        rest -= found
+        reached |= found
+        todo += sorted(found)
+    floating = sorted(n for n in rest if not any(re.fullmatch(p, n) for p in spec.get("ignore_parts", [])))
+    return _result(f"全部品が {root} につながる", {"parts": len(names), "floating": floating or "none"}, not floating)
+
+
 def check_rights(m: Model, words: list[str]) -> dict[str, Any]:
     doc = m.document
     texts: list[str] = []
@@ -477,6 +558,8 @@ def run(spec: dict[str, Any], forbidden_words: list[str]) -> dict[str, Any]:
         checks["9_triangles"] = check_triangles(m, c["triangles"])
     if "surfaces" in c:
         checks["10_surfaces"] = check_surfaces(m, c["surfaces"] or {})
+    if "connected" in c:
+        checks["11_connected"] = check_connected(m, c["connected"] or {})
     checks["12_rights"] = check_rights(m, forbidden_words)
     return {
         "schema_version": "1.0",

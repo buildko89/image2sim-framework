@@ -6,13 +6,14 @@ from __future__ import annotations
 
 import math
 import re
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 import yaml
 
-from .util import HOME, AfError
+from .util import HOME, REPO, AfError
 
 KINDS = {  # 種類: 照合の許容差（mm, 割合）。大きいほうを使う。None は照合しない
     "measured": (2.0, 0.0),
@@ -43,7 +44,7 @@ FACTS = {
     "gear_width_mm": "脚の左右の外幅", "gear_length_mm": "脚の前後の長さ",
     "mass_kg": "重さ（means に、電池・荷物を含むか）",
 }
-BODY_SHAPES = ("rounded_box", "lofted", "bulged_box", "dome_shell")
+BODY_SHAPES = ("rounded_box", "lofted", "bulged_box", "dome_shell", "profile", "custom")
 COLORS = ("white", "dark", "black", "aluminum", "carbon", "yellow", "red", "orange", "electronics")
 LOOK = {
     "body_shape": ("rounded_box", BODY_SHAPES),
@@ -113,7 +114,7 @@ def check(spec: dict[str, Any]) -> Checked:
 
 def _check_form(c: Checked) -> None:
     s = c.spec
-    known = {"id", "kind", "publish", "purpose", "title", "sources", "facts", "conflicts", "look", "assumed", "overrides"}
+    known = {"id", "kind", "publish", "purpose", "title", "sources", "facts", "conflicts", "look", "parts", "assumed", "overrides"}
     for k in s.keys() - known:
         c.errors.append(f"知らない項目: {k}")
     if not re.fullmatch(r"[a-z][a-z0-9_]{2,40}", str(s.get("id", ""))):
@@ -160,6 +161,17 @@ def _check_form(c: Checked) -> None:
     look = dict(s.get("look") or {})
     colors = dict(look.pop("colors", None) or {})
     look.pop("note", None)
+    sections = look.pop("body_sections", None)
+    shape = look.get("body_shape")
+    if (shape == "profile") != bool(sections):
+        c.errors.append("look.body_sections は、body_shape: profile のときに（だけ）書く")
+    elif sections:
+        c.errors += _section_errors(sections)
+    script = (s.get("parts") or {}).get("script")
+    if s.get("parts") is not None and (not isinstance(script, str) or not re.fullmatch(r"\w+\.py", script) or s["parts"].keys() - {"script", "params"}):
+        c.errors.append("parts は {script: 諸元表と同じフォルダの .py の名前, params: {…}}")
+    if shape == "custom" and not script:
+        c.errors.append("body_shape: custom には parts.script（build_body を書いた .py）が要る")
     for k, v in look.items():
         if k not in LOOK:
             c.errors.append(f"look.{k} は知らない名前")
@@ -170,6 +182,22 @@ def _check_form(c: Checked) -> None:
             c.errors.append(f"look.colors.{k}: {v} は使えない（部位 {' / '.join(LOOK_COLORS)}、色 {' / '.join(COLORS)}）")
     c.look = {k: look.get(k, d) for k, (d, _) in LOOK.items()}
     c.look["colors"] = {**LOOK_COLORS, **colors}
+    c.look["body_sections"] = sections
+
+
+def _section_errors(sections: Any) -> list[str]:
+    folder = str(REPO / "blender/drone_model")
+    if folder not in sys.path:
+        sys.path.append(folder)
+    from profile_shell import DEFAULTS, KEYS, rings          # 生成器と同じ計算で確かめる
+    try:
+        for s in sections:
+            if s.keys() - {"at", *KEYS} or {"at", "width", "bottom", "top"} - s.keys():
+                return [f"look.body_sections: 項目は at・width・bottom・top（必須）と {'・'.join(DEFAULTS)}: {s}"]
+        rings({"sections": sections, "width_mm": 100, "length_mm": 100, "height_mm": 100})
+    except (ValueError, TypeError, AttributeError) as e:
+        return [f"look.body_sections: {e}"]
+    return []
 
 
 def _num(facts: dict[str, Any], name: str) -> float | None:
