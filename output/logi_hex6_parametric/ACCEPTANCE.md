@@ -2,7 +2,7 @@
 
 - 判定: **PASS**
 - GLB: `output/logi_hex6_parametric/logi_hex6.glb`
-- 実行: 2026-12-21T07:56:23.651053+00:00
+- 実行: 2026-12-25T00:53:26.838741+00:00
 
 | 項目 | 基準 | 実測 | 判定 |
 |---|---|---|---|
@@ -18,4 +18,4 @@
 | 7_ground_contact | {"feet": 4, "level_tolerance_mm": 0.5, "origin_height_mm": 440} | {"feet_above_lowest_point_mm": {"frame_leg_fl": 0.0, "frame_leg_fr": 0.0, "frame_leg_rl": 0.0, "frame_leg_rr": 0.0}, "origin_height_mm": 440.05} | PASS |
 | 8_node_names | {"required": ["rotor_r[1-6]_spin", "collision_.*", "center_of_mass", "drone_root"], "counts": {"rotor_r[1-6]_spin": 6, "collision_.*": 12}} | {"missing": [], "counts": {"rotor_r[1-6]_spin": 6, "collision_.*": 12}} | PASS |
 | 9_triangles | "<= 30000" | {"visual": 11060, "collision": 144} | PASS |
-| 12_rights | {"images": 0, "forbidden_words": "none", "words_checked": 7} | {"images": 0, "forbidden_words": "none"} | PASS |
+| 12_rights | {"images": 0, "forbidden_words": "none", "words_checked": 18} | {"images": 0, "forbidden_words": "none"} | PASS |

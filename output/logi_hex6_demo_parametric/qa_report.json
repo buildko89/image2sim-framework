@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "created_at": "2026-12-21T07:56:23.419038+00:00",
+  "created_at": "2026-12-25T00:53:26.473371+00:00",
   "status": "PASS",
   "dimensions_provisional": true,
   "checks": {
@@ -69,18 +69,18 @@
     },
     "collection_recursive_counts": {
       "expected": {
-        "MODEL_VISUAL": 124,
+        "MODEL_VISUAL": 134,
         "ANCHORS": 8,
         "COLLISION": 12,
         "CAMERAS": 0,
         "REF_PHOTOS": 0
       },
       "actual": {
-        "CAMERAS": 0,
-        "COLLISION": 12,
         "REF_PHOTOS": 0,
-        "ANCHORS": 8,
-        "MODEL_VISUAL": 124
+        "COLLISION": 12,
+        "CAMERAS": 0,
+        "MODEL_VISUAL": 134,
+        "ANCHORS": 8
       },
       "pass": true
     },
@@ -464,8 +464,8 @@
     },
     "overall_height": {
       "expected_mm": 1530.0,
-      "actual_mm": 1530.046105,
-      "error_mm": 0.0461049999998977,
+      "actual_mm": 1530.045986,
+      "error_mm": 0.04598600000008446,
       "tolerance_mm": 2.0,
       "pass": true
     },
@@ -474,14 +474,14 @@
         "wind_sensor_anchor": [
           0.0,
           0.0,
-          1042.0
+          1053.35
         ]
       },
       "actual_mm": {
         "wind_sensor_anchor": [
           0.0,
           0.0,
-          1042.000055
+          1053.349972
         ]
       },
       "tolerance_mm": 0.01,

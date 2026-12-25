@@ -101,14 +101,25 @@ class LogiHex6ConfigTests(unittest.TestCase):
         # 継承でリストが置き換わっても、base の荷物箱とカメラ本体が残っていること（I-11）
         box_ids = {item["id"] for item in equipment["boxes"]}
         self.assertTrue({"payload_box", "front_cam_body", "comm_box"} <= box_ids)
-        # 風況センサの上面＝全高（A20: 1,530）
-        sensors = [c for c in equipment["cylinders"] if c["part_type"] == "wind_sensor"]
-        tops = {c["location_mm"][2] + c["height_mm"] / 2.0 + ground for c in sensors}
-        self.assertEqual(tops, {config["measurements"]["overall_height_mm"]["value"]})
-        # 計測点の目印は横棒の上面（センサの下面）
+        # 風況センサの上面＝全高（A20: 1,530）、外形は 80 × 80 × 73.3
+        plates = [b for b in equipment["boxes"] if b["part_type"] == "wind_sensor_plate"]
+        self.assertEqual(len(plates), 4)
+        top = max(b["location_mm"][2] + b["dimensions_mm"][2] / 2.0 for b in plates)
+        bottom = min(b["location_mm"][2] - b["dimensions_mm"][2] / 2.0 for b in plates)
+        self.assertAlmostEqual(top + ground, config["measurements"]["overall_height_mm"]["value"])
+        self.assertAlmostEqual(top - bottom, 73.3)
+        self.assertEqual({max(b["dimensions_mm"][:2]) for b in plates}, {80.0})
+        # 計測点の目印は上下の板の中間
         anchor = next(a for a in config["anchors"] if a["id"] == "wind_sensor_anchor")
-        frame = next(b for b in equipment["boxes"] if b["id"] == "wind_sensor_frame")
-        self.assertAlmostEqual(anchor["location_mm"][2], frame["location_mm"][2] + frame["dimensions_mm"][2] / 2.0)
+        self.assertAlmostEqual(anchor["location_mm"][2], (top + bottom) / 2.0)
+        # マスト（φ22）の上端は受け口の中に入る
+        mast = next(c for c in equipment["cylinders"] if c["id"] == "mast")
+        socket = next(c for c in equipment["cylinders"] if c["id"] == "wind_sensor_socket")
+        self.assertEqual(mast["radius_mm"], 11.0)
+        mast_top = mast["location_mm"][2] + mast["height_mm"] / 2.0
+        self.assertGreater(mast_top, socket["location_mm"][2] - socket["height_mm"] / 2.0)
+        self.assertLess(mast_top, bottom)
+        self.assertAlmostEqual(socket["location_mm"][2] + socket["height_mm"] / 2.0, bottom)
         # 支柱 4 本の上端はカラー（Z=935）の高さ
         collar = next(c for c in equipment["cylinders"] if c["id"] == "mast_collar")
         strut_tops = {s["end_mm"][2] for s in equipment["struts"] if s["part_type"] == "mast_strut"}
