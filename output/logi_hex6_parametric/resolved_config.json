@@ -186,7 +186,7 @@
       0.0
     ],
     "center_of_mass_source": "estimated",
-    "mass_g": 9000.0,
+    "mass_g": 14000.0,
     "inertia_kg_m2": null,
     "inertia_source": "pending"
   },
@@ -249,9 +249,9 @@
       "source": "measured"
     },
     "mass_g": {
-      "value": 9000.0,
-      "source": "provisional",
-      "note": "荷物なし・バッテリ込み（Q-6 の仮置き）。最大離陸 14 kg"
+      "value": 14000.0,
+      "source": "measured",
+      "note": "機体のみ・バッテリ 2 個込み（Q-6・Q-12 の回答）。マスト・風況センサ・荷物箱と中身は含まない"
     }
   },
   "motor_mount": {

@@ -5,7 +5,8 @@
 #   機体 ID に社名・商標は入れない（命名ポリシー）。テクスチャ・ロゴも使わない。
 # ★ 座標: mars_hex6 と同じく **+Y が機首**（荷物箱の前面が +Y）、+X が右、+Z が上。
 #   原点は推定重心 = **接地面から 440 mm 上**。下の Z はすべて「接地面からの高さ − 440」。
-#     （重心の見積もり: 機体 9.0 kg @Z≈470、荷物箱 2.0 kg @Z≈170、マスト 0.4 kg @Z≈1,000 → Z≈436）
+#     （重心の見積もり: 機体 14.0 kg @Z≈475、荷物箱 2.0 kg @Z≈170、マスト 0.6 kg @Z≈1,000 → Z≈457。
+#      原点は 440 のまま。物理の重心は blend2mjcf が質量表から計算する）
 # ★ ロータは Hex-X（左右にアーム）。r1 = 右（+X）から反時計回りに r2 右前 … r6 右後。
 #   回転方向は PX4 標準の Hexa-X（6001_hexa_x の CA_ROTORn_KM の符号）を初期値にする。
 #   機体固有の値（実機の PX4 の設定）が分かったら `propeller.directions` だけ直す。
@@ -62,9 +63,9 @@ measurements:
     value: 535.0
     source: measured
   mass_g:
-    value: 9000.0
-    source: provisional
-    note: 荷物なし・バッテリ込み（Q-6 の仮置き）。最大離陸 14 kg
+    value: 14000.0
+    source: measured
+    note: 機体のみ・バッテリ 2 個込み（Q-6・Q-12 の回答）。マスト・風況センサ・荷物箱と中身は含まない
 
 layout:
   mode: radial
@@ -241,7 +242,7 @@ equipment:
 physics:
   center_of_mass_mm: [0.0, 0.0, 0.0]
   center_of_mass_source: estimated
-  mass_g: 9000.0
+  mass_g: 14000.0
   inertia_kg_m2: null
   inertia_source: pending
 

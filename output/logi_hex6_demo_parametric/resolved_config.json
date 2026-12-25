@@ -189,7 +189,7 @@
       0.0
     ],
     "center_of_mass_source": "estimated",
-    "mass_g": 9000.0,
+    "mass_g": 14000.0,
     "inertia_kg_m2": null,
     "inertia_source": "pending"
   },
@@ -252,9 +252,9 @@
       "source": "measured"
     },
     "mass_g": {
-      "value": 9000.0,
-      "source": "provisional",
-      "note": "荷物なし・バッテリ込み（Q-6 の仮置き）。最大離陸 14 kg"
+      "value": 14000.0,
+      "source": "measured",
+      "note": "機体のみ・バッテリ 2 個込み（Q-6・Q-12 の回答）。マスト・風況センサ・荷物箱と中身は含まない"
     }
   },
   "motor_mount": {
@@ -560,19 +560,67 @@
         "bevel_mm": 2.0
       },
       {
-        "id": "wind_sensor_frame",
-        "part_type": "wind_sensor",
+        "id": "wind_sensor_top_x",
+        "part_type": "wind_sensor_plate",
         "dimensions_mm": [
-          95.0,
-          95.0,
-          8.0
+          80.0,
+          18.0,
+          14.0
         ],
         "location_mm": [
           0.0,
           0.0,
-          1038.0
+          1083.0
         ],
-        "material": "aluminum",
+        "material": "black",
+        "bevel_mm": 2.0
+      },
+      {
+        "id": "wind_sensor_top_y",
+        "part_type": "wind_sensor_plate",
+        "dimensions_mm": [
+          18.0,
+          80.0,
+          13.6
+        ],
+        "location_mm": [
+          0.0,
+          0.0,
+          1083.0
+        ],
+        "material": "black",
+        "bevel_mm": 2.0
+      },
+      {
+        "id": "wind_sensor_bottom_x",
+        "part_type": "wind_sensor_plate",
+        "dimensions_mm": [
+          80.0,
+          18.0,
+          16.0
+        ],
+        "location_mm": [
+          0.0,
+          0.0,
+          1024.7
+        ],
+        "material": "black",
+        "bevel_mm": 2.0
+      },
+      {
+        "id": "wind_sensor_bottom_y",
+        "part_type": "wind_sensor_plate",
+        "dimensions_mm": [
+          18.0,
+          80.0,
+          15.6
+        ],
+        "location_mm": [
+          0.0,
+          0.0,
+          1024.7
+        ],
+        "material": "black",
         "bevel_mm": 2.0
       }
     ],
@@ -599,12 +647,12 @@
       {
         "id": "mast",
         "part_type": "sensor_mast",
-        "radius_mm": 14.0,
-        "height_mm": 959.0,
+        "radius_mm": 11.0,
+        "height_mm": 931.0,
         "location_mm": [
           0.0,
           0.0,
-          554.5
+          540.5
         ],
         "material": "carbon",
         "vertices": 24
@@ -623,29 +671,16 @@
         "vertices": 24
       },
       {
-        "id": "wind_sensor_front",
-        "part_type": "wind_sensor",
-        "radius_mm": 22.5,
-        "height_mm": 48.0,
+        "id": "wind_sensor_socket",
+        "part_type": "wind_sensor_socket",
+        "radius_mm": 13.5,
+        "height_mm": 22.0,
         "location_mm": [
           0.0,
-          24.0,
-          1066.0
-        ],
-        "material": "white",
-        "vertices": 24
-      },
-      {
-        "id": "wind_sensor_rear",
-        "part_type": "wind_sensor",
-        "radius_mm": 22.5,
-        "height_mm": 48.0,
-        "location_mm": [
           0.0,
-          -24.0,
-          1066.0
+          1005.7
         ],
-        "material": "white",
+        "material": "black",
         "vertices": 24
       }
     ],
@@ -777,6 +812,134 @@
           43.7,
           333.0
         ]
+      },
+      {
+        "id": "wind_sensor_post_right",
+        "part_type": "wind_sensor_post",
+        "diameter_mm": 3.0,
+        "material": "aluminum",
+        "start_mm": [
+          37.0,
+          0.0,
+          1030.0
+        ],
+        "end_mm": [
+          37.0,
+          0.0,
+          1078.0
+        ]
+      },
+      {
+        "id": "wind_sensor_post_left",
+        "part_type": "wind_sensor_post",
+        "diameter_mm": 3.0,
+        "material": "aluminum",
+        "start_mm": [
+          -37.0,
+          0.0,
+          1030.0
+        ],
+        "end_mm": [
+          -37.0,
+          0.0,
+          1078.0
+        ]
+      },
+      {
+        "id": "wind_sensor_post_front",
+        "part_type": "wind_sensor_post",
+        "diameter_mm": 3.0,
+        "material": "aluminum",
+        "start_mm": [
+          0.0,
+          37.0,
+          1030.0
+        ],
+        "end_mm": [
+          0.0,
+          37.0,
+          1078.0
+        ]
+      },
+      {
+        "id": "wind_sensor_post_rear",
+        "part_type": "wind_sensor_post",
+        "diameter_mm": 3.0,
+        "material": "aluminum",
+        "start_mm": [
+          0.0,
+          -37.0,
+          1030.0
+        ],
+        "end_mm": [
+          0.0,
+          -37.0,
+          1078.0
+        ]
+      },
+      {
+        "id": "wind_sensor_ear_right",
+        "part_type": "wind_sensor_transducer",
+        "diameter_mm": 14.0,
+        "material": "black",
+        "start_mm": [
+          27.0,
+          0.0,
+          1028.0
+        ],
+        "end_mm": [
+          19.0,
+          0.0,
+          1041.0
+        ]
+      },
+      {
+        "id": "wind_sensor_ear_left",
+        "part_type": "wind_sensor_transducer",
+        "diameter_mm": 14.0,
+        "material": "black",
+        "start_mm": [
+          -27.0,
+          0.0,
+          1028.0
+        ],
+        "end_mm": [
+          -19.0,
+          0.0,
+          1041.0
+        ]
+      },
+      {
+        "id": "wind_sensor_ear_front",
+        "part_type": "wind_sensor_transducer",
+        "diameter_mm": 14.0,
+        "material": "black",
+        "start_mm": [
+          0.0,
+          27.0,
+          1080.0
+        ],
+        "end_mm": [
+          0.0,
+          19.0,
+          1067.0
+        ]
+      },
+      {
+        "id": "wind_sensor_ear_rear",
+        "part_type": "wind_sensor_transducer",
+        "diameter_mm": 14.0,
+        "material": "black",
+        "start_mm": [
+          0.0,
+          -27.0,
+          1080.0
+        ],
+        "end_mm": [
+          0.0,
+          -19.0,
+          1067.0
+        ]
       }
     ]
   },
@@ -787,9 +950,9 @@
       "location_mm": [
         0.0,
         0.0,
-        1042.0
+        1053.35
       ],
-      "note": "風況センサ 2 個の中間・横棒の上面。風の値は機体原点からこの位置で読む"
+      "note": "風況センサの上下の板の中間（送受波部の中心）。風の値は機体原点からこの位置で読む"
     }
   ],
   "template_metadata": {

@@ -82,20 +82,19 @@ equipment:
     location_mm: [0.0, 0.0, 70.0]
     material: aluminum
     bevel_mm: 2.0
-  # 風況センサの横棒（約 95 角の枠）。上面が計測点の目印の高さ
-  - id: wind_sensor_frame
-    part_type: wind_sensor
-    dimensions_mm: [95.0, 95.0, 8.0]
-    location_mm: [0.0, 0.0, 1038.0]
-    material: aluminum
-    bevel_mm: 2.0
+  # 風況センサ（超音波式・パイプ取り付け型）: 外形 80 × 80 × 73.3、上面 Z=1,530（局所 1,090）
+  # 十字形の板を上下に 2 枚、細い柱 4 本でつなぐ。十字は直交する棒 2 本で表す（Y の棒は重なりの面を避けて 0.4 薄い）
+  - {id: wind_sensor_top_x, part_type: wind_sensor_plate, dimensions_mm: [80.0, 18.0, 14.0], location_mm: [0.0, 0.0, 1083.0], material: black, bevel_mm: 2.0}
+  - {id: wind_sensor_top_y, part_type: wind_sensor_plate, dimensions_mm: [18.0, 80.0, 13.6], location_mm: [0.0, 0.0, 1083.0], material: black, bevel_mm: 2.0}
+  - {id: wind_sensor_bottom_x, part_type: wind_sensor_plate, dimensions_mm: [80.0, 18.0, 16.0], location_mm: [0.0, 0.0, 1024.7], material: black, bevel_mm: 2.0}
+  - {id: wind_sensor_bottom_y, part_type: wind_sensor_plate, dimensions_mm: [18.0, 80.0, 15.6], location_mm: [0.0, 0.0, 1024.7], material: black, bevel_mm: 2.0}
   cylinders:
-  # マスト: φ28、台座の上面 Z=515 から横棒の下面 Z=1,474 まで
+  # マスト: φ22（センサの取り付け仕様の 22 mm カーボン管）、台座の上面 Z=515 から受け口の中 Z=1,446 まで
   - id: mast
     part_type: sensor_mast
-    radius_mm: 14.0
-    height_mm: 959.0
-    location_mm: [0.0, 0.0, 554.5]
+    radius_mm: 11.0
+    height_mm: 931.0
+    location_mm: [0.0, 0.0, 540.5]
     material: carbon
     vertices: 24
   # 支柱の上端のカラー（Z=935, A20）
@@ -106,20 +105,13 @@ equipment:
     location_mm: [0.0, 0.0, 495.0]
     material: aluminum
     vertices: 24
-  # 風況センサ本体（φ45 の円柱 2 個。向きは前後で仮置き、採寸記録 §4）。上面 Z=1,530
-  - id: wind_sensor_front
-    part_type: wind_sensor
-    radius_mm: 22.5
-    height_mm: 48.0
-    location_mm: [0.0, 24.0, 1066.0]
-    material: white
-    vertices: 24
-  - id: wind_sensor_rear
-    part_type: wind_sensor
-    radius_mm: 22.5
-    height_mm: 48.0
-    location_mm: [0.0, -24.0, 1066.0]
-    material: white
+  # 風況センサの受け口（マストの管に差す部分）。下の板の下面まで
+  - id: wind_sensor_socket
+    part_type: wind_sensor_socket
+    radius_mm: 13.5
+    height_mm: 22.0
+    location_mm: [0.0, 0.0, 1005.7]
+    material: black
     vertices: 24
   struts:
   # 支柱 4 本: 殻の上端（Z=530）の 250 × 180 の 4 隅から、カラー（Z=935）へ
@@ -132,13 +124,23 @@ equipment:
   - {id: mast_brace_right_2, part_type: mast_brace, diameter_mm: 10.0, material: carbon, start_mm: [98.2, -70.7, 191.2], end_mm: [60.7, 43.7, 333.0]}
   - {id: mast_brace_left_1, part_type: mast_brace, diameter_mm: 10.0, material: carbon, start_mm: [-98.2, 70.7, 191.2], end_mm: [-60.7, -43.7, 333.0]}
   - {id: mast_brace_left_2, part_type: mast_brace, diameter_mm: 10.0, material: carbon, start_mm: [-98.2, -70.7, 191.2], end_mm: [-60.7, 43.7, 333.0]}
+  # 風況センサの柱 4 本（十字の先端どうしをつなぐ）
+  - {id: wind_sensor_post_right, part_type: wind_sensor_post, diameter_mm: 3.0, material: aluminum, start_mm: [37.0, 0.0, 1030.0], end_mm: [37.0, 0.0, 1078.0]}
+  - {id: wind_sensor_post_left, part_type: wind_sensor_post, diameter_mm: 3.0, material: aluminum, start_mm: [-37.0, 0.0, 1030.0], end_mm: [-37.0, 0.0, 1078.0]}
+  - {id: wind_sensor_post_front, part_type: wind_sensor_post, diameter_mm: 3.0, material: aluminum, start_mm: [0.0, 37.0, 1030.0], end_mm: [0.0, 37.0, 1078.0]}
+  - {id: wind_sensor_post_rear, part_type: wind_sensor_post, diameter_mm: 3.0, material: aluminum, start_mm: [0.0, -37.0, 1030.0], end_mm: [0.0, -37.0, 1078.0]}
+  # 超音波の送受波部 4 個（写真: 下の板は左右、上の板は前後。内側の相手に向けて傾く）
+  - {id: wind_sensor_ear_right, part_type: wind_sensor_transducer, diameter_mm: 14.0, material: black, start_mm: [27.0, 0.0, 1028.0], end_mm: [19.0, 0.0, 1041.0]}
+  - {id: wind_sensor_ear_left, part_type: wind_sensor_transducer, diameter_mm: 14.0, material: black, start_mm: [-27.0, 0.0, 1028.0], end_mm: [-19.0, 0.0, 1041.0]}
+  - {id: wind_sensor_ear_front, part_type: wind_sensor_transducer, diameter_mm: 14.0, material: black, start_mm: [0.0, 27.0, 1080.0], end_mm: [0.0, 19.0, 1067.0]}
+  - {id: wind_sensor_ear_rear, part_type: wind_sensor_transducer, diameter_mm: 14.0, material: black, start_mm: [0.0, -27.0, 1080.0], end_mm: [0.0, -19.0, 1067.0]}
 
 anchors:
-# 風況センサの計測点（計画書 §4.10）: センサ 2 個の中間、横棒の上面。接地面から Z=1,482
+# 風況センサの計測点（計画書 §4.10）: 上下の板の中間（外形の高さの中央）。接地面から Z≒1,493
 - id: wind_sensor_anchor
   anchor_type: wind_sensor
-  location_mm: [0.0, 0.0, 1042.0]
-  note: 風況センサ 2 個の中間・横棒の上面。風の値は機体原点からこの位置で読む
+  location_mm: [0.0, 0.0, 1053.35]
+  note: 風況センサの上下の板の中間（送受波部の中心）。風の値は機体原点からこの位置で読む
 
 output:
   directory: output/logi_hex6_demo_parametric
