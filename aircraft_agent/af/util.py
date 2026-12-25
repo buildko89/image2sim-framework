@@ -60,9 +60,23 @@ def find_godot() -> str | None:
     return None
 
 
+def _env() -> dict[str, str]:
+    """Godot の mono 版は dotnet を使う。ログインしない端末（ssh など）で PATH に無いときは、標準の置き場所を足す。"""
+    env = dict(os.environ)
+    home = Path.home() / ".dotnet"
+    if not shutil.which("dotnet") and (home / "dotnet").is_file():
+        env["DOTNET_ROOT"] = str(home)
+        env["PATH"] = f"{home}{os.pathsep}{env.get('PATH', '')}"
+    return env
+
+
 def run(cmd: list[str], cwd: Path | None = None, timeout: int = 300) -> tuple[int, str]:
     try:
-        r = subprocess.run(cmd, cwd=cwd, timeout=timeout, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        env = _env()
+        exe = shutil.which(cmd[0], path=env.get("PATH")) or cmd[0]
+        r = subprocess.run([exe, *cmd[1:]], cwd=cwd, timeout=timeout, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    except FileNotFoundError:
+        return 127, f"{cmd[0]} が見つからない"
     except subprocess.TimeoutExpired as e:
         return 124, (e.stdout or b"").decode("utf-8", "replace") + f"\n{timeout} 秒で終わらないので止めた"
     return r.returncode, r.stdout.decode("utf-8", "replace")

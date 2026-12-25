@@ -86,6 +86,17 @@ def _bad_lines(log: str) -> list[str]:
     return sorted({ln.strip() for ln in log.splitlines() if ERRORS.search(ln) and not IGNORE.search(ln)})
 
 
+def _build_csharp(project: Path) -> None:
+    """C# のスクリプトが DLL より新しければビルドする（古い DLL のままだと、シーンが動かずに止まる）。"""
+    dll = max((f.stat().st_mtime for f in (project / ".godot/mono/temp/bin/Debug").glob("*.dll")), default=0.0)
+    if max((f.stat().st_mtime for f in (project / "Scripts").rglob("*.cs")), default=0.0) <= dll:
+        return
+    solution = next(iter(sorted(project.glob("*.sln"))), None)
+    code, log = run(["dotnet", "build", str(solution or project), "-v", "q"], timeout=300)
+    if code:
+        raise AfError(f"Godot のプロジェクトの C# をビルドできない:\n{log[-1500:]}")
+
+
 def deploy(c: Checked, p: Paths, project: Path, shot: bool = True) -> dict[str, Any]:
     if not (project / "project.godot").is_file():
         raise AfError(f"Godot のプロジェクトがない: {project}")
@@ -111,6 +122,8 @@ def deploy(c: Checked, p: Paths, project: Path, shot: bool = True) -> dict[str, 
         (project / "Scripts").mkdir(exist_ok=True)
         shutil.copyfile(HOME / "templates/godot/rotor_spin.gd", project / "Scripts/rotor_spin.gd")
 
+    if not plain:
+        _build_csharp(project)
     res = f"res://Scenes/{scene.name}"
     code, log = run([exe, "--headless", "--path", str(project), "--import"], timeout=600)
     if code:
