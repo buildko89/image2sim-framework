@@ -1,5 +1,7 @@
 # image2sim-framework
 
+> **機体作成エージェントの手順書**（ドローンの情報を渡して、Blender・Godot のモデルを作り、PX4 で飛ばす）: [aircraft_agent/docs/manual.md](aircraft_agent/docs/manual.md)
+
 実在の猫（koha）の写真から、ゲームエンジンで動く リグ+アニメーション付き 3D モデルを作るプロジェクト。
 
 現在の成果物は **`output_v2/base/p3_koha9face.glb`**（三毛猫 koha の可動モデル。10アクション内蔵:
