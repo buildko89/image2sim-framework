@@ -305,6 +305,38 @@
     "show_grooves": false,
     "members": [
       {
+        "id": "skid_r",
+        "shape": "cylinder",
+        "profile": "skid",
+        "material": "carbon",
+        "dimensions_mm": [
+          17.0,
+          480.0,
+          17.0
+        ],
+        "location_mm": [
+          230.0,
+          0.0,
+          -431.5
+        ]
+      },
+      {
+        "id": "skid_l",
+        "shape": "cylinder",
+        "profile": "skid",
+        "material": "carbon",
+        "dimensions_mm": [
+          17.0,
+          480.0,
+          17.0
+        ],
+        "location_mm": [
+          -230.0,
+          0.0,
+          -431.5
+        ]
+      },
+      {
         "id": "leg_fr",
         "shape": "cylinder",
         "profile": "leg",
@@ -315,9 +347,9 @@
           480.0
         ],
         "location_mm": [
-          165.0,
+          165.06,
           68.0,
-          -206.7
+          -200.45
         ],
         "rotation_deg": [
           0.0,
@@ -326,19 +358,44 @@
         ]
       },
       {
-        "id": "leg_rr",
-        "shape": "cylinder",
-        "profile": "leg",
-        "material": "carbon",
+        "id": "leg_clamp_fr",
+        "shape": "rounded_box",
+        "profile": "foot",
+        "collision": false,
+        "material": "dark",
+        "bevel_mm": 2.0,
         "dimensions_mm": [
-          17.0,
-          17.0,
-          480.0
+          23.0,
+          46.0,
+          16.0
         ],
         "location_mm": [
-          165.0,
-          -68.0,
-          -206.7
+          207.1,
+          79.0,
+          -350.0
+        ],
+        "rotation_deg": [
+          0.0,
+          -15.7,
+          0.0
+        ]
+      },
+      {
+        "id": "leg_light_fr",
+        "shape": "rounded_box",
+        "profile": "foot",
+        "collision": false,
+        "material": "red",
+        "bevel_mm": 8.0,
+        "dimensions_mm": [
+          38.0,
+          20.0,
+          75.0
+        ],
+        "location_mm": [
+          207.1,
+          110.0,
+          -350.0
         ],
         "rotation_deg": [
           0.0,
@@ -357,13 +414,126 @@
           480.0
         ],
         "location_mm": [
-          -165.0,
+          -165.06,
           68.0,
-          -206.7
+          -200.45
         ],
         "rotation_deg": [
           0.0,
           15.7,
+          0.0
+        ]
+      },
+      {
+        "id": "leg_clamp_fl",
+        "shape": "rounded_box",
+        "profile": "foot",
+        "collision": false,
+        "material": "dark",
+        "bevel_mm": 2.0,
+        "dimensions_mm": [
+          23.0,
+          46.0,
+          16.0
+        ],
+        "location_mm": [
+          -207.1,
+          79.0,
+          -350.0
+        ],
+        "rotation_deg": [
+          0.0,
+          15.7,
+          0.0
+        ]
+      },
+      {
+        "id": "leg_light_fl",
+        "shape": "rounded_box",
+        "profile": "foot",
+        "collision": false,
+        "material": "red",
+        "bevel_mm": 8.0,
+        "dimensions_mm": [
+          38.0,
+          20.0,
+          75.0
+        ],
+        "location_mm": [
+          -207.1,
+          110.0,
+          -350.0
+        ],
+        "rotation_deg": [
+          0.0,
+          15.7,
+          0.0
+        ]
+      },
+      {
+        "id": "leg_rr",
+        "shape": "cylinder",
+        "profile": "leg",
+        "material": "carbon",
+        "dimensions_mm": [
+          17.0,
+          17.0,
+          480.0
+        ],
+        "location_mm": [
+          165.06,
+          -68.0,
+          -200.45
+        ],
+        "rotation_deg": [
+          0.0,
+          -15.7,
+          0.0
+        ]
+      },
+      {
+        "id": "leg_clamp_rr",
+        "shape": "rounded_box",
+        "profile": "foot",
+        "collision": false,
+        "material": "dark",
+        "bevel_mm": 2.0,
+        "dimensions_mm": [
+          23.0,
+          46.0,
+          16.0
+        ],
+        "location_mm": [
+          207.1,
+          -79.0,
+          -350.0
+        ],
+        "rotation_deg": [
+          0.0,
+          -15.7,
+          0.0
+        ]
+      },
+      {
+        "id": "leg_light_rr",
+        "shape": "rounded_box",
+        "profile": "foot",
+        "collision": false,
+        "material": "red",
+        "bevel_mm": 8.0,
+        "dimensions_mm": [
+          38.0,
+          20.0,
+          75.0
+        ],
+        "location_mm": [
+          207.1,
+          -110.0,
+          -350.0
+        ],
+        "rotation_deg": [
+          0.0,
+          -15.7,
           0.0
         ]
       },
@@ -378,9 +548,9 @@
           480.0
         ],
         "location_mm": [
-          -165.0,
+          -165.06,
           -68.0,
-          -206.7
+          -200.45
         ],
         "rotation_deg": [
           0.0,
@@ -389,63 +559,20 @@
         ]
       },
       {
-        "id": "leg_marker_fr",
-        "shape": "cylinder",
+        "id": "leg_clamp_rl",
+        "shape": "rounded_box",
         "profile": "foot",
         "collision": false,
-        "material": "red",
+        "material": "dark",
+        "bevel_mm": 2.0,
         "dimensions_mm": [
-          30.0,
-          30.0,
-          60.0
+          23.0,
+          46.0,
+          16.0
         ],
         "location_mm": [
-          204.7,
-          68.0,
-          -350.0
-        ],
-        "rotation_deg": [
-          0.0,
-          -15.7,
-          0.0
-        ]
-      },
-      {
-        "id": "leg_marker_rr",
-        "shape": "cylinder",
-        "profile": "foot",
-        "collision": false,
-        "material": "red",
-        "dimensions_mm": [
-          30.0,
-          30.0,
-          60.0
-        ],
-        "location_mm": [
-          204.7,
-          -68.0,
-          -350.0
-        ],
-        "rotation_deg": [
-          0.0,
-          -15.7,
-          0.0
-        ]
-      },
-      {
-        "id": "leg_marker_fl",
-        "shape": "cylinder",
-        "profile": "foot",
-        "collision": false,
-        "material": "red",
-        "dimensions_mm": [
-          30.0,
-          30.0,
-          60.0
-        ],
-        "location_mm": [
-          -204.7,
-          68.0,
+          -207.1,
+          -79.0,
           -350.0
         ],
         "rotation_deg": [
@@ -455,19 +582,20 @@
         ]
       },
       {
-        "id": "leg_marker_rl",
-        "shape": "cylinder",
+        "id": "leg_light_rl",
+        "shape": "rounded_box",
         "profile": "foot",
         "collision": false,
         "material": "red",
+        "bevel_mm": 8.0,
         "dimensions_mm": [
-          30.0,
-          30.0,
-          60.0
+          38.0,
+          20.0,
+          75.0
         ],
         "location_mm": [
-          -204.7,
-          -68.0,
+          -207.1,
+          -110.0,
           -350.0
         ],
         "rotation_deg": [

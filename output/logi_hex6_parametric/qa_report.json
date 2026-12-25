@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "created_at": "2026-12-25T04:36:40.290874+00:00",
+  "created_at": "2026-12-25T09:32:26.158747+00:00",
   "status": "PASS",
   "dimensions_provisional": true,
   "checks": {
@@ -11,7 +11,7 @@
     },
     "world_coordinate_metadata": {
       "reported_transform_space": "world",
-      "record_count": 25,
+      "record_count": 27,
       "pass": true
     },
     "motor_count": {
@@ -69,18 +69,18 @@
     },
     "collection_recursive_counts": {
       "expected": {
-        "MODEL_VISUAL": 88,
+        "MODEL_VISUAL": 94,
         "ANCHORS": 7,
-        "COLLISION": 12,
+        "COLLISION": 14,
         "CAMERAS": 0,
         "REF_PHOTOS": 0
       },
       "actual": {
         "CAMERAS": 0,
-        "REF_PHOTOS": 0,
-        "COLLISION": 12,
-        "MODEL_VISUAL": 88,
-        "ANCHORS": 7
+        "COLLISION": 14,
+        "MODEL_VISUAL": 94,
+        "ANCHORS": 7,
+        "REF_PHOTOS": 0
       },
       "pass": true
     },
@@ -444,8 +444,8 @@
       "pass": true
     },
     "collision_proxy_world_records": {
-      "expected_count": 12,
-      "actual_count": 12,
+      "expected_count": 14,
+      "actual_count": 14,
       "pass": true
     },
     "overall_width": {
@@ -464,8 +464,8 @@
     },
     "overall_height": {
       "expected_mm": 615.0,
-      "actual_mm": 615.046084,
-      "error_mm": 0.04608399999995072,
+      "actual_mm": 615.00001,
+      "error_mm": 9.999999974752427e-06,
       "tolerance_mm": 2.0,
       "pass": true
     }
