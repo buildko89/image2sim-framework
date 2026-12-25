@@ -350,8 +350,8 @@ AI エージェント（Claude Code・Codex）に「〜の動画を作って」�
 ## 機体を作る（aircraft_agent）
 
 機体の情報・寸法・URL・写真から、Blender ファイルと Godot 用のアセットを作る仕組み（3〜8 発のマルチロータ）。
-AI エージェントに「この機体を作って」と頼むと、資料探し・諸元表・生成・検査・Godot での確認まで進む。
-頼み方は [aircraft_agent/docs/how_to_ask.md](aircraft_agent/docs/how_to_ask.md)、仕組みとコマンドは [aircraft_agent/README.md](aircraft_agent/README.md)、いまある機体は [aircraft_agent/MODELS.md](aircraft_agent/MODELS.md)。
+AI エージェントに「この機体を作って」と頼むと、資料探し・諸元表・生成・検査・Godot での確認まで進む。「PX4 で飛ばして」と言えば、PX4 のシミュレーションで飛ばす。
+使い方は [手順書](aircraft_agent/docs/manual.md)、頼み方は [aircraft_agent/docs/how_to_ask.md](aircraft_agent/docs/how_to_ask.md)、仕組みとコマンドは [aircraft_agent/README.md](aircraft_agent/README.md)、いまある機体は [aircraft_agent/MODELS.md](aircraft_agent/MODELS.md)。
 
 ## OpenUSD パイプライン（SimReady & マルチエンジン配信）
 
