@@ -187,7 +187,8 @@
     "build_report": "build_report.json",
     "qa_report": "qa_report.json",
     "render_resolution": 720,
-    "directory": "D:\\source\\repos\\3DModelDevPJ\\image2sim-framework\\output\\hula_parametric"
+    "directory": "D:\\work_drone\\work_git\\image2sim-framework\\output\\hula_parametric",
+    "recalculate_normals": true
   },
   "template_file": "config/drone_templates/quad_x_guarded.yaml",
   "subject_id": "hula_jp_education_drone",
@@ -755,9 +756,9 @@
     "プロペラ回転方向、重心、慣性は実機確認または同定後に更新してください。"
   ],
   "template_metadata": {
-    "template_file": "D:\\source\\repos\\3DModelDevPJ\\image2sim-framework\\config\\drone_templates\\quad_x_guarded.yaml",
+    "template_file": "D:\\work_drone\\work_git\\image2sim-framework\\config\\drone_templates\\quad_x_guarded.yaml",
     "template_id": "quad_x_guarded",
-    "subject_config": "D:\\source\\repos\\3DModelDevPJ\\image2sim-framework\\config\\hula_model.yaml"
+    "subject_config": "D:\\work_drone\\work_git\\image2sim-framework\\config\\hula_model.yaml"
   },
   "derived": {
     "layout_mode": "square_diagonal",

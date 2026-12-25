@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "created_at": "2026-08-08T05:57:23.414840+00:00",
+  "created_at": "2026-12-25T08:58:48.813330+00:00",
   "status": "PASS",
   "dimensions_provisional": true,
   "checks": {
@@ -72,11 +72,11 @@
         "REF_PHOTOS": 0
       },
       "actual": {
-        "MODEL_VISUAL": 98,
-        "COLLISION": 5,
-        "ANCHORS": 5,
+        "CAMERAS": 0,
         "REF_PHOTOS": 0,
-        "CAMERAS": 0
+        "COLLISION": 5,
+        "MODEL_VISUAL": 98,
+        "ANCHORS": 5
       },
       "pass": true
     },
@@ -167,6 +167,28 @@
       "pass": true
     },
     "world_thrust_axes": {
+      "expected": {
+        "fl": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "fr": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "rl": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "rr": [
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
       "actual": {
         "fl": [
           0.0,
@@ -273,8 +295,8 @@
           -4.000001
         ],
         "rl": [
-          -45.25483,
-          45.25483,
+          -45.254834,
+          45.254834,
           -4.000001
         ],
         "rr": [
