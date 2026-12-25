@@ -477,3 +477,4 @@ output:
   build_report: build_report.json
   qa_report: qa_report.json
   render_resolution: 720
+  recalculate_normals: true   # 胴体の前後のふたとガードの面が裏返しで、Godot で穴に見えていた

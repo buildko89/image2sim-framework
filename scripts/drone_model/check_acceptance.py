@@ -64,6 +64,17 @@ def _positions(document: dict[str, Any], binary: bytes, index: int) -> np.ndarra
     return np.frombuffer(rows.copy().tobytes(), dtype="<f4").reshape(count, 3).astype(float)
 
 
+def _indices(document: dict[str, Any], binary: bytes, primitive: dict[str, Any]) -> np.ndarray:
+    """三角形ごとの頂点番号（N×3）。"""
+    if "indices" not in primitive:
+        return np.arange(document["accessors"][primitive["attributes"]["POSITION"]]["count"]).reshape(-1, 3)
+    accessor = document["accessors"][primitive["indices"]]
+    view = document["bufferViews"][accessor["bufferView"]]
+    kind = {5121: "u1", 5123: "<u2", 5125: "<u4"}[accessor["componentType"]]
+    start = int(view.get("byteOffset", 0)) + int(accessor.get("byteOffset", 0))
+    return np.frombuffer(binary, kind, int(accessor["count"]), start).astype(int).reshape(-1, 3)
+
+
 def _triangle_count(document: dict[str, Any], mesh_index: int) -> int:
     total = 0
     for primitive in document["meshes"][mesh_index]["primitives"]:
@@ -88,6 +99,7 @@ class Model:
         self.world: dict[str, np.ndarray] = {}
         self.vertices: dict[str, np.ndarray] = {}
         self.triangles: dict[str, int] = {}
+        self.faces: dict[str, np.ndarray] = {}
 
         def visit(index: int, parent: np.ndarray) -> None:
             node = nodes[index]
@@ -103,6 +115,11 @@ class Model:
                 world = local @ matrix[:3, :3].T + matrix[:3, 3]
                 self.vertices[name] = world @ GLTF_TO_BLENDER_MM.T
                 self.triangles[name] = _triangle_count(self.document, node["mesh"])
+                offsets = np.cumsum([0, *[len(p) for p in points]])
+                self.faces[name] = np.vstack([
+                    _indices(self.document, binary, p) + o
+                    for p, o in zip(self.document["meshes"][node["mesh"]]["primitives"], offsets)
+                ])
             for child in node.get("children", []):
                 visit(child, matrix)
 
@@ -150,6 +167,13 @@ def check_rotor_radius(m: Model, spec: dict[str, Any], rotors: list[str]) -> dic
     return _result(f"{spec['value_mm']} ± {spec['tolerance_mm']}", radii, ok)
 
 
+def check_rotor_positions(m: Model, spec: dict[str, Any]) -> dict[str, Any]:
+    """ロータごとの [右, 前]（等間隔でない機体用）。"""
+    actual = {r: [round(float(v), 2) for v in m.location(f"rotor_{r}_spin")[:2]] for r in spec["positions_mm"]}
+    ok = all(_within(a, e, spec["tolerance_mm"]) for r, p in spec["positions_mm"].items() for a, e in zip(actual[r], p))
+    return _result(spec, actual, ok)
+
+
 def _blade_diameter(m: Model, rotor: str) -> float:
     center = m.location(f"rotor_{rotor}_spin")
     pts = m.points([f"rotor_{rotor}_blades"])
@@ -186,6 +210,13 @@ def check_top_height(m: Model, spec: dict[str, Any]) -> dict[str, Any]:
     return _result(f"{spec['value_mm']} ± {spec['tolerance_mm']}", top, ok, parts=len(names))
 
 
+def check_bottom_height(m: Model, spec: dict[str, Any]) -> dict[str, Any]:
+    names = m.select(spec["parts"], spec.get("exclude"))
+    bottom = round(float(m.points(names)[:, 2].min() - m.ground_z), 2)
+    ok = _within(bottom, spec["value_mm"], spec["tolerance_mm"])
+    return _result(f"{spec['value_mm']} ± {spec['tolerance_mm']}", bottom, ok, parts=len(names))
+
+
 def check_box(m: Model, spec: dict[str, Any]) -> dict[str, Any]:
     pts = m.points([spec["part"]])
     size = [round(float(v), 2) for v in pts.max(axis=0) - pts.min(axis=0)]
@@ -213,13 +244,14 @@ def check_propeller_clearance(m: Model, spec: dict[str, Any], rotors: list[str])
 
     intrusions: dict[str, list[str]] = {}
     margin = float(spec.get("vertical_margin_mm", 2.0))
+    ignore = [re.compile(p) for p in spec.get("ignore_parts", [])]
     for r in rotors:
         blades = m.points([f"rotor_{r}_blades"])
         z_lo, z_hi = blades[:, 2].min() - margin, blades[:, 2].max() + margin
         own = re.compile(rf"(rotor_{r}_.*|motor_{r}.*|motor_mount_{r})")
         hits = []
         for name, pts in m.vertices.items():
-            if name.startswith("collision_") or own.fullmatch(name):
+            if name.startswith("collision_") or own.fullmatch(name) or any(p.fullmatch(name) for p in ignore):
                 continue
             d = np.hypot(pts[:, 0] - centers[r][0], pts[:, 1] - centers[r][1])
             inside = (d < radii[r]) & (pts[:, 2] > z_lo) & (pts[:, 2] < z_hi)
@@ -279,6 +311,115 @@ def check_triangles(m: Model, spec: dict[str, Any]) -> dict[str, Any]:
     visual = sum(t for n, t in m.triangles.items() if not n.startswith("collision_"))
     collision = sum(t for n, t in m.triangles.items() if n.startswith("collision_"))
     return _result(f"<= {spec['max_visual']}", {"visual": visual, "collision": collision}, visual <= spec["max_visual"])
+
+
+def check_surfaces(m: Model, spec: dict[str, Any]) -> dict[str, Any]:
+    """面の裏返りと穴。Godot では裏向きの面が消えて、穴が開いて見える。
+
+    閉じた面が全部外を向いていれば、どの辺も隣どうしの面が逆向きに 1 回ずつ通り、囲む体積は正になる。
+    """
+    bad: dict[str, str] = {}
+    for name, faces in m.faces.items():
+        if name.startswith("collision_") or any(re.fullmatch(p, name) for p in spec.get("ignore_parts", [])):
+            continue
+        # 法線や UV の違いで分かれた頂点を、位置でまとめる（0.001 mm）
+        points, index = np.unique(np.round(m.vertices[name], 3), axis=0, return_inverse=True)
+        tri = index.reshape(-1)[faces]
+        tri = tri[(tri[:, 0] != tri[:, 1]) & (tri[:, 1] != tri[:, 2]) & (tri[:, 2] != tri[:, 0])]
+        edges = np.vstack([tri[:, [0, 1]], tri[:, [1, 2]], tri[:, [2, 0]]])
+        keys = edges[:, 0] * len(points) + edges[:, 1]
+        back = edges[:, 1] * len(points) + edges[:, 0]
+        k, n = np.unique(keys, return_counts=True)
+        count = dict(zip(k.tolist(), n.tolist()))
+        open_edges = sum(1 for a, b in zip(keys.tolist(), back.tolist()) if count.get(b, 0) != count[a])
+        p = points[tri] - points.mean(axis=0)
+        volume = float(np.einsum("ij,ij->i", p[:, 0], np.cross(p[:, 1], p[:, 2])).sum() / 6.0)
+        if open_edges:
+            bad[name] = f"穴か裏返りの辺 {open_edges}"
+        elif volume <= 0:
+            bad[name] = "全体が裏返し"
+    return _result("すべての部品の面が閉じて外向き", bad or "OK", not bad)
+
+
+def _edges_cross(a: np.ndarray, b: np.ndarray) -> bool:
+    """三角形の集まり a の辺が、b の三角形を貫くか。"""
+    for i in range(3):
+        o, d = a[:, i], a[:, (i + 1) % 3] - a[:, i]
+        e1, e2 = b[:, 1] - b[:, 0], b[:, 2] - b[:, 0]
+        for s in range(0, len(o), 256):
+            oo, dd = o[s:s + 256, None], d[s:s + 256, None]
+            h = np.cross(dd, e2[None])
+            det = (e1[None] * h).sum(-1)
+            inv = 1.0 / np.where(np.abs(det) < 1e-9, np.inf, det)
+            t0 = oo - b[None, :, 0]
+            u = (t0 * h).sum(-1) * inv
+            q = np.cross(t0, e1[None])
+            v, t = (dd * q).sum(-1) * inv, (e2[None] * q).sum(-1) * inv
+            if ((np.abs(det) >= 1e-9) & (u >= 0) & (v >= 0) & (u + v <= 1) & (t >= 0) & (t <= 1)).any():
+                return True
+    return False
+
+
+def _touches(points: np.ndarray, tri: np.ndarray, tol: float) -> bool:
+    """点のどれかが、三角形の面から tol 以内にあるか（面が重なって置かれた部品のため）。"""
+    a, e1, e2 = tri[:, 0], tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]
+    n = np.cross(e1, e2)
+    size = np.linalg.norm(n, axis=1)
+    keep = size > 1e-9
+    a, e1, e2, n, size = a[keep], e1[keep], e2[keep], n[keep], size[keep]
+    for s in range(0, len(points), 512):
+        w = points[s:s + 512, None] - a[None]
+        dist = np.abs((w * n[None]).sum(-1)) / size
+        u = (np.cross(w, e2[None]) * n[None]).sum(-1) / size**2
+        v = (np.cross(e1[None], w) * n[None]).sum(-1) / size**2
+        if ((dist <= tol) & (u >= -1e-6) & (v >= -1e-6) & (u + v <= 1 + 1e-6)).any():
+            return True
+    return False
+
+
+def _inside(point: np.ndarray, tri: np.ndarray) -> bool:
+    """点が閉じた面の中にあるか（立体角の合計）。"""
+    a, b, c = (tri[:, i] - point for i in range(3))
+    la, lb, lc = (np.linalg.norm(x, axis=1) for x in (a, b, c))
+    num = (a * np.cross(b, c)).sum(1)
+    den = la * lb * lc + (a * b).sum(1) * lc + (b * c).sum(1) * la + (c * a).sum(1) * lb
+    return abs(float(np.arctan2(num, den).sum())) > np.pi
+
+
+def check_connected(m: Model, spec: dict[str, Any]) -> dict[str, Any]:
+    """浮いた部品。接する・貫く・中に入っている部品どうしをつないで、胴体までたどれない部品を探す。"""
+    tol = float(spec.get("tolerance_mm", 0.3))
+    names = [n for n in m.vertices if not n.startswith("collision_")]
+    tris = {n: m.vertices[n][m.faces[n]] for n in names}
+    lo = {n: m.vertices[n].min(axis=0) - tol for n in names}
+    hi = {n: m.vertices[n].max(axis=0) + tol for n in names}
+
+    def joined(a: str, b: str) -> bool:
+        low, high = np.maximum(lo[a], lo[b]), np.minimum(hi[a], hi[b])
+        if (low > high).any():
+            return False
+        # 重なる範囲にある三角形だけを調べる
+        near = [t[((t.max(axis=1) >= low) & (t.min(axis=1) <= high)).all(axis=1)] for t in (tris[a], tris[b])]
+        if len(near[0]) and len(near[1]):
+            if _edges_cross(near[0], near[1]) or _edges_cross(near[1], near[0]):
+                return True
+            for i in (0, 1):
+                pts = np.unique(near[i].reshape(-1, 3), axis=0)
+                pts = pts[((pts >= low) & (pts <= high)).all(axis=1)]
+                if len(pts) and _touches(pts, near[1 - i], tol):
+                    return True
+        return _inside(m.vertices[a][0], tris[b]) or _inside(m.vertices[b][0], tris[a])
+
+    root = spec.get("root", "body_core")
+    reached, todo, rest = {root}, [root], set(names) - {root}
+    while todo:
+        cur = todo.pop()
+        found = {n for n in rest if joined(cur, n)}
+        rest -= found
+        reached |= found
+        todo += sorted(found)
+    floating = sorted(n for n in rest if not any(re.fullmatch(p, n) for p in spec.get("ignore_parts", [])))
+    return _result(f"全部品が {root} につながる", {"parts": len(names), "floating": floating or "none"}, not floating)
 
 
 def check_rights(m: Model, words: list[str]) -> dict[str, Any]:
@@ -385,6 +526,8 @@ def run(spec: dict[str, Any], forbidden_words: list[str]) -> dict[str, Any]:
     checks: dict[str, Any] = {}
     if "rotor_radius" in c:
         checks["1_rotor_radius"] = check_rotor_radius(m, c["rotor_radius"], rotors)
+    if "rotor_positions" in c:
+        checks["1b_rotor_positions"] = check_rotor_positions(m, c["rotor_positions"])
     if "propeller_diameter" in c:
         checks["2_propeller_diameter"] = check_propeller_diameter(m, c["propeller_diameter"], rotors)
     for key, item in c.get("extents", {}).items():
@@ -393,6 +536,8 @@ def run(spec: dict[str, Any], forbidden_words: list[str]) -> dict[str, Any]:
         checks["3b_rotation_directions"] = check_rotation_directions(m, c["rotation_directions"])
     for key, item in c.get("top_heights", {}).items():
         checks[f"4_{key}"] = check_top_height(m, item)
+    for key, item in c.get("bottom_heights", {}).items():
+        checks[f"4b_{key}"] = check_bottom_height(m, item)
     if "payload_box" in c:
         checks["5_payload_box"] = check_box(m, c["payload_box"])
     if "propeller_clearance" in c:
@@ -411,6 +556,10 @@ def run(spec: dict[str, Any], forbidden_words: list[str]) -> dict[str, Any]:
         checks["8_node_names"] = check_names(m, c["names"])
     if "triangles" in c:
         checks["9_triangles"] = check_triangles(m, c["triangles"])
+    if "surfaces" in c:
+        checks["10_surfaces"] = check_surfaces(m, c["surfaces"] or {})
+    if "connected" in c:
+        checks["11_connected"] = check_connected(m, c["connected"] or {})
     checks["12_rights"] = check_rights(m, forbidden_words)
     return {
         "schema_version": "1.0",

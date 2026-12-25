@@ -118,6 +118,13 @@ output_v2/godot/Godot3dcat/.godot/
 /newplan/route_a_*.md
 /output/drone2_trial/
 
+# 機体モデルの共通の決まり: output/<id>_parametric/ の .blend・GLB・6 方向の画像は入れる。
+# 入れない機体（drone3・ローバなど）は、この下の行で個別に除外する（後の行が優先）。
+!/output/*_parametric/*.blend
+!/output/*_parametric/*.glb
+!/output/*_parametric/renders/
+!/output/*_parametric/renders/*.png
+
 # ---- パラメトリックドローン成果物（公開対象を明示的に限定）----
 /output/drone2_parametric/*
 !/output/drone2_parametric/archive/

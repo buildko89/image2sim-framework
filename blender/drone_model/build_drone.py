@@ -321,6 +321,13 @@ def make_material(
     return material
 
 
+def hex_material(code: str) -> bpy.types.Material:
+    """"#rrggbb"（画面で見る色）から材質を作る。"""
+    channels = [int(code[i:i + 2], 16) / 255.0 for i in (1, 3, 5)]
+    linear = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+    return make_material(f"色{code}", (*linear, 1.0), metallic=0.05, roughness=0.4)
+
+
 def assign_material(obj: bpy.types.Object, material: bpy.types.Material) -> None:
     if obj.type == "MESH":
         obj.data.materials.append(material)
@@ -359,6 +366,7 @@ def create_rounded_box(
     collection: bpy.types.Collection,
     material: bpy.types.Material,
     parent: bpy.types.Object,
+    segments: int = 4,
 ) -> bpy.types.Object:
     bpy.ops.mesh.primitive_cube_add(size=1.0, location=location)
     obj = bpy.context.object
@@ -369,7 +377,7 @@ def create_rounded_box(
     if bevel > 0:
         modifier = obj.modifiers.new(name="寸法ベベル", type="BEVEL")
         modifier.width = bevel
-        modifier.segments = 4
+        modifier.segments = segments
         modifier.limit_method = "ANGLE"
         bpy.ops.object.modifier_apply(modifier=modifier.name)
     move_to_collection(obj, collection)
@@ -2466,12 +2474,32 @@ def look_at(camera: bpy.types.Object, target: Vector) -> None:
     camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
 
 
+def recalculate_normals(objects: Iterable[bpy.types.Object]) -> None:
+    """面の向きを外向きにそろえる（`output.recalculate_normals: true` の機体だけ）。
+
+    ★ 2026-12-25: bulged_box の前後のふたと、円弧ガードの面が裏返しで、Godot では消えて穴に見える。
+      部品の関数を直すと既存機体（hula など）の出力が変わるため、選んだ機体だけ最後にそろえる。
+    """
+    import bmesh
+    for mesh in {obj.data for obj in objects}:
+        bm = bmesh.new()
+        bm.from_mesh(mesh)
+        # すでに正しい部品には触らない（折れた支柱のように面を共有する部品は、そろえ直すと崩れる）
+        consistent = all(e.is_contiguous for e in bm.edges if len(e.link_faces) == 2)
+        if not consistent or bm.calc_volume(signed=True) <= 0.0:
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            bm.to_mesh(mesh)
+        bm.free()
+        mesh.update()
+
+
 def render_views(
     visual: bpy.types.Collection,
     cameras: bpy.types.Collection,
     output_dir: Path,
     resolution: int,
     nose_axis: str | None = None,
+    iso: bool = False,
 ) -> dict[str, str]:
     objects = mesh_objects(visual)
     minimum, maximum = world_bounds(objects)
@@ -2491,6 +2519,9 @@ def render_views(
     #   既定を変えると、機首が +Y の既存機体（mars_hex6 など）の生成物が変わるため、選んだ機体だけ。
     if nose_axis == "+Y":
         directions["front"], directions["back"] = directions["back"], directions["front"]
+    # ★ 2026-12-25: `output.render_iso: true` の機体だけ、右前・斜め上からの絵（iso.png）も作る。
+    if iso:
+        directions["iso"] = Vector((0.55, 0.75 if nose_axis == "+Y" else -0.75, 0.42)).normalized()
     scene = bpy.context.scene
     scene.render.resolution_x = resolution
     scene.render.resolution_y = resolution
@@ -2616,6 +2647,9 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
         "carbon": carbon_tube, "pyro": pyro_body, "translucent": translucent_white,
         "orange": orange, "copper": copper,
     }
+    # ★ 2026-12-25: 任意の色（`materials: ["#rrggbb"]`）。書いた機体だけ
+    for code in config.get("materials") or []:
+        material_lookup[code] = hex_material(code)
 
     root = create_empty("drone_root", (0.0, 0.0, 0.0), visual, None, size=0.01)
     add_scene_metadata(root, config)
@@ -2629,6 +2663,19 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
     )
     com["anchor_type"] = "center_of_mass"
     com["source"] = str(physics.get("center_of_mass_source", "placeholder"))
+
+    # ★ 2026-12-25: 機体ごとの専用部品（`custom_parts` を書いた機体だけ）
+    custom_module = custom_context = None
+    if config.get("custom_parts"):
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import custom_parts
+        custom_module = custom_parts.load(config)
+        custom_context = custom_parts.Context(
+            config, collections.body, material_lookup, root,
+            {"box": create_rounded_box, "rod": create_cylinder_between, "color": hex_material},
+        )
+        if hasattr(custom_module, "build_parts"):
+            custom_module.build_parts(custom_context)
 
     body = config["body"]
     body_shape = str(body.get("shape", "lofted"))
@@ -2664,6 +2711,15 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         from dome_shell import create_dome_shell_body
         body_obj = create_dome_shell_body("body_core", body, collections.body, body_material, root, material_lookup)
+    elif body_shape == "profile":
+        # ★ 2026-12-25: 断面を並べてつなぐ汎用の殻（aircraft_agent）。別ファイル・この分岐のときだけ読み込む
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from profile_shell import create_profile_body
+        body_obj = create_profile_body("body_core", body, collections.body, body_material, root)
+    elif body_shape == "custom" and custom_module:
+        body_obj = custom_module.build_body(custom_context)
+        if body_obj.name != "body_core":
+            raise ValueError("build_body は body_core という名前の部品を返してください。")
     else:
         raise ValueError(f"未対応のbody.shapeです: {body_shape}")
     body_obj["part_type"] = "body"
@@ -3064,15 +3120,23 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
             if support_axis == "y":
                 mount_dimensions[0], mount_dimensions[1] = mount_dimensions[1], mount_dimensions[0]
             mount_mat = material_lookup.get(str(motor_mount.get("material", "aluminum")), aluminum)
-            mount_obj = create_rounded_box(
-                f"motor_mount_{rotor_id}",
-                tuple(mount_dimensions),
-                (motor_xy.x, motor_xy.y, per_rotor_mm(motor_mount, "center_z_mm", rotor_id)),
-                mm(motor_mount.get("bevel_mm", 3.0)),
-                rotor_collection,
-                mount_mat,
-                root,
-            )
+            mount_location = (motor_xy.x, motor_xy.y, per_rotor_mm(motor_mount, "center_z_mm", rotor_id))
+            if motor_mount.get("shape") == "round":
+                # ★ 2026-12-25: 丸い台（直径 = dimensions_mm の 1 つ目、高さ = 3 つ目）
+                mount_obj = create_cylinder(
+                    f"motor_mount_{rotor_id}", mount_dimensions[0] / 2.0, mount_dimensions[2], mount_location,
+                    rotor_collection, mount_mat, root,
+                )
+            else:
+                mount_obj = create_rounded_box(
+                    f"motor_mount_{rotor_id}",
+                    tuple(mount_dimensions),
+                    mount_location,
+                    mm(motor_mount.get("bevel_mm", 3.0)),
+                    rotor_collection,
+                    mount_mat,
+                    root,
+                )
             mount_obj["part_type"] = "motor_bracket"
             if "rotation_deg_by_rotor" in motor_mount and rotor_id in motor_mount["rotation_deg_by_rotor"]:
                 mount_obj.rotation_euler = tuple(math.radians(v) for v in motor_mount["rotation_deg_by_rotor"][rotor_id])
@@ -3762,12 +3826,15 @@ def build(config: dict[str, Any], output_dir: Path) -> dict[str, Any]:
 
     output_cfg = config["output"]
     output_dir.mkdir(parents=True, exist_ok=True)
+    if output_cfg.get("recalculate_normals"):
+        recalculate_normals(mesh_objects(visual))
     render_views(
         visual, cameras, output_dir, int(output_cfg["render_resolution"]),
         nose_axis=(
             str(config.get("coordinate_system", {}).get("front_axis", ""))
             if output_cfg.get("render_views_follow_front_axis") else None
         ),
+        iso=bool(output_cfg.get("render_iso", False)),
     )
     export_glb(output_dir / output_cfg["glb"], (visual, anchors, collision))
     report_path = output_dir / output_cfg["build_report"]

@@ -1,0 +1,8 @@
+# PX4 v1.16.2 の標準の並び（ROMFS/px4fmu_common/init.d/airframes の CA_ROTOR*_PX / _PY / _KM から）。
+# モータ番号の順に [角度, 回転方向]。角度は上から見て 右 = 0°・前 = 90°（反時計回り）。回転方向も上から見た向き。
+quad_x:    {source: 4001_quad_x, motors: [[45, ccw], [225, ccw], [135, cw], [315, cw]]}
+quad_plus: {source: 5001_quad_+, motors: [[0, ccw], [180, ccw], [90, cw], [270, cw]]}
+hex_x:     {source: 6001_hexa_x, motors: [[0, cw], [180, ccw], [120, cw], [300, ccw], [60, ccw], [240, cw]]}
+hex_plus:  {source: 7001_hexa_+, motors: [[90, cw], [270, ccw], [210, cw], [30, ccw], [150, ccw], [330, cw]]}
+octo_x:    {source: 8001_octo_x, motors: [[67.5, cw], [247.5, cw], [22.5, ccw], [292.5, ccw], [112.5, ccw], [202.5, ccw], [157.5, cw], [337.5, cw]]}
+octo_plus: {source: 9001_octo_+, motors: [[90, cw], [270, cw], [45, ccw], [315, ccw], [135, ccw], [225, ccw], [180, cw], [0, cw]]}

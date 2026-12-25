@@ -1,0 +1,66 @@
+[gd_scene load_steps=7 format=3]
+
+; {{ID}} の確認用シーン。★ af godot が作ったシーン（image2sim-framework の aircraft_agent）。直接直さず、作り直す。
+;   機体の形の正本は image2sim-framework の config/{{ID}}_model.yaml（→ .blend → この GLB）。
+;
+; ch 番号とロータ（CCW / CW は上から見た向き）
+{{CHANNELS}}
+;
+; 機首は -Z、右は +X、上は +Y。GLB も同じ向きなので、回さずに置く。
+;
+; 使い方:
+;   Godot --path . res://Scenes/{{ID}}_viz.tscn -- --selftest      … ロータの回転方向を確かめて終了
+
+[ext_resource type="Script" path="res://Scripts/rotor_spin.gd" id="1_spin"]
+[ext_resource type="PackedScene" path="res://Models/{{ID}}/{{ID}}.glb" id="3_model"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_ground"]
+albedo_color = Color(0.32, 0.34, 0.36, 1)
+
+[sub_resource type="PlaneMesh" id="Mesh_ground"]
+material = SubResource("Mat_ground")
+size = Vector2(40, 40)
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("Sky_mat")
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("Sky")
+tonemap_mode = 2
+
+[node name="{{NODE}}Viz" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+; ★ 機体は白が多いので光は強くしない（白飛びすると殻の形が読めない）
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.768221, -0.504536, 0.394055, 0, 0.615534, 0.78811, -0.640184, -0.605443, 0.472866, 0, 6, 0)
+shadow_enabled = true
+light_energy = 0.8
+directional_shadow_max_distance = {{SHADOW}}
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("Mesh_ground")
+
+; 右前・斜め上から（機首 -Z 側）
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = {{CAMERA}}
+fov = 40.0
+near = {{NEAR}}
+far = {{FAR}}
+
+[node name="{{NODE}}" type="Node3D" parent="."]
+
+; 高さ … GLB の原点は推定重心で、接地面より {{ORIGIN}} m 上
+[node name="model" parent="{{NODE}}" instance=ExtResource("3_model")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, {{ORIGIN}}, 0)
+
+[node name="Rotors" type="Node3D" parent="."]
+script = ExtResource("1_spin")
+search_root = NodePath("../{{NODE}}/model")
+rotor_names = PackedStringArray({{NAMES}})
+directions = PackedInt32Array({{DIRS}})
