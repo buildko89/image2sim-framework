@@ -242,16 +242,16 @@ def audio(d, pl, tmp, total, name):
     inputs, g, mix, n = [], [], [], 0
     for w, t in voices:
         inputs += ["-i", w]
-        g.append(f"[{n}:a]aresample={SR},adelay={int(t * 1000)}:all=1,apad,atrim=0:{total:.3f}[a{n}]")
+        g.append(f"[{n}:a]aresample={SR},adelay={int(t * 1000)}:all=1[a{n}]")            # ここで apad を足すと、声が冒頭に漏れることがある（ffmpeg 8.0.1）
         mix.append(f"[a{n}]")
         n += 1
     vol = float((d.get("narration") or {}).get("volume", 1.0)) if isinstance(d.get("narration"), dict) else 1.0
     if voices:
-        g.append("".join(mix) + f"amix=inputs={len(mix)}:normalize=0:duration=longest,volume={vol},asplit=2[voice][key]")
+        g.append("".join(mix) + f"amix=inputs={len(mix)}:normalize=0:duration=longest,volume={vol},apad,atrim=0:{total:.3f},asplit=2[voice][key]")
     extra = []
     for path, a, b, sp, t, v in clips:
         inputs += ["-ss", f"{a:.3f}", "-t", f"{b - a:.3f}", "-i", str(path)]
-        g.append(f"[{n}:a]aresample={SR},aformat=channel_layouts=mono,atempo={sp:g},volume={v},adelay={int(t * 1000)}:all=1,apad,atrim=0:{total:.3f}[a{n}]")
+        g.append(f"[{n}:a]aresample={SR},aformat=channel_layouts=mono,atempo={sp:g},volume={v},adelay={int(t * 1000)}:all=1[a{n}]")
         extra.append(f"[a{n}]")
         n += 1
     if bgm:
@@ -265,7 +265,7 @@ def audio(d, pl, tmp, total, name):
     if voices and not bgm:
         g.append("[key]anullsink")
     allin = (["[voice]"] if voices else []) + extra
-    g.append("".join(allin) + f"amix=inputs={len(allin)}:normalize=0:duration=longest,loudnorm=I=-16:TP=-1.5:LRA=11,aresample={SR},atrim=0:{total:.3f}[out]")
+    g.append("".join(allin) + f"amix=inputs={len(allin)}:normalize=0:duration=longest,apad,atrim=0:{total:.3f},loudnorm=I=-16:TP=-1.5:LRA=11,aresample={SR},atrim=0:{total:.3f}[out]")
     (tmp / f"audio_{name}.txt").write_text(";\n".join(g), encoding="utf-8")
     out = tmp / f"audio_{name}.m4a"
     ffmpeg(["-v", "error", *inputs, *graph_file(tmp / f"audio_{name}.txt"), "-map", "[out]", "-ac", 2, "-c:a", "aac", "-b:a", "192k", out], what="音の書き出し")

@@ -339,6 +339,7 @@ output/        ドローン生成物（パラメトリックUSDマスター、US
 output_v2/godot/Godot3dcat/   Godot 4.6 プロジェクト（猫コントローラ+ビューア。下記）
 images/        README 用プレビュー画像
 video_agent/   動画作成フレームワーク（台本 video.yaml → 動画。エージェント用スキル make-video。下記）
+voice_agent/   声の解説エージェント（解説の台本 narration.yaml → 声つきの動画。スキル make-narration。下記）
 aircraft_agent/ 機体作成エージェント（諸元表 → .blend・GLB・Godot のシーン。スキル make-aircraft。下記）
 FACE_TUNING_GUIDE.md   顔の数値調整ガイド
 ```
@@ -348,6 +349,11 @@ FACE_TUNING_GUIDE.md   顔の数値調整ガイド
 生成したモデルやシミュレーションの録画から、字幕付きのデモ動画・解説動画を作る仕組み。
 AI エージェント（Claude Code・Codex）に「〜の動画を作って」と頼むと、素材探し・録画・台本・作成・確認まで進む。
 頼み方は [video_agent/docs/how_to_ask.md](video_agent/docs/how_to_ask.md)、仕組みとコマンドは [video_agent/README.md](video_agent/README.md)。
+
+## 動画に声の解説を付ける（voice_agent）
+
+動画を作った後に「声の解説を付けて」と頼むと、解説の文を書き、読みと時刻を合わせて、声つきの動画を作る。動画の担当とは別に動き、続けて使える。
+使い方とコマンドは [voice_agent/README.md](voice_agent/README.md)、台本の書き方は [voice_agent/docs/narration_yaml.md](voice_agent/docs/narration_yaml.md)。
 
 ## 機体を作る（aircraft_agent）
 

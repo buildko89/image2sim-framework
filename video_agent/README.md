@@ -79,4 +79,6 @@ Ubuntu 24.04（Python 3.12・ffmpeg 6.1・Noto CJK・Noto Color Emoji）で試�
 
 ## 声について
 
+解説の文を別に書いて作り込むときは、[voice_agent](../voice_agent/README.md) を続けて使う。ここの `narration:` は、字幕をそのまま読む簡単なもの。
+
 VOICEVOX の声を使うと、最後の場面に「VOICEVOX:話者名」が自動で入る。会社の用途で使うときは、使う話者の利用規約を確かめること（話者によって事前の連絡が要る）。

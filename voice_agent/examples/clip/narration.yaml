@@ -1,0 +1,8 @@
+# できあがった mp4 に付ける見本（raw/demo.mp4 はリポジトリに入れていない。好きな動画に置き換える）
+video: raw/demo.mp4
+name: demo_voice
+voice: {speaker: 四国めたん/ノーマル}
+dict: {サンプル号: サンプルごう}
+lines:
+  - {at: 0.5, say: これは、声の解説の見本です。}
+  - {at: 4.0, say: LiDAR の点が見えてきました。, until: 8}
